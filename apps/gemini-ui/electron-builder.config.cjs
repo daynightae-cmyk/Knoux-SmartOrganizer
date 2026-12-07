@@ -13,7 +13,7 @@ module.exports = {
   electronVersion: '43.4.1',
   npmRebuild: false,
   directories: {
-    output: 'release',
+    output: 'release-gemini',
   },
   files: [
     'dist/**/*',
@@ -26,6 +26,15 @@ module.exports = {
     {
       from: '../../electron/windows-providers.cjs',
       to: 'native/windows-providers.cjs',
+    },
+    {
+      from: '../../electron/windows-fs-metadata.cjs',
+      to: 'native/windows-fs-metadata.cjs',
+    },
+    {
+      from: '../../electron/studio',
+      to: 'native/studio',
+      filter: ['**/*.cjs'],
     },
   ],
   extraMetadata: {

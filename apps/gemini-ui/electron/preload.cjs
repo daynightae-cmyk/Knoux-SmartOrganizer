@@ -18,6 +18,33 @@ const CHANNELS = Object.freeze({
   servicesSummary: 'knoux:native:v1:services-summary',
   chooseFolder: 'knoux:native:v1:choose-folder',
   windowControl: 'knoux:window:v1:control',
+  studioSources: 'knoux:studio:v1:sources',
+  studioSourceChoose: 'knoux:studio:v1:source-choose',
+  studioSourceRemove: 'knoux:studio:v1:source-remove',
+  studioInventoryScan: 'knoux:studio:v1:inventory-scan',
+  studioInventoryCancel: 'knoux:studio:v1:inventory-cancel',
+  studioInventoryQuery: 'knoux:studio:v1:inventory-query',
+  studioThumbnails: 'knoux:studio:v1:thumbnails',
+  studioDestinationChoose: 'knoux:studio:v1:destination-choose',
+  studioPlanPreview: 'knoux:studio:v1:plan-preview',
+  studioPreviewHistory: 'knoux:studio:v1:preview-history',
+  studioEvent: 'knoux:studio:v1:event',
+  filesSources: 'knoux:files:v1:sources',
+  filesSourceChoose: 'knoux:files:v1:source-choose',
+  filesInventoryScan: 'knoux:files:v1:inventory-scan',
+  filesInventoryCancel: 'knoux:files:v1:inventory-cancel',
+  filesInventoryQuery: 'knoux:files:v1:inventory-query',
+  filesThumbnails: 'knoux:files:v1:thumbnails',
+  filesOverview: 'knoux:files:v1:overview',
+  filesMetadata: 'knoux:files:v1:metadata',
+  filesHash: 'knoux:files:v1:hash',
+  filesEmptyFolders: 'knoux:files:v1:empty-folders',
+  filesOpen: 'knoux:files:v1:open',
+  filesReveal: 'knoux:files:v1:reveal',
+  storageVolumes: 'knoux:storage:v1:volumes',
+  storageHistory: 'knoux:storage:v1:history',
+  storageAnalysis: 'knoux:storage:v1:analysis',
+  storageDuplicates: 'knoux:storage:v1:duplicates',
 });
 const WINDOW_ACTIONS = Object.freeze(['minimize', 'maximize', 'close']);
 
@@ -40,5 +67,65 @@ contextBridge.exposeInMainWorld(
       }
       return ipcRenderer.invoke(CHANNELS.windowControl, action);
     },
+  })
+);
+
+/* Studio v1 uses a separate namespace so the platform shell and the Studio
+   domain stay independently auditable. All channels are fixed; there is no
+   generic invoke and no raw ipcRenderer exposure. */
+contextBridge.exposeInMainWorld(
+  'knouxStudioV1',
+  Object.freeze({
+    contractVersion: CONTRACT_VERSION,
+    listSources: () => ipcRenderer.invoke(CHANNELS.studioSources),
+    chooseSource: () => ipcRenderer.invoke(CHANNELS.studioSourceChoose),
+    removeSource: (sourceId) => ipcRenderer.invoke(CHANNELS.studioSourceRemove, { sourceId }),
+    scanSource: (sourceId) => ipcRenderer.invoke(CHANNELS.studioInventoryScan, { sourceId }),
+    cancelScan: (sourceId) => ipcRenderer.invoke(CHANNELS.studioInventoryCancel, { sourceId }),
+    query: (request) => ipcRenderer.invoke(CHANNELS.studioInventoryQuery, request),
+    thumbnails: (sourceId, fileIds) => ipcRenderer.invoke(CHANNELS.studioThumbnails, { sourceId, fileIds }),
+    chooseDestination: () => ipcRenderer.invoke(CHANNELS.studioDestinationChoose),
+    previewPlan: (request) => ipcRenderer.invoke(CHANNELS.studioPlanPreview, request),
+    previewHistory: () => ipcRenderer.invoke(CHANNELS.studioPreviewHistory),
+    onEvent: (callback) => {
+      const listener = (_event, payload) => callback(payload);
+      ipcRenderer.on(CHANNELS.studioEvent, listener);
+      return () => ipcRenderer.removeListener(CHANNELS.studioEvent, listener);
+    },
+  })
+);
+
+/* Files v1 is a separate read-only namespace. It exposes no write operation,
+   no generic invoke and no raw IPC object. Scan progress is shared with the
+   Studio event channel through the Studio namespace. */
+contextBridge.exposeInMainWorld(
+  'knouxFilesV1',
+  Object.freeze({
+    contractVersion: CONTRACT_VERSION,
+    listSources: () => ipcRenderer.invoke(CHANNELS.filesSources),
+    chooseSource: () => ipcRenderer.invoke(CHANNELS.filesSourceChoose),
+    scanSource: (sourceId) => ipcRenderer.invoke(CHANNELS.filesInventoryScan, { sourceId }),
+    cancelScan: (sourceId) => ipcRenderer.invoke(CHANNELS.filesInventoryCancel, { sourceId }),
+    query: (request) => ipcRenderer.invoke(CHANNELS.filesInventoryQuery, request),
+    thumbnails: (sourceId, fileIds) => ipcRenderer.invoke(CHANNELS.filesThumbnails, { sourceId, fileIds }),
+    overview: (sourceId) => ipcRenderer.invoke(CHANNELS.filesOverview, { sourceId }),
+    metadata: (sourceId, fileId) => ipcRenderer.invoke(CHANNELS.filesMetadata, { sourceId, fileId }),
+    hash: (sourceId, fileId, algorithm) => ipcRenderer.invoke(CHANNELS.filesHash, { sourceId, fileId, algorithm }),
+    emptyFolders: (sourceId, limit) => ipcRenderer.invoke(CHANNELS.filesEmptyFolders, { sourceId, limit }),
+    open: (sourceId, fileId) => ipcRenderer.invoke(CHANNELS.filesOpen, { sourceId, fileId }),
+    reveal: (sourceId, fileId) => ipcRenderer.invoke(CHANNELS.filesReveal, { sourceId, fileId }),
+  })
+);
+
+/* Storage v1 is a read-only namespace over measured volumes and the same
+   authorized inventory used by Files. No cleanup, defrag, TRIM or mutation. */
+contextBridge.exposeInMainWorld(
+  'knouxStorageV1',
+  Object.freeze({
+    contractVersion: CONTRACT_VERSION,
+    volumes: () => ipcRenderer.invoke(CHANNELS.storageVolumes),
+    history: () => ipcRenderer.invoke(CHANNELS.storageHistory),
+    analysis: (sourceId) => ipcRenderer.invoke(CHANNELS.storageAnalysis, { sourceId }),
+    verifyDuplicates: (sourceId) => ipcRenderer.invoke(CHANNELS.storageDuplicates, { sourceId }),
   })
 );

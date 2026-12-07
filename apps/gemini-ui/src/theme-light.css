@@ -751,14 +751,17 @@ html[data-theme='light'] [class~='bg-black/60'] {
 }
 
 /* Size/status chips that sit directly over photographs stay dark with light
-   text so they remain readable regardless of the underlying pixels. */
+   text so they remain readable regardless of the underlying pixels. Scope the
+   white ink to photo-tile groups: a modal backdrop also uses bg-black/70, but
+   its panel must keep the daylight ink token. */
 html[data-theme='light'] [class~='bg-black/70'],
 html[data-theme='light'] [class~='bg-black/80'] {
   background-color: rgba(11, 18, 32, 0.78) !important;
-  color: #f8fafc !important;
 }
-html[data-theme='light'] [class~='bg-black/70'] *,
-html[data-theme='light'] [class~='bg-black/80'] * {
+html[data-theme='light'] .group [class~='bg-black/70'],
+html[data-theme='light'] .group [class~='bg-black/80'],
+html[data-theme='light'] .group [class~='bg-black/70'] *,
+html[data-theme='light'] .group [class~='bg-black/80'] * {
   color: #f8fafc !important;
 }
 
@@ -784,6 +787,15 @@ html[data-theme='light'] .storage-treemap .text-blue-200,
 html[data-theme='light'] .storage-treemap .text-amber-200,
 html[data-theme='light'] .storage-treemap .text-amber-300 {
   color: #ffffff !important;
+}
+
+/* The breadcrumb/active-node footer sits on the light panel, not on a
+   saturated treemap fill. Keep it readable instead of inheriting the
+   white tile-ink override above. */
+html[data-theme='light'] .storage-treemap .storage-treemap-footer,
+html[data-theme='light'] .storage-treemap .storage-treemap-footer * {
+  color: #475569 !important;
+  text-shadow: none !important;
 }
 
 /* Home hero: retain the cinematic Earth artwork as a soft daylight horizon
