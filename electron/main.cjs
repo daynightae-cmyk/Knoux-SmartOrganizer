@@ -1272,14 +1272,14 @@ async function captureVisualEvidence(outputDirectory) {
     height: Math.min(scenario.height + frameInsets.height, workArea.height - PLACEMENT_INSET * 2)
   });
   const scenarios = [
-    { name: 'en-home-1366x768', locale: 'en', page: 'home', width: 1366, height: 768 },
-    { name: 'ar-home-1366x768', locale: 'ar', page: 'home', width: 1366, height: 768 },
+    { name: 'en-home-1366x768', locale: 'en', page: 'home', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'ar-home-1366x768', locale: 'ar', page: 'home', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
     { name: 'en-clipboard-1366x768', locale: 'en', page: 'clipboard', width: 1366, height: 768 },
     { name: 'ar-clipboard-1366x768', locale: 'ar', page: 'clipboard', width: 1366, height: 768 },
     { name: 'en-clipboard-860x600', locale: 'en', page: 'clipboard', width: 860, height: 600 },
-    { name: 'ar-home-860x600', locale: 'ar', page: 'home', width: 860, height: 600 },
-    { name: 'en-home-1024x768', locale: 'en', page: 'home', width: 1024, height: 768 },
-    { name: 'ar-home-1024x768', locale: 'ar', page: 'home', width: 1024, height: 768 },
+    { name: 'ar-home-860x600', locale: 'ar', page: 'home', width: 860, height: 600, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'en-home-1024x768', locale: 'en', page: 'home', width: 1024, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'ar-home-1024x768', locale: 'ar', page: 'home', width: 1024, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
     { name: 'en-clipboard-1920x1080', locale: 'en', page: 'clipboard', width: 1920, height: 1080 },
     { name: 'ar-clipboard-1920x1080', locale: 'ar', page: 'clipboard', width: 1920, height: 1080 },
     // The Applications world reads the real installed-program inventory, so these
@@ -1364,13 +1364,30 @@ async function captureVisualEvidence(outputDirectory) {
     { name: 'en-home-portal-1366x768', locale: 'en', page: 'home', width: 1366, height: 768, waits: PORTAL_WAITS, scrollTo: '.portal-grid' },
     // AURORA home evidence waits for the measured instrument rather than a
     // fixed delay, so the captured panel contains real readings.
-    { name: 'en-home-aurora-1366x768', locale: 'en', page: 'home', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
-    { name: 'ar-home-aurora-1366x768', locale: 'ar', page: 'home', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
-    { name: 'en-home-day-1366x768', locale: 'en', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
-    { name: 'en-home-night-1366x768', locale: 'en', page: 'home', theme: 'dark', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
-    { name: 'ar-home-day-1366x768', locale: 'ar', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
-    { name: 'ar-home-night-1366x768', locale: 'ar', page: 'home', theme: 'dark', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
-    { name: 'en-home-aurora-portal-1366x768', locale: 'en', page: 'home', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }], scrollTo: '.world-portal' },
+    { name: 'en-home-aurora-1366x768', locale: 'en', page: 'home', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'ar-home-aurora-1366x768', locale: 'ar', page: 'home', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'en-home-day-1366x768', locale: 'en', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'en-home-night-1366x768', locale: 'en', page: 'home', theme: 'dark', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'ar-home-day-1366x768', locale: 'ar', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'ar-home-night-1366x768', locale: 'ar', page: 'home', theme: 'dark', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'en-home-aurora-portal-1366x768', locale: 'en', page: 'home', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }], scrollTo: '.world-portal' },
+    // The lower dashboard band and the rail are below the first paint, so they
+    // get their own frames: the three ledgers and the four measured rail panels
+    // are evidence only when the capture names them.
+    { name: 'en-home-lower-day-1366x768', locale: 'en', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }], scrollTo: '.home-lower-grid' },
+    { name: 'ar-home-lower-day-1366x768', locale: 'ar', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }], scrollTo: '.home-lower-grid' },
+    { name: 'en-home-lower-night-1366x768', locale: 'en', page: 'home', theme: 'dark', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }], scrollTo: '.home-lower-grid' },
+    // Below the rail breakpoint the measured panels become a band. These frames
+    // prove the band is between Quick access and the ledgers, and that RTL and
+    // NIGHT keep the same logical order.
+    { name: 'en-home-rail-day-1366x768', locale: 'en', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }], scrollTo: '.home-dashboard__rail' },
+    { name: 'ar-home-rail-day-1366x768', locale: 'ar', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }], scrollTo: '.home-dashboard__rail' },
+    { name: 'en-home-rail-night-1366x768', locale: 'en', page: 'home', theme: 'dark', width: 1366, height: 768, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }], scrollTo: '.home-dashboard__rail' },
+    // The approved frame is 1680 wide, where the rail returns beside the main
+    // column. Both directions are captured so the logical placement of the rail
+    // is evidence, not an assumption.
+    { name: 'en-home-wide-day-1680x978', locale: 'en', page: 'home', theme: 'light', width: 1680, height: 978, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'ar-home-wide-day-1680x978', locale: 'ar', page: 'home', theme: 'light', width: 1680, height: 978, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
     { name: 'en-studio-aurora-1366x768', locale: 'en', page: 'studio', width: 1366, height: 768, waits: [{ selector: '.st-hero', min: 1, ms: 60000 }] },
     { name: 'en-repair-preview-1366x768', locale: 'en', page: 'repair', width: 1366, height: 768, waits: WORLD_WAITS, prepare: 'var c=document.querySelector("[data-service=repair-component-scan] .svc-card__primary"); if(c) c.click();', waitsAfterPrepare: PREVIEW_WAITS },
     { name: 'ar-cleanup-preview-860x600', locale: 'ar', page: 'cleanup', width: 860, height: 600, waits: WORLD_WAITS, prepare: 'var c=document.querySelector("[data-service=cleanup-temp-quarantine] .svc-card__primary"); if(c) c.click();', waitsAfterPrepare: PREVIEW_WAITS }

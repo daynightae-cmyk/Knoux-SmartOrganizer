@@ -4,6 +4,7 @@ import { applicationsCopy } from './lib/applications-copy';
 import { filesCopy } from './lib/files-copy';
 import { storageCopy } from './lib/storage-copy';
 import { flowCopy } from './lib/flow-copy';
+import { homeCopy } from './lib/home-copy';
 
 export type Locale = 'ar' | 'en';
 export type Dictionary = Record<string, string>;
@@ -767,5 +768,6 @@ for (const [key, value] of Object.entries(applicationsCopy)) { dictionaries.ar[k
 for (const [key, value] of Object.entries(filesCopy)) { dictionaries.ar[key] = value.ar; dictionaries.en[key] = value.en; }
 for (const [key, value] of Object.entries(storageCopy)) { dictionaries.ar[key] = value.ar; dictionaries.en[key] = value.en; }
 for (const [key, value] of Object.entries(flowCopy)) { dictionaries.ar[key] = value.ar; dictionaries.en[key] = value.en; }
+for (const [key, value] of Object.entries(homeCopy)) { dictionaries.ar[key] = value.ar; dictionaries.en[key] = value.en; }
 
 export function direction(locale: Locale) { return locale === 'ar' ? 'rtl' : 'ltr'; }
