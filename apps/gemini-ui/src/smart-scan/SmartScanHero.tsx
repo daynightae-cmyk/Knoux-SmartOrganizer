@@ -3,7 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  * 
  * KNOuX SmartOrganizer — Smart Scan Hero Section
- * Fully un-squished, pristine, shrink-0 header matching image_51a1aa50.png
+ *
+ * The hero is the showpiece of the workspace: a cinematic band with a living
+ * light source, a conic halo around the target emblem and an honest
+ * "read-only measurement" badge. No animated element uses a blur filter, so
+ * the band stays fluid on a demo laptop.
  */
 
 import React from 'react';
@@ -15,16 +19,30 @@ export interface SmartScanHeroProps {
 
 export const SmartScanHero: React.FC<SmartScanHeroProps> = ({ isArabic = false }) => {
   return (
-    <div className="scan-hero shrink-0 min-h-fit relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#061833] via-[#0b264e] to-[#06142a] border border-cyan-400/40 p-4 shadow-[0_0_25px_rgba(14,165,233,0.22)] flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-      {/* Planetary Horizon Ambient Glow */}
-      <div className="absolute -top-10 -right-10 w-80 h-80 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none animate-pulse" />
-      <div className="absolute -bottom-10 -left-10 w-60 h-60 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
+    <div className="scan-hero knx-glass knx-glass--strong knx-rise knx-hero-sweep shrink-0 min-h-fit relative overflow-hidden rounded-2xl border border-cyan-400/40 p-4 shadow-[0_0_40px_-18px_rgba(14,165,233,0.55)] flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      {/* Planetary horizon ambient glow — soft radial light, no blur filter. */}
+      <div
+        className="absolute -top-24 -right-16 w-[26rem] h-[26rem] rounded-full pointer-events-none opacity-70"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 50%, rgba(34,211,238,0.26) 0%, rgba(59,130,246,0.14) 38%, rgba(59,130,246,0) 68%)',
+        }}
+      />
+      <div
+        className="absolute -bottom-24 -left-20 w-80 h-80 rounded-full pointer-events-none opacity-70"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 50%, rgba(99,102,241,0.26) 0%, rgba(139,92,246,0.12) 42%, rgba(139,92,246,0) 70%)',
+        }}
+      />
 
       <div className="z-10 flex items-center gap-3.5">
-        {/* Glowing HUD Icon Emblem */}
-        <div className="relative w-11 h-11 rounded-xl bg-gradient-to-tr from-[#1e40af] via-[#2563eb] to-[#38bdf8] flex items-center justify-center shadow-[0_0_18px_rgba(56,189,248,0.6)] border border-cyan-300/60 shrink-0">
-          <Target className="w-5 h-5 text-white animate-pulse" />
-          <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-cyan-400 border-2 border-[#061833] animate-ping" />
+        {/* Glowing HUD Icon Emblem with a slow conic halo. */}
+        <div className="knx-halo relative w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
+          <div className="relative w-11 h-11 rounded-xl bg-gradient-to-tr from-[#1e40af] via-[#2563eb] to-[#38bdf8] flex items-center justify-center shadow-[0_0_22px_rgba(56,189,248,0.65)] border border-cyan-300/60">
+            <Target className="w-5 h-5 text-white" />
+          </div>
+          <span className="knx-dot-pulse absolute -top-1 -right-1 w-3 h-3 rounded-full bg-cyan-400 border-2 border-[#061833]" />
         </div>
 
         <div>
@@ -33,12 +51,12 @@ export const SmartScanHero: React.FC<SmartScanHeroProps> = ({ isArabic = false }
               KNOuX Smart Scan
             </span>
             <span className="px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 text-[10px] font-mono font-bold flex items-center gap-1 border border-emerald-500/40">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="knx-dot-pulse w-1.5 h-1.5 rounded-full bg-emerald-400" />
               {isArabic ? 'قياس محلي للقراءة فقط' : 'Local read-only measurement'}
             </span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-100 to-cyan-300 tracking-tight leading-snug">
+          <h1 className="knx-gradient-text text-xl sm:text-2xl font-black tracking-tight leading-snug">
             {isArabic ? 'الفحص الذكي' : 'Smart Scan'}
           </h1>
           <p className="scan-hero-copy text-xs text-slate-300 max-w-2xl font-medium leading-relaxed">

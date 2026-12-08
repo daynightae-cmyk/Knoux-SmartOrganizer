@@ -24,6 +24,10 @@ import { GoogleWorkspaceHub } from './components/workspace/GoogleWorkspaceHub';
 import { KNOuXTitleBar, KNOuXSidebar } from './components/shell/KNOuXShellComponents';
 import { KNOuXAssistantChat } from './components/chat/KNOuXAssistantChat';
 import { ApiKeySetupModal } from './components/chat/ApiKeySetupModal';
+import { AuroraBackdrop } from './components/common/AuroraBackdrop';
+import { WorkspaceErrorBoundary } from './components/common/WorkspaceErrorBoundary';
+import { BootReveal } from './components/common/BootReveal';
+import { applyShowcaseMode, readShowcaseMode } from './lib/showcase-preferences';
 
 import './studio/styles/studio.css';
 import './studio/styles/command-center.css';
@@ -39,6 +43,9 @@ import './automation.css';
 import './home-command-center.css';
 // Light-workstation palette bridge must load after every page stylesheet.
 import './theme-light.css';
+// The showcase design system loads last so the shared glass/motion primitives
+// stay authoritative in both themes.
+import './showcase.css';
 
 export type { AppSection };
 
@@ -49,6 +56,8 @@ function AppContent() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      // The presentation preference is a real, persisted user choice.
+      applyShowcaseMode(readShowcaseMode());
       const params = new URLSearchParams(window.location.search);
       if (params.get('setup_key') === 'true') {
         setIsApiKeyModalOpen(true);
@@ -130,8 +139,18 @@ function AppContent() {
   };
 
   return (
-    <>
-      {renderActiveWorkspace()}
+    <div className="knx-stage">
+      {/* Cinematic overture for the first paint. */}
+      <BootReveal />
+      {/* One ambient light source behind every workspace. */}
+      <AuroraBackdrop fixed intensity="soft" />
+      <WorkspaceErrorBoundary
+        locale={isAr ? 'ar' : 'en'}
+        onRecover={() => window.location.reload()}
+        onGoHome={() => navigateTo('home')}
+      >
+        {renderActiveWorkspace()}
+      </WorkspaceErrorBoundary>
       <KNOuXAssistantChat currentSection={currentSection} locale={isAr ? 'ar' : 'en'} />
       <ApiKeySetupModal
         isOpen={isApiKeyModalOpen}
@@ -139,7 +158,7 @@ function AppContent() {
         onSkip={() => setIsApiKeyModalOpen(false)}
         locale={isAr ? 'ar' : 'en'}
       />
-    </>
+    </div>
   );
 }
 

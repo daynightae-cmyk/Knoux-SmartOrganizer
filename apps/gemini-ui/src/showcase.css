@@ -1,0 +1,657 @@
+/**
+ * KNOuX SmartOrganizer — "Aurora Glass" showcase design system.
+ *
+ * One coherent visual language for the whole product:
+ *   · a living ambient backdrop (aurora) that breathes behind every page,
+ *   · layered translucent panels with a real specular edge,
+ *   · a directional sheen that sweeps on hover,
+ *   · staggered entrances that give every workspace a cinematic reveal,
+ *   · a conic halo ring used by the brand mark and hero focal points.
+ *
+ * Performance rules for this sheet:
+ *   · every animation animates only `transform` and `opacity`,
+ *   · no `filter: blur()` on large surfaces (the gradients are pre-softened),
+ *   · `backdrop-filter` is reserved for chrome (title bar, sidebar, hero),
+ *   · `prefers-reduced-motion` disables the movement entirely.
+ */
+
+/* -------------------------------------------------------------------------- */
+/* Stage                                                                       */
+/* -------------------------------------------------------------------------- */
+
+.knx-stage {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+}
+
+/* A translucent page canvas so the ambient aurora can breathe through it. */
+.knx-canvas {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 12, 27, 0.74) 0%,
+      rgba(5, 10, 21, 0.62) 42%,
+      rgba(3, 7, 16, 0.80) 100%
+    );
+  position: relative;
+  isolation: isolate;
+}
+
+html[data-theme='light'] .knx-canvas {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(233, 241, 255, 0.82) 0%,
+      rgba(244, 248, 255, 0.72) 45%,
+      rgba(238, 244, 253, 0.86) 100%
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Ambient aurora                                                              */
+/* -------------------------------------------------------------------------- */
+
+.knx-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.knx-aurora--fixed {
+  position: fixed;
+}
+
+.knx-aurora__blob {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.55;
+  will-change: transform;
+  transition: opacity 600ms ease;
+}
+
+.knx-aurora__blob--a {
+  width: 58vw;
+  height: 58vw;
+  min-width: 520px;
+  min-height: 520px;
+  top: -26vw;
+  right: -16vw;
+  background: radial-gradient(
+    circle at 38% 38%,
+    rgba(56, 189, 248, 0.34) 0%,
+    rgba(59, 130, 246, 0.16) 38%,
+    rgba(59, 130, 246, 0) 68%
+  );
+  transform: translate3d(var(--knx-px, 0px), var(--knx-py, 0px), 0) scale(1);
+  animation: knx-aurora-drift-a 34s ease-in-out infinite alternate;
+}
+
+.knx-aurora__blob--b {
+  width: 52vw;
+  height: 52vw;
+  min-width: 460px;
+  min-height: 460px;
+  bottom: -28vw;
+  left: -14vw;
+  background: radial-gradient(
+    circle at 60% 40%,
+    rgba(139, 92, 246, 0.28) 0%,
+    rgba(99, 102, 241, 0.13) 40%,
+    rgba(99, 102, 241, 0) 70%
+  );
+  transform: translate3d(calc(var(--knx-px, 0px) * -0.8), calc(var(--knx-py, 0px) * -0.6), 0) scale(1);
+  animation: knx-aurora-drift-b 42s ease-in-out infinite alternate;
+}
+
+.knx-aurora__blob--c {
+  width: 34vw;
+  height: 34vw;
+  min-width: 320px;
+  min-height: 320px;
+  top: 34%;
+  left: 42%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(16, 185, 129, 0.20) 0%,
+    rgba(34, 211, 238, 0.10) 42%,
+    rgba(34, 211, 238, 0) 70%
+  );
+  transform: translate3d(calc(var(--knx-px, 0px) * 0.45), calc(var(--knx-py, 0px) * 0.35), 0) scale(1);
+  animation: knx-aurora-drift-c 28s ease-in-out infinite alternate;
+}
+
+@keyframes knx-aurora-drift-a {
+  0% {
+    transform: translate3d(calc(var(--knx-px, 0px) - 2%), calc(var(--knx-py, 0px) - 1%), 0) scale(1);
+  }
+  100% {
+    transform: translate3d(calc(var(--knx-px, 0px) + 4%), calc(var(--knx-py, 0px) + 3%), 0) scale(1.08);
+  }
+}
+
+@keyframes knx-aurora-drift-b {
+  0% {
+    transform: translate3d(calc(var(--knx-px, 0px) * -0.8 + 3%), calc(var(--knx-py, 0px) * -0.6 - 2%), 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(calc(var(--knx-px, 0px) * -0.8 - 3%), calc(var(--knx-py, 0px) * -0.6 + 3%), 0) scale(0.98);
+  }
+}
+
+@keyframes knx-aurora-drift-c {
+  0% {
+    transform: translate3d(calc(var(--knx-px, 0px) * 0.45 - 2%), calc(var(--knx-py, 0px) * 0.35 + 2%), 0) scale(0.95);
+  }
+  100% {
+    transform: translate3d(calc(var(--knx-px, 0px) * 0.45 + 3%), calc(var(--knx-py, 0px) * 0.35 - 2%), 0) scale(1.1);
+  }
+}
+
+html[data-theme='light'] .knx-aurora__blob {
+  opacity: 0.5;
+}
+
+html[data-theme='light'] .knx-aurora__blob--a {
+  background: radial-gradient(
+    circle at 38% 38%,
+    rgba(59, 130, 246, 0.26) 0%,
+    rgba(56, 189, 248, 0.14) 38%,
+    rgba(56, 189, 248, 0) 68%
+  );
+}
+
+html[data-theme='light'] .knx-aurora__blob--b {
+  background: radial-gradient(
+    circle at 60% 40%,
+    rgba(139, 92, 246, 0.20) 0%,
+    rgba(99, 102, 241, 0.10) 40%,
+    rgba(99, 102, 241, 0) 70%
+  );
+}
+
+/* A single hairline of cinematic light across the top of the viewport. */
+.knx-horizon-light {
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0) 0%,
+    rgba(56, 189, 248, 0.55) 26%,
+    rgba(167, 139, 250, 0.65) 52%,
+    rgba(56, 189, 248, 0) 100%
+  );
+  opacity: 0.55;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Glass panels                                                                */
+/* -------------------------------------------------------------------------- */
+
+.knx-glass {
+  position: relative;
+  background:
+    linear-gradient(
+      158deg,
+      rgba(255, 255, 255, 0.062) 0%,
+      rgba(255, 255, 255, 0.014) 44%,
+      rgba(255, 255, 255, 0.032) 100%
+    ),
+    rgba(8, 16, 33, 0.58);
+  border: 1px solid rgba(125, 211, 252, 0.10);
+  box-shadow:
+    0 26px 60px -34px rgba(2, 6, 20, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.knx-glass::before {
+  content: '';
+  position: absolute;
+  inset-inline: 12%;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(186, 230, 253, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0.6;
+}
+
+.knx-glass--strong {
+  background:
+    linear-gradient(
+      158deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(255, 255, 255, 0.02) 46%,
+      rgba(255, 255, 255, 0.045) 100%
+    ),
+    rgba(7, 14, 30, 0.78);
+  border-color: rgba(125, 211, 252, 0.16);
+  box-shadow:
+    0 30px 70px -32px rgba(2, 6, 20, 0.98),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+html[data-theme='light'] .knx-glass {
+  background:
+    linear-gradient(
+      158deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.62) 46%,
+      rgba(255, 255, 255, 0.74) 100%
+    ),
+    rgba(233, 240, 252, 0.72);
+  border-color: rgba(59, 130, 246, 0.16);
+  box-shadow:
+    0 24px 50px -32px rgba(15, 33, 71, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html[data-theme='light'] .knx-glass::before {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(59, 130, 246, 0.35) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Sheen sweep                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.knx-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.knx-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -60% -30%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0) 62%
+  );
+  transform: translate3d(-60%, 0, 0);
+  transition: transform 950ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  opacity: 0;
+}
+
+.knx-sheen:hover::after,
+.knx-sheen:focus-within::after {
+  transform: translate3d(60%, 0, 0);
+  opacity: 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Motion                                                                      */
+/* -------------------------------------------------------------------------- */
+
+@keyframes knx-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.knx-rise {
+  animation: knx-rise 640ms cubic-bezier(0.16, 0.84, 0.44, 1) both;
+  animation-delay: var(--knx-delay, 0ms);
+}
+
+.knx-stagger > * {
+  animation: knx-rise 620ms cubic-bezier(0.16, 0.84, 0.44, 1) both;
+}
+
+.knx-stagger > *:nth-child(1) { animation-delay: 40ms; }
+.knx-stagger > *:nth-child(2) { animation-delay: 90ms; }
+.knx-stagger > *:nth-child(3) { animation-delay: 140ms; }
+.knx-stagger > *:nth-child(4) { animation-delay: 190ms; }
+.knx-stagger > *:nth-child(5) { animation-delay: 240ms; }
+.knx-stagger > *:nth-child(6) { animation-delay: 290ms; }
+.knx-stagger > *:nth-child(7) { animation-delay: 340ms; }
+.knx-stagger > *:nth-child(8) { animation-delay: 390ms; }
+.knx-stagger > *:nth-child(9) { animation-delay: 440ms; }
+.knx-stagger > *:nth-child(10) { animation-delay: 490ms; }
+.knx-stagger > *:nth-child(11) { animation-delay: 540ms; }
+.knx-stagger > *:nth-child(12) { animation-delay: 590ms; }
+
+.knx-lift {
+  transition:
+    transform 320ms cubic-bezier(0.16, 0.84, 0.44, 1),
+    box-shadow 320ms ease,
+    border-color 320ms ease;
+}
+
+.knx-lift:hover {
+  transform: translate3d(0, -3px, 0);
+}
+
+@keyframes knx-halo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.knx-halo {
+  position: relative;
+  isolation: isolate;
+}
+
+.knx-halo::before {
+  content: '';
+  position: absolute;
+  inset: -42%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    rgba(56, 189, 248, 0) 0deg,
+    rgba(56, 189, 248, 0.55) 90deg,
+    rgba(167, 139, 250, 0.65) 165deg,
+    rgba(56, 189, 248, 0) 250deg,
+    rgba(16, 185, 129, 0.4) 320deg,
+    rgba(56, 189, 248, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation: knx-halo-spin 11s linear infinite;
+  opacity: 0.85;
+}
+
+.knx-halo--reverse::before {
+  animation-direction: reverse;
+  animation-duration: 15s;
+}
+
+@keyframes knx-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.knx-dot-pulse {
+  animation: knx-dot-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes knx-shimmer-line {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.knx-shimmer-line {
+  position: relative;
+  overflow: hidden;
+}
+
+.knx-shimmer-line::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0) 100%);
+  animation: knx-shimmer-line 2.8s ease-in-out infinite;
+}
+
+/* Gradient headline used by the hero and section titles. */
+.knx-gradient-text {
+  background: linear-gradient(102deg, #f8fafc 0%, #a5f3fc 42%, #93c5fd 68%, #e9d5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* A slow lens sweep travelling across a hero band. */
+.knx-hero-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.knx-hero-sweep::after {
+  content: '';
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  width: 20%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(186, 230, 253, 0.12) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-180%) skewX(-12deg);
+  animation: knx-hero-sweep 11s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes knx-hero-sweep {
+  0% {
+    transform: translateX(-180%) skewX(-12deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(720%) skewX(-12deg);
+    opacity: 0;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Shell chrome                                                                */
+/* -------------------------------------------------------------------------- */
+
+.knx-sidebar {
+  position: relative;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(13, 24, 45, 0.88) 0%,
+      rgba(6, 15, 32, 0.93) 44%,
+      rgba(4, 11, 24, 0.96) 100%
+    );
+  backdrop-filter: blur(20px) saturate(130%);
+  box-shadow: 24px 0 60px -44px rgba(2, 8, 23, 0.95);
+}
+
+.knx-sidebar::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -1px;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0) 0%,
+    rgba(125, 211, 252, 0.38) 20%,
+    rgba(167, 139, 250, 0.30) 68%,
+    rgba(56, 189, 248, 0) 100%
+  );
+}
+
+.knx-titlebar-glass {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 16, 33, 0.94) 0%,
+    rgba(4, 9, 20, 0.88) 100%
+  );
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.knx-titlebar-glass::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0) 0%,
+    rgba(125, 211, 252, 0.35) 28%,
+    rgba(167, 139, 250, 0.40) 56%,
+    rgba(56, 189, 248, 0) 100%
+  );
+}
+
+.knx-nav-active {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(100deg, rgba(29, 78, 216, 0.96) 0%, rgba(37, 99, 235, 0.94) 45%, rgba(56, 189, 248, 0.92) 100%);
+  border-color: rgba(125, 211, 252, 0.55);
+  box-shadow:
+    0 12px 30px -14px rgba(37, 99, 235, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.knx-nav-active::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(125, 211, 252, 0.75));
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.9);
+}
+
+.knx-nav-item {
+  transition:
+    background-color 260ms ease,
+    color 260ms ease,
+    transform 260ms cubic-bezier(0.16, 0.84, 0.44, 1);
+}
+
+.knx-nav-item:hover {
+  transform: translate3d(2px, 0, 0);
+}
+
+[dir='rtl'] .knx-nav-item:hover {
+  transform: translate3d(-2px, 0, 0);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Boot reveal                                                                 */
+/* -------------------------------------------------------------------------- */
+
+@keyframes knx-boot-mark {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes knx-boot-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes knx-boot-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes knx-boot-breathe {
+  from {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Calm presentation mode                                                      */
+/* -------------------------------------------------------------------------- */
+
+html[data-showcase='calm'] .knx-aurora__blob,
+html[data-showcase='calm'] .knx-hero-sweep::after,
+html[data-showcase='calm'] .knx-rise,
+html[data-showcase='calm'] .knx-stagger > *,
+html[data-showcase='calm'] .knx-halo::before,
+html[data-showcase='calm'] .knx-dot-pulse {
+  animation: none !important;
+}
+
+html[data-showcase='calm'] .knx-sheen::after {
+  display: none;
+}
+
+html[data-showcase='calm'] .knx-lift:hover {
+  transform: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reduced motion                                                              */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .knx-rise,
+  .knx-stagger > *,
+  .knx-halo::before,
+  .knx-dot-pulse,
+  .knx-shimmer-line::after {
+    animation: none !important;
+  }
+
+  .knx-aurora__blob {
+    animation: none !important;
+  }
+
+  .knx-sheen::after {
+    display: none;
+  }
+
+  .knx-lift:hover {
+    transform: none;
+  }
+}

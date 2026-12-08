@@ -563,13 +563,15 @@ export const KNOuXAssistantChat: React.FC<KNOuXAssistantChatProps> = ({
           {/* Header */}
           <div className="relative px-4 py-3 bg-[#061226]/80 border-b border-[#0f2444] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-[0_0_18px_rgba(37,99,235,0.55)] shrink-0">
-                <Sparkles className="w-4.5 h-4.5 text-white" />
-                <span
-                  className={`absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full border-2 border-[#061226] ${
-                    available ? 'bg-emerald-400' : 'bg-amber-400'
-                  }`}
-                />
+              <div className="knx-halo relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-[0_0_18px_rgba(37,99,235,0.55)]">
+                  <Sparkles className="w-4.5 h-4.5 text-white" />
+                  <span
+                    className={`absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full border-2 border-[#061226] ${
+                      available ? 'bg-emerald-400' : 'bg-amber-400'
+                    }`}
+                  />
+                </div>
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">

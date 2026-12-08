@@ -46,7 +46,7 @@ export const ScanReviewInspector: React.FC<ScanReviewInspectorProps> = ({
   const isAttention = selectedItem.status === 'attention';
 
   return (
-    <div className="bg-[#071329]/90 border border-[#11294a] rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-3 shadow-lg h-full overflow-y-auto knx-custom-scrollbar">
+    <div className="knx-glass knx-rise rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-3 shadow-lg h-full overflow-y-auto knx-custom-scrollbar" style={{ '--knx-delay': '440ms' } as React.CSSProperties}>
       <div>
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#0f2545] pb-2 mb-3">

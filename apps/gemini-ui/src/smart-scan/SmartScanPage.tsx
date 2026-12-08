@@ -13,6 +13,7 @@ import { Settings, X, Info, RefreshCw, ShieldCheck, Copy, CheckCircle2 } from 'l
 import { useNavigation } from '../context/NavigationContext';
 import { KNOuXTitleBar, KNOuXSidebar } from '../components/shell/KNOuXShellComponents';
 import { LiveProcessInspector, type ProcessLogEntry } from '../components/common/LiveProcessInspector';
+import { AuroraBackdrop } from '../components/common/AuroraBackdrop';
 import { SmartScanHero } from './SmartScanHero';
 import { ScanMetrics } from './ScanMetrics';
 import { ScanServices } from './ScanServices';
@@ -216,8 +217,10 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
         <div className="flex-1 flex flex-col min-h-0">
 
         {/* Main Center Canvas — Zero Page Scroll Layout */}
-        <main className="scan-main flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-[#040b18] via-[#06142a] to-[#040b18] p-3 gap-3 knx-custom-scrollbar min-h-0">
-          
+        <main className="scan-main knx-canvas flex-1 flex flex-col overflow-hidden p-3 gap-3 knx-custom-scrollbar min-h-0">
+          {/* Ambient light behind the measured workspace. */}
+          <AuroraBackdrop intensity="standard" />
+
           {/* A. Hero Banner */}
           <SmartScanHero isArabic={isArabic} />
 
@@ -303,6 +306,10 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
                   : 'NO_MEASUREMENT'
               }
               errorCount={snapshot?.warnings.length ?? 0}
+              noteLabelEn="read notes"
+              noteLabelAr="ملاحظات قراءة"
+              noteSuffixEn="bounded budgets and unreadable folders"
+              noteSuffixAr="حدود المسح والمجلدات غير المقروءة"
               isArabic={isArabic}
               bounded
               maxHeightClassName="max-h-[240px]"

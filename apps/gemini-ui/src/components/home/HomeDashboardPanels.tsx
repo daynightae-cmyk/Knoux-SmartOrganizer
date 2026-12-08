@@ -264,7 +264,7 @@ export const HomeDashboardPanels: React.FC<HomeDashboardPanelsProps> = ({
         {/* Lower Split: System Overview + Quick Access side-by-side */}
         <div className="grid grid-cols-2 gap-3 min-h-[220px]">
           {/* ================= CARD 1: SYSTEM OVERVIEW & STORAGE SNAPSHOT ================= */}
-          <div className="flex flex-col gap-2 p-3 rounded-xl bg-[#071329]/90 border border-[#152e50] shadow-sm">
+          <div className="knx-glass knx-rise flex flex-col gap-2 p-3 rounded-xl shadow-sm" style={{ '--knx-delay': '120ms' } as React.CSSProperties}>
             {/* Header with Tabs */}
             <div className="flex items-center justify-between pb-1.5 border-b border-[#0d2342]">
               <div className="flex items-center gap-1.5">
@@ -561,7 +561,7 @@ export const HomeDashboardPanels: React.FC<HomeDashboardPanelsProps> = ({
           </div>
 
           {/* ================= CARD 2: QUICK ACCESS ================= */}
-          <div className="flex flex-col p-3 rounded-xl bg-[#071329]/90 border border-[#152e50] shadow-sm">
+          <div className="knx-glass knx-rise flex flex-col p-3 rounded-xl shadow-sm" style={{ '--knx-delay': '190ms' } as React.CSSProperties}>
             {/* Header with Dropdown Filter */}
             <div className="flex items-center justify-between pb-1.5 border-b border-[#0d2342]">
               <span className="text-xs font-bold text-white">
@@ -793,7 +793,7 @@ export const HomeDashboardPanels: React.FC<HomeDashboardPanelsProps> = ({
       <div className="flex-[34] flex flex-col gap-3 min-w-0 overflow-y-auto pr-0.5 knx-custom-scrollbar">
         {/* ================= CARD 1: KNOuX INSIGHT (MEASURED) ================= */}
         {insight && !isInsightDismissed && (
-          <section className="p-3.5 rounded-xl bg-gradient-to-b from-[#0b1730] to-[#060e20] border border-[#1b3f70] shadow-md relative overflow-hidden shrink-0">
+          <section className="knx-glass knx-glass--strong knx-rise p-3.5 rounded-xl shadow-md relative overflow-hidden shrink-0" style={{ '--knx-delay': '260ms' } as React.CSSProperties}>
             {/* Header: Sparkle + Title + provenance badge + Three-dot menu */}
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5">
@@ -854,7 +854,7 @@ export const HomeDashboardPanels: React.FC<HomeDashboardPanelsProps> = ({
         )}
 
         {/* ================= CARD 2: RECENT ACTIVITY & RECOMMENDATIONS ================= */}
-        <section className="p-3 rounded-xl bg-[#071329]/90 border border-[#152e50] shadow-sm flex flex-col justify-between shrink-0">
+        <section className="knx-glass knx-rise p-3 rounded-xl shadow-sm flex flex-col justify-between shrink-0" style={{ '--knx-delay': '330ms' } as React.CSSProperties}>
           {/* Header */}
           <div className="flex items-center justify-between pb-1.5 border-b border-[#0d2342] mb-1.5">
             <div className="flex items-center gap-1.5">
@@ -938,7 +938,7 @@ export const HomeDashboardPanels: React.FC<HomeDashboardPanelsProps> = ({
         </section>
 
         {/* ================= CARD 3: PENDING SAFE ACTIONS ================= */}
-        <section className="p-3 rounded-xl bg-[#071329]/90 border border-[#152e50] shadow-sm flex flex-col justify-between shrink-0">
+        <section className="knx-glass knx-rise p-3 rounded-xl shadow-sm flex flex-col justify-between shrink-0" style={{ '--knx-delay': '330ms' } as React.CSSProperties}>
           {/* Header */}
           <div className="flex items-center justify-between pb-1.5 border-b border-[#0d2342] mb-1.5">
             <div className="flex items-center gap-1.5">

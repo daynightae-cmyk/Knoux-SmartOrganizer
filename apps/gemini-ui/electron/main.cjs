@@ -1171,6 +1171,51 @@ async function runSmoke(win) {
         receipt.smartScanScreenshotBytes = (await fsp.stat(smartScanShotPath)).size;
         receipt.smartScanUiReady = smartScanReady;
 
+        // The same measured workspace in English LTR and back in Deep Navy —
+        // the visual language has to hold in both locales and both themes.
+        const settleScanPage = async (marker) => {
+          const deadline = Date.now() + 25000;
+          let ready = false;
+          while (Date.now() < deadline) {
+            await sleep(500);
+            ready = await win.webContents.executeJavaScript(
+              `(() => {
+                 const page = document.querySelector('[data-testid="smart-scan-page"]');
+                 return Boolean(page) && page.getAttribute('data-measured') === 'true' && (document.body.innerText || '').includes(${JSON.stringify(marker)});
+               })()`,
+              true
+            );
+            if (ready) break;
+          }
+          return ready;
+        };
+
+        await win.webContents.executeJavaScript(
+          `document.querySelector('button[title="Toggle Arabic / English"]')?.click()`,
+          true
+        );
+        const scanEnLightReady = await settleScanPage('Scan Results');
+        await sleep(900);
+        const scanEnLightPath = smokeShotPath.replace(/native-bridge/i, 'smart-scan-en-light');
+        const scanEnLightImage = await win.webContents.capturePage();
+        await fsp.writeFile(scanEnLightPath, scanEnLightImage.toPNG());
+        receipt.smartScanEnLightScreenshot = scanEnLightPath;
+        receipt.smartScanEnLightScreenshotBytes = (await fsp.stat(scanEnLightPath)).size;
+        receipt.smartScanEnLightUiReady = scanEnLightReady;
+
+        await win.webContents.executeJavaScript(
+          `document.querySelector('button[title="Switch to dark theme"]')?.click()`,
+          true
+        );
+        const scanEnDarkReady = await settleScanPage('Scan Results');
+        await sleep(900);
+        const scanEnDarkPath = smokeShotPath.replace(/native-bridge/i, 'smart-scan-en-dark');
+        const scanEnDarkImage = await win.webContents.capturePage();
+        await fsp.writeFile(scanEnDarkPath, scanEnDarkImage.toPNG());
+        receipt.smartScanEnDarkScreenshot = scanEnDarkPath;
+        receipt.smartScanEnDarkScreenshotBytes = (await fsp.stat(scanEnDarkPath)).size;
+        receipt.smartScanEnDarkUiReady = scanEnDarkReady;
+
         // AI assistant: open the real panel, capture its connected state, then
         // send a real message through the rendered UI (React + preload + IPC +
         // NVIDIA) and capture the finished answer. No DOM injection of text.
@@ -1249,13 +1294,22 @@ async function runSmoke(win) {
 
     let windowControlOk = false;
     try {
-      await win.webContents.executeJavaScript(`window.knouxShell.windowControl('maximize')`, true);
-      await sleep(500);
+      const toggleMaximize = () =>
+        win.webContents.executeJavaScript(`window.knouxShell.windowControl('maximize')`, true);
+      // Normalise the state first: a window that is already maximized would
+      // otherwise make the toggle proof depend on the previous run.
+      if (win.isMaximized()) {
+        await toggleMaximize();
+        await sleep(450);
+      }
+      await toggleMaximize();
+      await sleep(650);
       const maximized = win.isMaximized();
-      await win.webContents.executeJavaScript(`window.knouxShell.windowControl('maximize')`, true);
-      await sleep(300);
-      windowControlOk = maximized && !win.isMaximized();
-      trace(`window control maximize toggle=${windowControlOk}`);
+      await toggleMaximize();
+      await sleep(650);
+      const restored = !win.isMaximized();
+      windowControlOk = maximized && restored;
+      trace(`window control maximize toggle=${windowControlOk} (maximized=${maximized} restored=${restored})`);
     } catch (error) {
       trace(`window control test failed: ${error?.message || error}`);
     }
@@ -1361,6 +1415,10 @@ async function runSmoke(win) {
       receipt.storageUiReady === true &&
       receipt.smartScanScreenshotBytes > 20000 &&
       receipt.smartScanUiReady === true &&
+      receipt.smartScanEnLightScreenshotBytes > 20000 &&
+      receipt.smartScanEnLightUiReady === true &&
+      receipt.smartScanEnDarkScreenshotBytes > 20000 &&
+      receipt.smartScanEnDarkUiReady === true &&
       receipt.aiScreenshotBytes > 20000 &&
       receipt.aiPanelReady === true &&
       receipt.aiAnswerScreenshotBytes > 20000 &&

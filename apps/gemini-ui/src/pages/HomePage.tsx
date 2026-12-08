@@ -19,6 +19,7 @@ import {
 } from '../lib/home-telemetry';
 import { useNavigation } from '../context/NavigationContext';
 import { KNOuXTitleBar, KNOuXSidebar } from '../components/shell/KNOuXShellComponents';
+import { AuroraBackdrop } from '../components/common/AuroraBackdrop';
 import {
   Search,
   ChevronRight,
@@ -164,7 +165,10 @@ export const HomePage: React.FC<HomePageProps> = ({
           isArabic={isAr}
         />
 
-        <main className="flex-1 h-full min-h-0 flex flex-col overflow-hidden bg-gradient-to-b from-[#050c1b] via-[#050a15] to-[#030710] px-4 py-2.5 gap-3">
+        <main className="knx-canvas flex-1 h-full min-h-0 flex flex-col overflow-hidden px-4 py-2.5 gap-3">
+          {/* Ambient light behind the Home canvas. */}
+          <AuroraBackdrop intensity="rich" />
+
           {/* REGION A & B: HERO & 6 KPIS IN ONE SINGLE ROW ACROSS TOP */}
           <HomeCommandCenter
             locale={locale}
@@ -172,6 +176,33 @@ export const HomePage: React.FC<HomePageProps> = ({
             onOpenPalette={() => setIsPaletteOpen(true)}
             renderDeck={false}
             kpis={homeKpis}
+            signals={[
+              {
+                id: 'engine',
+                label: isAr ? 'محرك النظام' : 'Native engine',
+                value:
+                  telemetry.state === 'live'
+                    ? isAr
+                      ? 'مقيس الآن'
+                      : 'measured live'
+                    : isAr
+                    ? 'غير متصل'
+                    : 'offline',
+                tone: telemetry.state === 'live' ? 'live' : 'neutral',
+              },
+              {
+                id: 'workspaces',
+                label: isAr ? 'مساحات العمل' : 'Workspaces',
+                value: '14',
+                tone: 'accent',
+              },
+              {
+                id: 'permission',
+                label: isAr ? 'الصلاحية' : 'Permission',
+                value: isAr ? 'قراءة فقط' : 'read-only',
+                tone: 'live',
+              },
+            ]}
           />
 
           {/* REGIONS C + D, E, F, G, H, I: CANONICAL TWO-COLUMN DASHBOARD */}

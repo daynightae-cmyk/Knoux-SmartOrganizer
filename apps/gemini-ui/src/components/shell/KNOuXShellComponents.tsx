@@ -251,16 +251,18 @@ export const KNOuXSidebar: React.FC<KNOuXSidebarProps> = ({
   return (
     <>
     <aside
-      className={`w-56 shrink-0 bg-[#050e1f] border-r rtl:border-r-0 rtl:border-l border-[#0e223d] flex flex-col justify-between select-none h-full overflow-hidden z-20 ${className}`}
+      className={`knx-sidebar w-56 shrink-0 border-r rtl:border-r-0 rtl:border-l border-[#0e223d] flex flex-col justify-between select-none h-full overflow-hidden z-20 ${className}`}
     >
       <div className="flex flex-col h-full overflow-hidden">
         {/* Top Brand Card */}
         <div
           onClick={() => onNavigate('home')}
-          className="p-3.5 pb-2.5 flex items-center gap-3 border-b border-[#0e223d]/70 cursor-pointer hover:bg-[#07152b] transition-colors"
+          className="p-3.5 pb-2.5 flex items-center gap-3 border-b border-[#0e223d]/70 cursor-pointer hover:bg-[#07152b]/70 transition-colors"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1e40af] via-[#2563eb] to-[#38bdf8] flex items-center justify-center shadow-[0_0_16px_rgba(37,99,235,0.7)] shrink-0 border border-cyan-400/40">
-            <span className="text-base font-black text-white">K</span>
+          <div className="knx-halo w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1e40af] via-[#2563eb] to-[#38bdf8] flex items-center justify-center shadow-[0_0_18px_rgba(37,99,235,0.75)] border border-cyan-400/45">
+              <span className="text-base font-black text-white">K</span>
+            </div>
           </div>
           <div className="leading-tight">
             <div className="text-sm font-bold text-white tracking-wide">KNOuX</div>
@@ -281,12 +283,12 @@ export const KNOuXSidebar: React.FC<KNOuXSidebarProps> = ({
                 <div
                   key={item.id}
                   onClick={() => onNavigate(item.target)}
-                  className="relative flex items-center gap-2.5 px-3 py-2 rounded-xl bg-blue-600 text-white font-semibold text-xs shadow-[0_0_16px_rgba(37,99,235,0.6)] border border-cyan-400/50 cursor-pointer transition-all"
+                  className="knx-nav-active relative flex items-center gap-2.5 px-3 py-2 rounded-xl text-white font-semibold text-xs cursor-pointer transition-all"
                 >
                   <Icon className="w-4 h-4 text-white shrink-0" />
                   <span className="truncate flex-1">{label}</span>
                   {item.badge && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-cyan-400/25 text-[9px] font-mono text-cyan-200 uppercase font-bold border border-cyan-400/30">
+                    <span className="px-1.5 py-0.2 rounded-full bg-cyan-400/25 text-[9px] font-mono text-cyan-100 uppercase font-bold border border-cyan-300/40">
                       {item.badge}
                     </span>
                   )}
@@ -298,7 +300,7 @@ export const KNOuXSidebar: React.FC<KNOuXSidebarProps> = ({
               <div
                 key={item.id}
                 onClick={() => onNavigate(item.target)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-[#0a182d] text-xs font-medium transition-colors cursor-pointer group"
+                className="knx-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-[#0a182d] text-xs font-medium cursor-pointer group"
               >
                 <Icon className="w-4 h-4 text-slate-400 group-hover:text-cyan-400 shrink-0 transition-colors" />
                 <span className="truncate flex-1">{label}</span>
@@ -520,7 +522,7 @@ export const KNOuXTitleBar: React.FC<KNOuXTitleBarProps> = ({
   };
 
   return (
-    <header className="knoux-titlebar h-10 bg-[#040915] border-b border-[#0d213d] flex items-center justify-between px-3 text-xs select-none z-40 shrink-0">
+    <header className="knoux-titlebar knx-titlebar-glass h-10 border-b border-[#0d213d] flex items-center justify-between px-3 text-xs select-none z-40 shrink-0">
       {/* Left: Brand Identity + Breadcrumb */}
       <div className="flex items-center gap-3 shrink-0">
         <KNOuXLogo size="sm" onClick={goHome} />

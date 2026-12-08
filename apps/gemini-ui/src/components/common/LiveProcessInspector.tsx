@@ -64,6 +64,12 @@ export interface LiveProcessInspectorProps {
   logEntries?: ProcessLogEntry[];
   statusText?: string;
   errorCount?: number;
+  /** Honest label for the counter: "Errors", "Read notes", "Warnings", … */
+  noteLabelEn?: string;
+  noteLabelAr?: string;
+  /** Additive bead count shown next to the notes label (e.g. hash budget). */
+  noteSuffixEn?: string;
+  noteSuffixAr?: string;
 }
 
 export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
@@ -85,6 +91,10 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
   logEntries,
   statusText,
   errorCount = 0,
+  noteLabelEn = 'Errors',
+  noteLabelAr = 'أخطاء',
+  noteSuffixEn = '',
+  noteSuffixAr = '',
 }) => {
   const [isMinimized, setIsMinimized] = useState(defaultMinimized);
   const [isPaused, setIsPaused] = useState(false);
@@ -152,7 +162,8 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
           <span>CPU: {typeof cpuLoad === 'number' ? `${Math.round(cpuLoad)}%` : '—'}</span>
           <span>RAM: {typeof ramUsage === 'number' ? `${Math.round(ramUsage)}%` : '—'}</span>
           <span className={errorCount > 0 ? 'text-amber-400' : 'text-emerald-400'}>
-            {errorCount} {isArabic ? 'أخطاء' : 'Errors'}
+            {errorCount} {isArabic ? noteLabelAr : noteLabelEn}
+            {(isArabic ? noteSuffixAr : noteSuffixEn) ? ` ${isArabic ? noteSuffixAr : noteSuffixEn}` : ''}
           </span>
         </div>
         <button
@@ -235,7 +246,8 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
           <div className="text-[9px] text-slate-400 font-mono mt-1 flex items-center justify-between">
             <span>Status: {statusText ?? (isExecuting ? 'ACTIVE_RUNNING' : 'COMPLETED_VERIFIED')}</span>
             <span className={errorCount > 0 ? 'text-amber-400' : 'text-emerald-400'}>
-              {errorCount} {isArabic ? 'أخطاء' : 'Errors'}
+              {errorCount} {isArabic ? noteLabelAr : noteLabelEn}
+              {(isArabic ? noteSuffixAr : noteSuffixEn) ? ` ${isArabic ? noteSuffixAr : noteSuffixEn}` : ''}
             </span>
           </div>
         </div>

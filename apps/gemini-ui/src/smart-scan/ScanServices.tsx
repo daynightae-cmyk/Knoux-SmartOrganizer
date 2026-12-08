@@ -93,7 +93,7 @@ export const ScanServices: React.FC<ScanServicesProps> = ({
 
       {/* 10 Service Cards Grid (2 rows x 5 cols on lg screens) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
-        {services.map((srv) => {
+        {services.map((srv, index) => {
           const IconComp = getIcon(srv.iconName);
           const isSelected = activeServiceId === srv.id;
           const title = isArabic ? srv.titleAr : srv.titleEn;
@@ -110,10 +110,11 @@ export const ScanServices: React.FC<ScanServicesProps> = ({
             <div
               key={srv.id}
               onClick={() => onSelectService(srv)}
-              className={`scan-service-card group relative bg-[#091a38]/80 hover:bg-[#0f2852] border rounded-xl p-2.5 flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer shadow-sm ${
+              style={{ '--knx-delay': `${180 + index * 32}ms` } as React.CSSProperties}
+              className={`scan-service-card knx-glass knx-sheen knx-lift knx-rise group relative rounded-xl p-2.5 flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer shadow-sm ${
                 isSelected
-                  ? 'border-cyan-400/80 bg-[#0e2850] shadow-[0_0_15px_rgba(38,198,218,0.3)]'
-                  : 'border-[#14325a] hover:border-cyan-400/60 hover:shadow-[0_0_12px_rgba(38,198,218,0.2)]'
+                  ? 'border-cyan-400/80 shadow-[0_0_22px_-6px_rgba(38,198,218,0.55)]'
+                  : 'border-[#14325a] hover:border-cyan-400/60 hover:shadow-[0_0_18px_-8px_rgba(38,198,218,0.4)]'
               }`}
             >
               <div className="flex items-center gap-2.5 overflow-hidden">

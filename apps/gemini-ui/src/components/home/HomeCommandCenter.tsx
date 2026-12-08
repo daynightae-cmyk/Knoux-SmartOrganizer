@@ -37,6 +37,7 @@ import {
   INITIAL_DECK_TILES,
 } from '../../lib/home-ui';
 import { EarthHorizonScene } from './EarthHorizonScene';
+import { AnimatedNumber } from '../common/AnimatedNumber';
 
 // 3D Isometric Technical Visuals for each Command Deck card
 const renderDeckBackgroundGraphic = (id: string) => {
@@ -246,7 +247,7 @@ export const HomeCommandDeck: React.FC<HomeCommandDeckProps> = ({
                 <div
                   key={tile.id}
                   onClick={() => onNavigate(tile.targetPage)}
-                  className={`relative p-3 rounded-xl border ${style.border} ${style.bg} ${style.glow} hover:brightness-110 cursor-pointer transition-all flex flex-col justify-between overflow-hidden group min-h-[72px]`}
+                  className={`knx-sheen knx-lift relative p-3 rounded-xl border ${style.border} ${style.bg} ${style.glow} hover:brightness-110 cursor-pointer transition-all flex flex-col justify-between overflow-hidden group min-h-[72px]`}
                 >
                   {/* Subtle 3D technical illustration on right side */}
                   <div className="absolute right-0 top-0 bottom-0 w-24 pointer-events-none opacity-40 group-hover:opacity-70 transition-opacity">
@@ -350,12 +351,21 @@ export const HomeCommandDeck: React.FC<HomeCommandDeckProps> = ({
   );
 };
 
+export interface HomeSignal {
+  id: string;
+  label: string;
+  value: string;
+  tone?: 'live' | 'neutral' | 'accent';
+}
+
 export interface HomeCommandCenterProps {
   locale?: string;
   onNavigate: (page: PageId | string) => void;
   onOpenPalette?: () => void;
   renderDeck?: boolean;
   kpis?: KpiMetric[];
+  /** Product facts rendered as a signal ribbon under the command bar. */
+  signals?: HomeSignal[];
 }
 
 /** Renders only measured samples; no decorative bars are drawn without data. */
@@ -391,6 +401,7 @@ export const HomeCommandCenter: React.FC<HomeCommandCenterProps> = ({
   onOpenPalette,
   renderDeck = true,
   kpis = [],
+  signals = [],
 }) => {
   const isAr = locale === 'ar';
   const [searchDraft, setSearchDraft] = useState('');
@@ -398,21 +409,29 @@ export const HomeCommandCenter: React.FC<HomeCommandCenterProps> = ({
   return (
     <div className="flex flex-col gap-3 relative z-10 shrink-0">
       {/* REGION A: HERO BANNER WITH ATMOSPHERIC EARTH HORIZON */}
-      <section className="relative min-h-[96px] pt-1 pb-1 flex flex-col justify-between overflow-hidden" aria-label="Hero Command Center">
+      <section className="knx-hero-sweep relative min-h-[96px] pt-1 pb-1 flex flex-col justify-between overflow-hidden" aria-label="Hero Command Center">
         {/* Full-width curved Earth Horizon scene across the top */}
         <EarthHorizonScene isAr={isAr} />
 
         {/* Top Header Row inside Hero: Title, Subtitle, and Right Tagline */}
         <div className="flex items-start justify-between relative z-10">
-          <div>
-            <h1 className="text-2xl sm:text-[27px] font-extrabold text-white tracking-tight leading-tight">
-              {isAr ? 'مركز قيادة KNOuX الذكي' : 'Home Command Center'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300/90 mt-0.5">
-              {isAr
-                ? 'نظامك بالكامل في مكان واحد. منظم، محسّن، وتحت سيطرتك المطلقة.'
-                : 'Your complete system. Organized, optimized, in control.'}
-            </p>
+          <div className="flex items-start gap-3">
+            {/* KNOuX focal emblem — a slow conic halo around the brand mark. */}
+            <div className="knx-halo hidden sm:flex w-10 h-10 rounded-xl shrink-0 items-center justify-center border border-cyan-400/30 bg-[#081a30]/80 shadow-[0_0_26px_-8px_rgba(34,211,238,0.85)]">
+              <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-500 flex items-center justify-center text-[11px] font-black text-[#04121f] shadow-[0_0_14px_rgba(34,211,238,0.6)]">
+                K
+              </div>
+            </div>
+            <div>
+              <h1 className="knx-gradient-text text-2xl sm:text-[27px] font-extrabold tracking-tight leading-tight">
+                {isAr ? 'مركز قيادة KNOuX الذكي' : 'Home Command Center'}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-300/90 mt-0.5">
+                {isAr
+                  ? 'نظامك بالكامل في مكان واحد. منظم، محسّن، وتحت سيطرتك المطلقة.'
+                  : 'Your complete system. Organized, optimized, in control.'}
+              </p>
+            </div>
           </div>
 
           {/* Right vertical tagline matching screenshot exactly */}
@@ -429,9 +448,9 @@ export const HomeCommandCenter: React.FC<HomeCommandCenterProps> = ({
         {/* Master Command Search Bar matching screenshot */}
         <div
           onClick={() => onOpenPalette && onOpenPalette()}
-          className="relative z-10 mt-2 flex items-center w-full px-3.5 py-2 rounded-xl bg-[#081226]/85 border border-[#17325c] hover:border-cyan-500/60 shadow-lg cursor-pointer transition-all group backdrop-blur-sm"
+          className="knx-glass knx-sheen relative z-10 mt-2 flex items-center w-full px-3.5 py-2 rounded-xl hover:border-cyan-500/60 shadow-[0_16px_40px_-24px_rgba(34,211,238,0.85)] cursor-pointer transition-all group backdrop-blur-md"
         >
-          <Search className="w-4 h-4 text-cyan-400 shrink-0 mr-2.5 group-hover:scale-105 transition-transform" />
+          <Search className="w-4 h-4 text-cyan-400 shrink-0 mr-2.5 group-hover:scale-110 transition-transform" />
           <input
             type="text"
             value={searchDraft}
@@ -448,16 +467,41 @@ export const HomeCommandCenter: React.FC<HomeCommandCenterProps> = ({
             Ctrl + K
           </kbd>
         </div>
+
+        {/* Signal ribbon — real product state, never a decorative claim. */}
+        {signals.length > 0 && (
+          <div className="relative z-10 mt-2 flex flex-wrap items-center gap-1.5">
+            {signals.map((signal) => (
+              <span
+                key={signal.id}
+                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-medium backdrop-blur-sm ${
+                  signal.tone === 'live'
+                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
+                    : signal.tone === 'accent'
+                    ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-200'
+                    : 'bg-slate-500/10 border-slate-500/25 text-slate-300'
+                }`}
+              >
+                {signal.tone === 'live' && (
+                  <span className="knx-dot-pulse w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                )}
+                <span className="text-slate-400">{signal.label}</span>
+                <span className="font-mono font-bold">{signal.value}</span>
+              </span>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* REGION B: SIX HORIZONTAL KPI CARDS MATCHING SCREENSHOT EXACTLY */}
       <section className="grid grid-cols-6 gap-2.5" aria-label="Key Performance Indicators">
-        {kpis.map((kpi) => {
+        {kpis.map((kpi, index) => {
           return (
             <div
               key={kpi.id}
               onClick={() => onNavigate(kpi.targetPage)}
-              className="p-2.5 rounded-xl bg-[#071329]/80 border border-[#152e50] hover:border-cyan-500/50 hover:bg-[#0a1a36] transition-all cursor-pointer flex flex-col justify-between group shadow-sm min-h-[72px]"
+              style={{ '--knx-delay': `${70 + index * 55}ms` } as React.CSSProperties}
+              className="knx-glass knx-sheen knx-lift knx-rise p-2.5 rounded-xl hover:border-cyan-500/50 hover:bg-[#0a1a36]/90 cursor-pointer flex flex-col justify-between group shadow-sm min-h-[72px]"
             >
               {/* Header row with Icon, title, and badge/sparkline */}
               <div className="flex items-center justify-between">
@@ -494,7 +538,7 @@ export const HomeCommandCenter: React.FC<HomeCommandCenterProps> = ({
               {/* Metric Value & Subtext */}
               <div className="mt-1">
                 <div dir="ltr" className="text-base sm:text-lg font-black text-white tracking-tight flex items-baseline justify-end gap-1">
-                  <span>{kpi.value}</span>
+                  <AnimatedNumber value={kpi.value} />
                 </div>
                 <div className="text-[10px] text-slate-400 truncate">
                   {isAr ? kpi.subtextAr : kpi.subtext}

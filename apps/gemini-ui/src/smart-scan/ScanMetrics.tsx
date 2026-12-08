@@ -8,6 +8,7 @@
 import React from 'react';
 import { Target, FileStack, AlertTriangle, HardDrive, Shield, Activity } from 'lucide-react';
 import { KpiMetric } from './smartScan.types';
+import { AnimatedNumber } from '../components/common/AnimatedNumber';
 
 export interface ScanMetricsProps {
   metrics: KpiMetric[];
@@ -17,7 +18,7 @@ export interface ScanMetricsProps {
 export const ScanMetrics: React.FC<ScanMetricsProps> = ({ metrics, isArabic = false }) => {
   return (
     <div className="scan-metrics grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 shrink-0">
-      {metrics.map((m) => {
+      {metrics.map((m, index) => {
         const isCoverage = m.id === 'coverage';
         const isFiles = m.id === 'files';
         const isIssues = m.id === 'issues';
@@ -30,7 +31,8 @@ export const ScanMetrics: React.FC<ScanMetricsProps> = ({ metrics, isArabic = fa
             key={m.id}
             data-testid={`scan-metric-${m.id}`}
             data-measured={m.measured ? 'true' : 'false'}
-            className={`scan-metric-card bg-[#07152b]/90 border rounded-xl p-3 flex flex-col justify-between transition-all shadow-md ${
+            style={{ '--knx-delay': `${120 + index * 45}ms` } as React.CSSProperties}
+            className={`scan-metric-card knx-glass knx-sheen knx-lift knx-rise rounded-xl p-3 flex flex-col justify-between transition-all shadow-md ${
               isCoverage
                 ? 'border-[#132c4f] hover:border-cyan-500/50'
                 : isFiles
@@ -85,7 +87,7 @@ export const ScanMetrics: React.FC<ScanMetricsProps> = ({ metrics, isArabic = fa
                   : 'text-white'
               }`}
             >
-              {m.value}
+              <AnimatedNumber value={m.value} dir="ltr" />
             </div>
 
             <div className="flex items-center justify-between text-[10px] mt-1 font-medium">

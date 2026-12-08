@@ -68,7 +68,7 @@ export const ScanResults: React.FC<ScanResultsProps> = ({
   });
 
   return (
-    <div className="scan-results-panel bg-[#071329]/80 border border-[#11294a] rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-lg h-full overflow-hidden">
+    <div className="scan-results-panel knx-glass knx-rise rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-lg h-full overflow-hidden" style={{ '--knx-delay': '260ms' } as React.CSSProperties}>
       <div className="flex flex-col h-full overflow-hidden">
         {/* Table Title & Filter Tabs */}
         <div className="scan-results-head flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#0f2545] shrink-0">

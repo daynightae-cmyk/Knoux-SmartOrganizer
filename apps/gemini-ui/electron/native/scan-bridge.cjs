@@ -55,6 +55,21 @@ function nowIso() {
   return new Date().toISOString();
 }
 
+/**
+ * A traversal can meet the same condition on hundreds of folders. Repeating it
+ * verbatim in the receipt tells the user nothing, so identical notes are
+ * collapsed into one line with an explicit occurrence count.
+ */
+function collapseWarnings(messages) {
+  const counts = new Map();
+  for (const message of messages) {
+    counts.set(message, (counts.get(message) || 0) + 1);
+  }
+  return [...counts.entries()].map(([message, count]) =>
+    count > 1 ? `${message} (×${count})` : message
+  );
+}
+
 function safeId(value) {
   return typeof value === 'string' && /^[a-f0-9-]{8,64}$/i.test(value) ? value : null;
 }
@@ -155,7 +170,7 @@ async function walkFolder(root, { label, maxFiles = MAX_WALK_FILES, maxDepth = M
   return {
     root,
     files,
-    warnings,
+    warnings: collapseWarnings(warnings),
     totals: {
       files: files.length,
       bytes,
@@ -667,7 +682,7 @@ class ScanBridge {
         reclaimableBytes,
         reclaimableDisplay: formatBytes(reclaimableBytes),
       },
-      warnings,
+      warnings: collapseWarnings(warnings),
       permission: 'read-only',
       mutation: 'none',
     };
@@ -801,7 +816,7 @@ class ScanBridge {
         })),
       })),
       errors: errors.slice(0, 8),
-      warnings,
+      warnings: collapseWarnings(warnings),
     };
   }
 
@@ -908,7 +923,7 @@ class ScanBridge {
         })),
       })),
       errors: errors.slice(0, 8),
-      warnings,
+      warnings: collapseWarnings(warnings),
     };
   }
 }

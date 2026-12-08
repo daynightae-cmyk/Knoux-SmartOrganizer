@@ -17,6 +17,13 @@ import {
   type AiStatus,
 } from '../lib/ai-session';
 import {
+  applyShowcaseMode,
+  onShowcaseModeChange,
+  readShowcaseMode,
+  writeShowcaseMode,
+  type ShowcaseMode,
+} from '../lib/showcase-preferences';
+import {
   Settings,
   Sliders,
   Cpu,
@@ -111,6 +118,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigateSection })
   const [colorTheme, setColorTheme] = useState<'neon_cyan' | 'obsidian' | 'cyber_purple' | 'emerald_shield'>('neon_cyan');
   const [glassBlur, setGlassBlur] = useState<'ultra' | 'medium' | 'low'>('ultra');
   const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
+  // Presentation preference — drives the real cinematic layer of the product.
+  const [showcaseMode, setShowcaseMode] = useState<ShowcaseMode>(() => readShowcaseMode());
+
+  useEffect(() => {
+    applyShowcaseMode(showcaseMode);
+  }, [showcaseMode]);
+
+  useEffect(() => onShowcaseModeChange((mode) => setShowcaseMode(mode)), []);
 
   // Automation & Guard State
   const [autoCleanJunkThreshold, setAutoCleanJunkThreshold] = useState(10); // GB
@@ -720,6 +735,59 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigateSection })
                         <span className={`w-5 h-5 rounded-full bg-gradient-to-r ${theme.color} shrink-0 border border-white/30`} />
                         <span className="text-xs font-bold text-white">{theme.label}</span>
                       </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Presentation preference — a real switch for the cinematic layer. */}
+                <div>
+                  <label className="text-xs font-bold text-slate-200 block mb-2">
+                    {isArabic ? 'الوضع الحركي للعرض:' : 'Presentation motion:'}
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {([
+                      {
+                        id: 'cinematic' as ShowcaseMode,
+                        label: isArabic ? 'سينمائي' : 'Cinematic',
+                        note: isArabic
+                          ? 'شفق متحرك، مسح ضوئي، ظهور تدريجي للأقسام.'
+                          : 'Ambient aurora, lens sweep and staggered reveals.',
+                        color: 'from-cyan-500 to-blue-600',
+                      },
+                      {
+                        id: 'calm' as ShowcaseMode,
+                        label: isArabic ? 'هادئ' : 'Calm',
+                        note: isArabic
+                          ? 'يوقف كل الحركة للحفاظ على البطارية وأداء أهدأ.'
+                          : 'Freezes every animation for a quieter, cooler session.',
+                        color: 'from-slate-600 to-slate-800',
+                      },
+                    ]).map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        data-testid={`showcase-mode-${option.id}`}
+                        onClick={() => {
+                          writeShowcaseMode(option.id);
+                          setShowcaseMode(option.id);
+                          showToastMsg(
+                            isArabic
+                              ? `تم ضبط وضع العرض: ${option.label}`
+                              : `Presentation mode set: ${option.label}`
+                          );
+                        }}
+                        className={`p-3 rounded-xl border cursor-pointer flex items-start gap-2.5 text-start transition ${
+                          showcaseMode === option.id
+                            ? 'border-cyan-400 bg-[#0d254c] shadow-[0_0_18px_-8px_rgba(34,211,238,0.8)]'
+                            : 'border-[#132e54] bg-[#091a38] hover:border-cyan-500/50'
+                        }`}
+                      >
+                        <span className={`w-5 h-5 rounded-full bg-gradient-to-r ${option.color} shrink-0 border border-white/30 mt-0.5`} />
+                        <span className="leading-tight">
+                          <span className="text-xs font-bold text-white block">{option.label}</span>
+                          <span className="text-[10.5px] text-slate-400 block mt-0.5">{option.note}</span>
+                        </span>
+                      </button>
                     ))}
                   </div>
                 </div>

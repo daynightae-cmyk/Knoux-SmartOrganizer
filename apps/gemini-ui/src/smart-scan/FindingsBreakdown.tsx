@@ -38,7 +38,7 @@ export const FindingsBreakdown: React.FC<FindingsBreakdownProps> = ({
   });
 
   return (
-    <div className="bg-[#071329]/80 border border-[#11294a] rounded-2xl p-3.5 flex flex-col justify-between gap-3 shadow-lg">
+    <div className="knx-glass knx-rise rounded-2xl p-3.5 flex flex-col justify-between gap-3 shadow-lg" style={{ '--knx-delay': '320ms' } as React.CSSProperties}>
       <div>
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-extrabold text-white flex items-center gap-2">

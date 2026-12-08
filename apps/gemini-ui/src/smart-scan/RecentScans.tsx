@@ -16,7 +16,7 @@ export interface RecentScansProps {
 
 export const RecentScans: React.FC<RecentScansProps> = ({ records, isArabic = false }) => {
   return (
-    <div className="bg-[#071329]/80 border border-[#11294a] rounded-2xl p-3 flex flex-col gap-2 shadow-lg">
+    <div className="knx-glass knx-rise rounded-2xl p-3 flex flex-col gap-2 shadow-lg" style={{ '--knx-delay': '380ms' } as React.CSSProperties}>
       <div className="flex items-center justify-between text-xs font-bold text-white mb-1">
         <span className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5 text-cyan-400" />
