@@ -235,17 +235,35 @@ if (!(Test-Path -LiteralPath $expected -PathType Container)) { throw 'Fixture di
 $proc=Get-Process -Id $ProcessId -ErrorAction Stop
 $started=$proc.StartTime
 $dialog=$null
+$seen=@{}
+$lastSample=0
 while ($watch.ElapsedMilliseconds -lt $TimeoutMs) {
  $current=Get-Process -Id $ProcessId -ErrorAction Stop
  if ($current.StartTime -ne $started) { throw 'PID was reused.' }
  $children=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)
  foreach ($window in $children) {
-  if ($window.Current.ProcessId -eq $ProcessId -and $window.Current.ClassName -eq '#32770' -and $window.Current.Name -like 'KNOuX*') { $dialog=$window; break }
+  try {
+   $pidOfWindow=$window.Current.ProcessId
+   $className=$window.Current.ClassName
+   $title=$window.Current.Name
+   if ($className -eq '#32770' -or $title -like 'KNOuX*') {
+    $key=('{0}|{1}|{2}' -f $pidOfWindow,$className,$title)
+    if (!$seen.ContainsKey($key)) { $seen[$key]=[int]$watch.ElapsedMilliseconds }
+   }
+   if ($pidOfWindow -eq $ProcessId -and $className -eq '#32770' -and $title -like 'KNOuX*') { $dialog=$window; break }
+  } catch { }
  }
  if ($dialog) { break }
+ if ($watch.ElapsedMilliseconds - $lastSample -gt 5000) {
+  $lastSample=[int]$watch.ElapsedMilliseconds
+  Mark ('poll-windows-'+$seen.Count)
+ }
  Start-Sleep -Milliseconds 100
 }
-if (!$dialog) { throw 'No PID-owned KNOuX native folder dialog; interactive desktop may be unavailable.' }
+if (!$dialog) {
+ [Console]::WriteLine(('observed-top-level={0}' -f (($seen.Keys | Select-Object -First 25) -join ' || ')))
+ throw 'No PID-owned KNOuX native folder dialog; see observed-top-level for PID/class/title.'
+}
 Mark 'dialog-found'
 $handle=[IntPtr]$dialog.Current.NativeWindowHandle
 function Guard {
@@ -372,6 +390,9 @@ async function nativeClick(ctx, selector, text, directory, kind) {
     ctx.report.actions.push({ action: 'native-trigger-dom-evidence', kind, clickEvidence });
   } catch (error) {
     ctx.report.actions.push({ action: 'native-click-evidence-unavailable', kind, message: error.message });
+  if (!clickEvidence.length || !clickEvidence[0].trusted) {
+    throw new Blocked('The CDP mouse interaction did not deliver a trusted DOM click to the Studio button.');
+  }
   }
   await helper(ctx, directory, kind);
   await wait(ctx, `Real ${kind} authorization for exact fixture root`, async () => {
