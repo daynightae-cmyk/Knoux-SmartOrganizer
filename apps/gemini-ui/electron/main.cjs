@@ -519,6 +519,12 @@ function registerIpc() {
       return scanBridge.loadHistory();
     })
   );
+  ipcMain.handle(contract.channels.scanLatest, (event, ...args) =>
+    scanGuard(event, 'scan.latest', 'read-only', () => {
+      assertNoArguments(args, contract.channels.scanLatest);
+      return scanBridge.loadLatest();
+    })
+  );
 
   const aiGuard = async (event, capability, permission, work) => {
     try {
@@ -799,7 +805,8 @@ async function runSmoke(win) {
           const sources = await scanApi.sources();
           const run = await scanApi.run();
           const history = await scanApi.history();
-          scan = { bridgePresent: true, sources, run, history };
+          const latest = typeof scanApi.latest === 'function' ? await scanApi.latest() : null;
+          scan = { bridgePresent: true, sources, run, history, latest };
         }
         const aiApi = window.knouxAI;
         let ai = null;
@@ -1391,7 +1398,11 @@ async function runSmoke(win) {
       Number.isFinite(scanData.run.data?.totals?.filesScanned) &&
       Number.isFinite(scanData.run.data?.totals?.bytesScanned) &&
       Array.isArray(scanData?.history?.data) &&
-      scanData.history.data.length >= 1
+      scanData.history.data.length >= 1 &&
+      // The cached snapshot must be a complete schema, or an explicit null.
+      (scanData.latest === null ||
+        (scanData.latest?.status === 'complete' &&
+          scanData.latest?.data?.schema === 'knoux.gemini.scan.v1'))
     );
     const aiOk = Boolean(
       renderer.aiBridgePresent === true &&
@@ -1500,6 +1511,32 @@ async function runSmoke(win) {
             routed: settled,
             title: await win.webContents.executeJavaScript(`document.title`, true),
           });
+          // A page that re-measures on mount (Clean Room) needs its measured row to
+// settle before the capture, or the evidence would only show the empty state.
+          const rows = await win.webContents.executeJavaScript(
+            `(() => {
+               if (${JSON.stringify(destination)} !== 'cleanup') return true;
+               const page = document.body.innerText || '';
+               if (page.includes('No footprint was measured yet')) return false;
+               return /MEASURED/.test(page);
+             })()`,
+            true
+          );
+          if (!rows) {
+            const settleDeadline = Date.now() + 15000;
+            let settled = false;
+            while (Date.now() < settleDeadline) {
+              await sleep(400);
+              settled = await win.webContents.executeJavaScript(
+                `(() => {
+                   const page = document.body.innerText || '';
+                   return !page.includes('No footprint was measured yet') && /MEASURED/.test(page);
+                 })()`,
+                true
+              );
+              if (settled) break;
+            }
+          }
           trace(`sweep ${destination} bytes=${(await fsp.stat(shotPath)).size} routed=${settled}`);
         } catch (error) {
           trace(`sweep ${destination} failed: ${error?.message || error}`);

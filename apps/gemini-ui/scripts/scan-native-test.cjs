@@ -149,12 +149,18 @@ async function main() {
   assert(volumes.items[0]?.pressure === 'high', 'the disk pressure was classified from the measurement');
 
   // The receipt history contains the real run, not a fixture.
+  const latestBefore = await bridge.loadLatest();
+  assert(latestBefore === null || latestBefore.schema === 'knoux.gemini.scan.v1', 'the cached snapshot is a complete schema or null');
+
   const history = await bridge.loadHistory();
   assert(history.length === 1, 'the scan persisted exactly one receipt');
   assert(history[0].scanId === snapshot.scanId, 'the receipt belongs to this run');
   assert(history[0].totals.filesScanned === snapshot.totals.filesScanned, 'the receipt carries the measured totals');
 
   // Nothing was modified inside the scanned folders.
+  const latest = await bridge.loadLatest();
+  assert(latest && latest.scanId === snapshot.scanId, 'the complete snapshot is cached after the run');
+
   const stillThere = await fsp.readFile(path.join(downloads, 'copy-a.bin'));
   assert(stillThere.equals(payload), 'the scanned files were not modified');
 

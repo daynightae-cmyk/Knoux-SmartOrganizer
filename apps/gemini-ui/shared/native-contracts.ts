@@ -803,4 +803,6 @@ export interface ScanShellApi {
   sources: () => Promise<NativeEnvelope<ScanSourcesResult>>;
   run: () => Promise<NativeEnvelope<ScanSnapshot>>;
   history: () => Promise<NativeEnvelope<ScanHistoryEntry[]>>;
+  /** Cached complete snapshot, or null when this machine was never measured. */
+  latest: () => Promise<NativeEnvelope<ScanSnapshot | null>>;
 }

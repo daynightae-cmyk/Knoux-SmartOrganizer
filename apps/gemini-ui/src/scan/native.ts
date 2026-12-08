@@ -58,3 +58,9 @@ export async function loadScanHistory(): Promise<NativeEnvelope<ScanHistoryEntry
   if (!api) return null;
   return assertEnvelope(await api.history(), 'scan.history');
 }
+
+export async function loadLatestScan(): Promise<NativeEnvelope<ScanSnapshot | null> | null> {
+  const api = getScanShell();
+  if (!api || typeof api.latest !== 'function') return null;
+  return assertEnvelope(await api.latest(), 'scan.latest');
+}

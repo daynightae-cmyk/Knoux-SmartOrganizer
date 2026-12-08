@@ -37,6 +37,7 @@
     "scanSources": "knoux:scan:v1:sources",
     "scanRun": "knoux:scan:v1:run",
     "scanHistory": "knoux:scan:v1:history",
+    "scanLatest": "knoux:scan:v1:latest",
     "aiStatus": "knoux:ai:v1:status",
     "aiVerify": "knoux:ai:v1:verify",
     "aiConfigure": "knoux:ai:v1:configure",
@@ -243,6 +244,12 @@
       "title": "Measured scan receipts",
       "mode": "read-only",
       "channel": "knoux:scan:v1:history"
+    },
+    "scan.latest": {
+      "id": "scan.latest",
+      "title": "Last complete measured snapshot",
+      "mode": "read-only",
+      "channel": "knoux:scan:v1:latest"
     },
     "ai.status": {
       "id": "ai.status",

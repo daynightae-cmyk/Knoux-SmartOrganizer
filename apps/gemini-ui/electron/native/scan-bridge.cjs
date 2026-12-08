@@ -226,6 +226,10 @@ class ScanBridge {
     this.readSystemSummary = readSystemSummary;
     this.root = path.join(userDataPath, 'gemini-scan');
     this.historyPath = path.join(this.root, 'scan-history.json');
+    // The most recent *complete* snapshot. A workspace that opens before the
+    // first scan of the session finishes (Clean Room, Home, Smart Scan) hydrates
+    // from it and then refreshes itself with a fresh measurement.
+    this.latestPath = path.join(this.root, 'last-scan.json');
     this.getDownloadsPath = getDownloadsPath || (() => path.join(os.homedir(), 'Downloads'));
     this.getTempPath = getTempPath || (() => process.env.TEMP || os.tmpdir());
     this.ready = false;
@@ -344,6 +348,34 @@ class ScanBridge {
       return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
+    }
+  }
+
+  /**
+   * The last complete measured snapshot, or null when this machine has never
+   * been measured. Returns the raw file content verbatim, so the renderer can
+   * label it as "measured before this session" instead of pretending it is new.
+   */
+  async loadLatest() {
+    await this.init();
+    try {
+      const parsed = JSON.parse(await fsp.readFile(this.latestPath, 'utf8'));
+      if (!parsed || typeof parsed !== 'object') return null;
+      if (parsed.schema !== 'knoux.gemini.scan.v1') return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  async persistLatest(snapshot) {
+    await this.init();
+    try {
+      const temp = `${this.latestPath}.${process.pid}.${crypto.randomUUID()}.tmp`;
+      await fsp.writeFile(temp, JSON.stringify(snapshot, null, 2), 'utf8');
+      await fsp.rename(temp, this.latestPath);
+    } catch {
+      // A snapshot that cannot be cached is still valid for this run.
     }
   }
 
@@ -706,6 +738,10 @@ class ScanBridge {
     } catch {
       warnings.push('The scan receipt could not be persisted; the measured result is still valid for this run.');
     }
+    // The complete snapshot is cached so a workspace opened mid-scan (or before
+    // this session's first run) hydrates from a real measurement immediately.
+    snapshot.warnings = collapseWarnings(snapshot.warnings || []);
+    await this.persistLatest(snapshot);
 
     return snapshot;
   }

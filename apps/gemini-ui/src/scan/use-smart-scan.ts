@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ScanHistoryEntry, ScanSnapshot } from '../../shared/native-contracts';
-import { getScanShell, loadScanHistory, runSmartScan } from './native';
+import { getScanShell, loadLatestScan, loadScanHistory, runSmartScan } from './native';
 import { buildScanModel, type ScanModel } from './scan-model';
 
 export interface SmartScanController {
@@ -18,6 +18,8 @@ export interface SmartScanController {
   running: boolean;
   error: string | null;
   bridgePresent: boolean;
+  /** True when the visible values come from a previous run of this machine. */
+  hydrated: boolean;
   run: () => void;
 }
 
@@ -27,6 +29,7 @@ export function useSmartScan(isArabic: boolean): SmartScanController {
   const [history, setHistory] = useState<ScanHistoryEntry[]>([]);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const inFlight = useRef(false);
 
   const refreshHistory = useCallback(async () => {
@@ -83,7 +86,17 @@ export function useSmartScan(isArabic: boolean): SmartScanController {
       return;
     }
     void refreshHistory();
-    void run();
+    // Hydrate from the previous measured run of this machine first, so a
+    // workspace that opens mid-scan never shows an empty panel while the fresh
+    // measurement is in flight.
+    void (async () => {
+      const envelope = await loadLatestScan().catch(() => null);
+      if (envelope?.status === 'complete' && envelope.data) {
+        setSnapshot(envelope.data);
+        setHydrated(true);
+      }
+      await run();
+    })();
   }, [bridgePresent, refreshHistory, run]);
 
   const model = useMemo(
@@ -91,5 +104,5 @@ export function useSmartScan(isArabic: boolean): SmartScanController {
     [snapshot, history, isArabic, running]
   );
 
-  return { model, snapshot, history, running, error, bridgePresent, run };
+  return { model, snapshot, history, running, error, bridgePresent, hydrated, run };
 }

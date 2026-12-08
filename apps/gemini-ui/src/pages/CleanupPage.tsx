@@ -66,7 +66,7 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
   const { navigateTo, isActive, isArabic, toggleLocale } = useNavigation();
   // The Clean Room is a view over the measured Smart Scan, never a separate
   // inventory of remembered numbers.
-  const { snapshot, running, bridgePresent, run } = useSmartScan(isArabic);
+  const { snapshot, running, bridgePresent, hydrated, run } = useSmartScan(isArabic);
   const cleanup = useMemo(() => buildCleanupModel(snapshot), [snapshot]);
 
   // State
@@ -170,6 +170,23 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
                 {isArabic
                   ? 'افهم بدقة ما يمكن تنظيفه قبل تغيير أي ملف في النظام.'
                   : 'Understand what can be cleaned before changing anything.'}
+              </p>
+              <p className="text-[10px] font-mono mt-1 flex items-center gap-1.5">
+                <span className={`w-1.5 h-1.5 rounded-full ${running ? 'bg-amber-400 knx-dot-pulse' : 'bg-emerald-400'}`} />
+                <span className="text-emerald-300">{cleanup.measured ? 'MEASURED' : 'NOT MEASURED'}</span>
+                <span className="text-slate-400">
+                  {running
+                    ? isArabic
+                      ? '· جارٍ إعادة القياس'
+                      : '· re-measuring'
+                    : hydrated
+                      ? isArabic
+                        ? '· من قياس سابق على هذا الجهاز'
+                        : '· from a previous run on this machine'
+                      : isArabic
+                        ? '· قياس هذه الجلسة'
+                        : '· this session'}
+                </span>
               </p>
             </div>
           </div>

@@ -42,7 +42,7 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
   const [selectedResultId, setSelectedResultId] = useState<string | null>(null);
   const [results, setResults] = useState<ScanResultItem[]>([]);
 
-  const { model, snapshot, running, error, bridgePresent, run } = useSmartScan(isArabic);
+  const { model, snapshot, running, error, bridgePresent, hydrated, run } = useSmartScan(isArabic);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -302,7 +302,9 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
                 running
                   ? 'MEASURING'
                   : model.measured
-                  ? 'MEASURED_COMPLETE'
+                  ? hydrated
+                    ? 'MEASURED_BEFORE_SESSION'
+                    : 'MEASURED_COMPLETE'
                   : 'NO_MEASUREMENT'
               }
               errorCount={snapshot?.warnings.length ?? 0}

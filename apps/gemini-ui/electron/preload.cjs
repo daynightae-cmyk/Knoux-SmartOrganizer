@@ -48,6 +48,7 @@ const CHANNELS = Object.freeze({
   scanSources: 'knoux:scan:v1:sources',
   scanRun: 'knoux:scan:v1:run',
   scanHistory: 'knoux:scan:v1:history',
+  scanLatest: 'knoux:scan:v1:latest',
   aiStatus: 'knoux:ai:v1:status',
   aiVerify: 'knoux:ai:v1:verify',
   aiConfigure: 'knoux:ai:v1:configure',
@@ -150,6 +151,8 @@ contextBridge.exposeInMainWorld(
     sources: () => ipcRenderer.invoke(CHANNELS.scanSources),
     run: () => ipcRenderer.invoke(CHANNELS.scanRun),
     history: () => ipcRenderer.invoke(CHANNELS.scanHistory),
+    // Cached complete snapshot; null until this machine has been measured once.
+    latest: () => ipcRenderer.invoke(CHANNELS.scanLatest),
   })
 );
 
