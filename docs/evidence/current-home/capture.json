@@ -1,0 +1,36 @@
+{
+  "schema": "knoux.current-home.20261208",
+  "capturedAt": "2026-12-08T02:24:36.216Z",
+  "purpose": "Current Home in both themes, captured from the packaged application that matches the local source tree. This folder replaces every older Home capture as the visual baseline.",
+  "source": "packaged application: release/win-unpacked/KNOuX SmartOrganizer.exe",
+  "executableBytes": 239533056,
+  "executableMtime": "2026-12-08T00:22:45.394Z",
+  "git": {
+    "branch": "release/visual-to-production-20261207",
+    "head": "8649321",
+    "headCommittedAt": "2026-12-08T01:38:33Z",
+    "sourceTreeCleanAtCapture": true,
+    "note": "The executable was built before the last commit, and that commit touched documentation/evidence only. No file under src/, electron/ or scripts/ differs from HEAD."
+  },
+  "capture": {
+    "method": "CDP Page.captureScreenshot with Emulation.setDeviceMetricsOverride",
+    "viewport": [1366, 768],
+    "deviceScaleFactor": 1,
+    "page": "home",
+    "scroll": [0, 0],
+    "profile": "isolated --user-data-dir; entry ritual marked seen only inside that throwaway profile",
+    "productChangedForCapture": false
+  },
+  "files": {
+    "day_en": { "file": "home-day-en-1366x768.png", "theme": "light", "lang": "en", "dir": "ltr", "heading": "Device overview", "sha256": "d2bf325fe6b3d1be" },
+    "night_en": { "file": "home-night-en-1366x768.png", "theme": "dark", "lang": "en", "dir": "ltr", "heading": "Device overview", "sha256": "0522a390a0355eeb" },
+    "day_ar": { "file": "home-day-ar-1366x768.png", "theme": "light", "lang": "ar", "dir": "rtl", "heading": "نظرة عامة على الجهاز", "sha256": "b4a94918c49c59a9" },
+    "night_ar": { "file": "home-night-ar-1366x768.png", "theme": "dark", "lang": "ar", "dir": "rtl", "heading": "نظرة عامة على الجهاز", "sha256": "398fb15776de505a" }
+  },
+  "layoutMeasured": {
+    "hero": { "x": 292, "y": 135, "w": 1042, "h": 352 },
+    "heroRtl": { "x": 22, "y": 135, "w": 1042, "h": 352 },
+    "font": "Segoe UI Variable, Segoe UI, Tahoma, Arial, sans-serif"
+  },
+  "superseded": "docs/evidence/aurora/after/after-*-home-*.png (2026-10-24) are captures of an earlier Home layout and no longer match the current build. The side-by-side comparison made on 2026-12-08 was deleted at the owner's request; nothing in this folder compares against them."
+}
