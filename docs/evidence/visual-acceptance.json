@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-10-23T02:07:15.588Z",
+  "capturedAt": "2026-10-23T07:04:45.715Z",
   "packaged": true,
   "scope": "Real screenshots of the packaged application window. Window-size coverage only; Windows display-scaling behaviour across a DPI matrix is not claimed.",
   "scenarios": [
@@ -16,7 +16,7 @@
       "scrollWidth": 1335,
       "horizontalOverflow": false,
       "overflowingElements": [],
-      "focusable": 48,
+      "focusable": 50,
       "headings": [
         "Device overview",
         "Your PC today",
@@ -45,7 +45,7 @@
       "scrollWidth": 1335,
       "horizontalOverflow": false,
       "overflowingElements": [],
-      "focusable": 48,
+      "focusable": 50,
       "headings": [
         "نظرة عامة على الجهاز",
         "حالة جهازك اليوم",
@@ -74,7 +74,7 @@
       "scrollWidth": 1335,
       "horizontalOverflow": false,
       "overflowingElements": [],
-      "focusable": 44,
+      "focusable": 45,
       "headings": [
         "Clipboard Vault"
       ],
@@ -95,19 +95,20 @@
       "lang": "ar",
       "dir": "rtl",
       "theme": "dark",
-      "clientWidth": 1335,
-      "scrollWidth": 1335,
+      "clientWidth": 1920,
+      "scrollWidth": 1920,
       "horizontalOverflow": false,
       "overflowingElements": [],
-      "focusable": 44,
+      "focusable": 35,
       "headings": [
-        "خزنة الحافظة"
+        "الأدوات المتاحة",
+        "عناصر بدء التشغيل"
       ],
       "requestedWidth": 1366,
       "requestedHeight": 768,
-      "capturedWidth": 1366,
-      "capturedHeight": 768,
-      "captureSizeMatches": true,
+      "capturedWidth": 1936,
+      "capturedHeight": 1066,
+      "captureSizeMatches": false,
       "file": "ar-clipboard-1366x768.png",
       "captured": true
     },
@@ -120,32 +121,20 @@
       "lang": "en",
       "dir": "ltr",
       "theme": "dark",
-      "clientWidth": 829,
-      "scrollWidth": 829,
+      "clientWidth": 1920,
+      "scrollWidth": 1920,
       "horizontalOverflow": false,
-      "overflowingElements": [
-        {
-          "tag": "span",
-          "className": "brand-symbol",
-          "width": 42,
-          "parentWidth": 59
-        },
-        {
-          "tag": "button",
-          "className": "icon-button collapse-button",
-          "width": 32,
-          "parentWidth": 59
-        }
-      ],
-      "focusable": 38,
+      "overflowingElements": [],
+      "focusable": 40,
       "headings": [
-        "Clipboard Vault"
+        "Available tools",
+        "Empty folders"
       ],
       "requestedWidth": 860,
       "requestedHeight": 600,
-      "capturedWidth": 860,
-      "capturedHeight": 600,
-      "captureSizeMatches": true,
+      "capturedWidth": 1936,
+      "capturedHeight": 1066,
+      "captureSizeMatches": false,
       "file": "en-clipboard-860x600.png",
       "captured": true
     },
@@ -158,36 +147,20 @@
       "lang": "ar",
       "dir": "rtl",
       "theme": "dark",
-      "clientWidth": 829,
-      "scrollWidth": 829,
+      "clientWidth": 1920,
+      "scrollWidth": 1920,
       "horizontalOverflow": false,
-      "overflowingElements": [
-        {
-          "tag": "span",
-          "className": "brand-symbol",
-          "width": 42,
-          "parentWidth": 59
-        },
-        {
-          "tag": "button",
-          "className": "icon-button collapse-button",
-          "width": 32,
-          "parentWidth": 59
-        }
-      ],
-      "focusable": 42,
+      "overflowingElements": [],
+      "focusable": 35,
       "headings": [
-        "نظرة عامة على الجهاز",
-        "حالة جهازك اليوم",
-        "مساحات العمل",
-        "آخر العمليات",
-        "الأدوات المتاحة"
+        "الأدوات المتاحة",
+        "فحص صحة النظام"
       ],
       "requestedWidth": 860,
       "requestedHeight": 600,
-      "capturedWidth": 860,
-      "capturedHeight": 600,
-      "captureSizeMatches": true,
+      "capturedWidth": 1936,
+      "capturedHeight": 1066,
+      "captureSizeMatches": false,
       "file": "ar-home-860x600.png",
       "captured": true
     },
@@ -200,11 +173,11 @@
       "lang": "en",
       "dir": "ltr",
       "theme": "dark",
-      "clientWidth": 993,
-      "scrollWidth": 993,
+      "clientWidth": 1905,
+      "scrollWidth": 1905,
       "horizontalOverflow": false,
       "overflowingElements": [],
-      "focusable": 48,
+      "focusable": 50,
       "headings": [
         "Device overview",
         "Your PC today",
@@ -214,91 +187,21 @@
       ],
       "requestedWidth": 1024,
       "requestedHeight": 768,
-      "capturedWidth": 1024,
-      "capturedHeight": 768,
-      "captureSizeMatches": true,
+      "capturedWidth": 1936,
+      "capturedHeight": 1066,
+      "captureSizeMatches": false,
       "file": "en-home-1024x768.png",
-      "captured": true
-    },
-    {
-      "name": "ar-home-1024x768",
-      "locale": "ar",
-      "page": "home",
-      "width": 1024,
-      "height": 768,
-      "lang": "ar",
-      "dir": "rtl",
-      "theme": "dark",
-      "clientWidth": 993,
-      "scrollWidth": 993,
-      "horizontalOverflow": false,
-      "overflowingElements": [],
-      "focusable": 48,
-      "headings": [
-        "نظرة عامة على الجهاز",
-        "حالة جهازك اليوم",
-        "مساحات العمل",
-        "آخر العمليات",
-        "الأدوات المتاحة"
-      ],
-      "requestedWidth": 1024,
-      "requestedHeight": 768,
-      "capturedWidth": 1024,
-      "capturedHeight": 768,
-      "captureSizeMatches": true,
-      "file": "ar-home-1024x768.png",
-      "captured": true
-    },
-    {
-      "name": "en-clipboard-1920x1080",
-      "locale": "en",
-      "page": "clipboard",
-      "width": 1920,
-      "height": 1080,
-      "lang": "en",
-      "dir": "ltr",
-      "theme": "dark",
-      "clientWidth": 1889,
-      "scrollWidth": 1889,
-      "horizontalOverflow": false,
-      "overflowingElements": [],
-      "focusable": 44,
-      "headings": [
-        "Clipboard Vault"
-      ],
-      "requestedWidth": 1920,
-      "requestedHeight": 1080,
-      "capturedWidth": 1920,
-      "capturedHeight": 1080,
-      "captureSizeMatches": true,
-      "file": "en-clipboard-1920x1080.png",
-      "captured": true
-    },
-    {
-      "name": "ar-clipboard-1920x1080",
-      "locale": "ar",
-      "page": "clipboard",
-      "width": 1920,
-      "height": 1080,
-      "lang": "ar",
-      "dir": "rtl",
-      "theme": "dark",
-      "clientWidth": 1889,
-      "scrollWidth": 1889,
-      "horizontalOverflow": false,
-      "overflowingElements": [],
-      "focusable": 44,
-      "headings": [
-        "خزنة الحافظة"
-      ],
-      "requestedWidth": 1920,
-      "requestedHeight": 1080,
-      "capturedWidth": 1920,
-      "capturedHeight": 1080,
-      "captureSizeMatches": true,
-      "file": "ar-clipboard-1920x1080.png",
       "captured": true
     }
   ],
-  "failures": []
+  "failures": [
+    "ar-clipboard-1366x768: the window was 1936x1066 instead of the requested 1366x768.",
+    "en-clipboard-860x600: the window was 1936x1066 instead of the requested 860x600.",
+    "ar-home-860x600: the window was 1936x1066 instead of the requested 860x600.",
+    "en-home-1024x768: the window was 1936x1066 instead of the requested 1024x768.",
+    "ar-home-1024x768: The window could not be captured for ar-home-1024x768: the capture produced no frame in time",
+    "en-clipboard-1920x1080: The window could not be captured for en-clipboard-1920x1080: the capture produced no frame in time",
+    "ar-clipboard-1920x1080: The window could not be captured for ar-clipboard-1920x1080: the capture produced no frame in time",
+    "Expected ten captured scenarios, got 7."
+  ]
 }
