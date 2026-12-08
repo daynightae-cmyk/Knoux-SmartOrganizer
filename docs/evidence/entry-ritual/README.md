@@ -14,6 +14,7 @@ flag or progress value was added to the product to make a screenshot possible.
 | `entry-ritual-handover.png` | The same window after the door is pressed: the ritual is gone, the workspace is mounted, and the persisted preference is visible in the record below. |
 | `entry-ritual-replay.png` | The ritual brought back by the `knoux:replay-entry` event — the same path the Settings row uses. |
 | `entry-ritual-returning.png` | A second launch on a profile that already completed the entry: no ritual, straight to the workspace. |
+| `entry-ritual-settings.png` | The Settings row in the packaged app: the product's own switch for the entry music and the Replay button. This capture opened the ritual through that button. |
 | `entry-ritual-capture.json` | The first-run record: timings, the observed classes and computed styles, and the post-handover state. |
 | `entry-ritual-returning.json` | The returning-visitor record: absence of the ritual, the persisted preference, and the page it opened on. |
 
