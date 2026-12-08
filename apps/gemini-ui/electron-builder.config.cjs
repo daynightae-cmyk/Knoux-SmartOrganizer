@@ -34,6 +34,10 @@ module.exports = {
       to: 'native/windows-fs-metadata.cjs',
     },
     {
+      from: '../../electron/advanced-local-services.cjs',
+      to: 'native/advanced-local-services.cjs',
+    },
+    {
       from: '../../electron/studio',
       to: 'native/studio',
       filter: ['**/*.cjs'],

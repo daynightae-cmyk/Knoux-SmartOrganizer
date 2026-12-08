@@ -3,14 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  * 
  * KNOuX SmartOrganizer — Smart Scan Master Workspace
- * Master reference implementation matching image_51a1aa50.png pixel-for-pixel
+ *
+ * Every number on this page comes from the bounded, read-only scan engine in
+ * the Electron main process. The page never renders a remembered value.
  */
 
-import React, { useState } from 'react';
-import { Sparkles, CheckCircle2, Settings, X, Info } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Settings, X, Info, RefreshCw, ShieldCheck, Copy, CheckCircle2 } from 'lucide-react';
 import { useNavigation } from '../context/NavigationContext';
 import { KNOuXTitleBar, KNOuXSidebar } from '../components/shell/KNOuXShellComponents';
-import { LiveProcessInspector } from '../components/common/LiveProcessInspector';
+import { LiveProcessInspector, type ProcessLogEntry } from '../components/common/LiveProcessInspector';
 import { SmartScanHero } from './SmartScanHero';
 import { ScanMetrics } from './ScanMetrics';
 import { ScanServices } from './ScanServices';
@@ -20,15 +22,9 @@ import { RecentScans } from './RecentScans';
 import { ScanReviewInspector } from './ScanReviewInspector';
 import { ScanCommandBar } from './ScanCommandBar';
 import { ScanServiceWorkspace } from './ScanServiceWorkspace';
-
-import {
-  KPI_METRICS_FIXTURE,
-  SCAN_SERVICES_FIXTURE,
-  SCAN_RESULTS_FIXTURE,
-  BREAKDOWN_CATEGORIES_FIXTURE,
-  RECENT_SCANS_FIXTURE,
-} from './smartScan.fixtures';
-
+import { SCAN_SERVICES, resolveServiceStatuses } from './smartScan.services';
+import { useSmartScan } from '../scan/use-smart-scan';
+import { formatBytes } from '../scan/scan-model';
 import { ScanResultItem, ScanServiceMeta } from './smartScan.types';
 import './smartScan.css';
 
@@ -42,22 +38,30 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
   const isArabic = localArabic !== null ? localArabic : globalArabic;
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>('all');
-  const [selectedResultId, setSelectedResultId] = useState<string>('temp_files');
-  const [results, setResults] = useState<ScanResultItem[]>(SCAN_RESULTS_FIXTURE);
+  const [selectedResultId, setSelectedResultId] = useState<string | null>(null);
+  const [results, setResults] = useState<ScanResultItem[]>([]);
+
+  const { model, snapshot, running, error, bridgePresent, run } = useSmartScan(isArabic);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
+    window.setTimeout(() => setToastMessage(null), 3500);
   };
+
+  // The measured results replace the previous ones; the local selection state
+  // is reset so a stale id can never point at a row that no longer exists.
+  useEffect(() => {
+    setResults(model.results);
+    setSelectedResultId((current) =>
+      current && model.results.some((row) => row.id === current) ? current : model.results[0]?.id ?? null
+    );
+  }, [model.results]);
 
   // Active Service Workspace modal state
   const [activeServiceWorkspace, setActiveServiceWorkspace] = useState<ScanServiceMeta | null>(null);
-
-  // Custom scan & Cleanup modals
-  const [isCustomScanOpen, setIsCustomScanOpen] = useState(false);
-  const [isCleanupModalOpen, setIsCleanupModalOpen] = useState(false);
-  const [cleanProgress, setCleanProgress] = useState(0);
-  const [isCleanDone, setIsCleanDone] = useState(false);
+  const [isScopeModalOpen, setIsScopeModalOpen] = useState(false);
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const handleNavigate = (sec: string) => {
     if (onNavigateSection) {
@@ -104,36 +108,85 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
 
   const selectedItems = results.filter((r) => r.selected);
   const totalSelectedCount = selectedItems.reduce((acc, r) => acc + r.itemCount, 0);
-  const totalSelectedSizeGB = selectedItems
-    .reduce((acc, r) => acc + r.sizeGB, 0)
-    .toFixed(1);
+  const totalSelectedBytes = useMemo(
+    () => selectedItems.reduce((acc, r) => acc + Math.round(r.sizeGB * 1024 ** 3), 0),
+    [selectedItems]
+  );
 
-  const activeSelectedItem =
-    results.find((r) => r.id === selectedResultId) || results[0];
+  const activeSelectedItem = results.find((r) => r.id === selectedResultId) ?? null;
+  const serviceStatuses = useMemo(
+    () => resolveServiceStatuses(snapshot),
+    [snapshot]
+  );
 
-  const handleRunSmartCleanup = () => {
-    setIsCleanupModalOpen(true);
-    setCleanProgress(0);
-    setIsCleanDone(false);
+  const totalItems = snapshot?.totals.issues ?? 0;
 
-    const interval = setInterval(() => {
-      setCleanProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsCleanDone(true);
-          return 100;
-        }
-        return prev + 10;
+  const scanLogs = useMemo<ProcessLogEntry[]>(() => {
+    if (!snapshot) return [];
+    const entries: ProcessLogEntry[] = [];
+    const at = new Date(snapshot.finishedAt);
+    const stamp = at.toLocaleTimeString('en-US', { hour12: false });
+    for (const scope of snapshot.scopes) {
+      entries.push({
+        id: `scope-${scope.id}`,
+        timestamp: stamp,
+        level: scope.status === 'measured' ? 'success' : scope.status === 'partial' ? 'warn' : 'info',
+        message: `${scope.label}: ${scope.status} · ${scope.filesScanned.toLocaleString()} files · ${formatBytes(scope.bytesScanned)}`,
       });
-    }, 120);
+    }
+    for (const warning of snapshot.warnings.slice(0, 4)) {
+      entries.push({
+        id: `warning-${warning.slice(0, 24)}`,
+        timestamp: stamp,
+        level: 'warn',
+        message: warning,
+      });
+    }
+    return entries;
+  }, [snapshot]);
+
+  const summaryText = useMemo(() => {
+    if (!snapshot) return '';
+    const lines = [
+      `KNOuX Smart Scan — ${snapshot.scanId}`,
+      `Finished: ${snapshot.finishedAt}`,
+      `Coverage: ${snapshot.coverage} (${snapshot.totals.scopesMeasured}/${snapshot.totals.scopesTotal} scopes)`,
+      `Files read: ${snapshot.totals.filesScanned.toLocaleString()} (${formatBytes(snapshot.totals.bytesScanned)})`,
+      `Findings: ${snapshot.totals.issues.toLocaleString()}`,
+      `Reclaimable by review: ${formatBytes(snapshot.totals.reclaimableBytes)}`,
+      `Health score: ${
+        snapshot.findings.health.status === 'measured' ? snapshot.findings.health.score : 'not measured'
+      }`,
+      'Read-only measurement — nothing was deleted or moved.',
+    ];
+    return lines.join('\n');
+  }, [snapshot]);
+
+  const copySummary = async () => {
+    if (!summaryText) return;
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2500);
+    } catch {
+      showToast(
+        isArabic
+          ? 'تعذّر نسخ الملخص إلى الحافظة.'
+          : 'The summary could not be copied to the clipboard.'
+      );
+    }
   };
 
   return (
-    <div className={`smart-scan-viewport text-slate-100 font-sans select-none ${isArabic ? 'rtl' : 'ltr'}`}>
+    <div
+      data-testid="smart-scan-page"
+      data-measured={model.measured ? 'true' : 'false'}
+      className={`smart-scan-viewport text-slate-100 font-sans select-none ${isArabic ? 'rtl' : 'ltr'}`}
+    >
       {/* Top Titlebar */}
       <KNOuXTitleBar
         sectionName={isArabic ? 'الفحص الذكي' : 'Smart Scan'}
-        sectionSubtitle={isArabic ? 'تحليل شامل وسريع للمنظومة' : 'Comprehensive System Diagnostics'}
+        sectionSubtitle={isArabic ? 'تحليل محلي مقيس للقراءة فقط' : 'Measured local read-only diagnostics'}
         onNavigateHome={() => handleNavigate('home')}
         isArabic={isArabic}
         onToggleArabic={() => {
@@ -168,15 +221,16 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
           {/* A. Hero Banner */}
           <SmartScanHero isArabic={isArabic} />
 
-          {/* B. 6 KPI Cards Bar */}
-          <ScanMetrics metrics={KPI_METRICS_FIXTURE} isArabic={isArabic} />
+          {/* B. 6 KPI Cards Bar — measured values only */}
+          <ScanMetrics metrics={model.metrics} isArabic={isArabic} />
 
           {/* C. 10 Scan Services Command Deck */}
           <ScanServices
-            services={SCAN_SERVICES_FIXTURE}
+            services={SCAN_SERVICES}
+            statuses={serviceStatuses}
             activeServiceId={activeServiceWorkspace?.id}
             onSelectService={(srv) => setActiveServiceWorkspace(srv)}
-            onOpenCustomScan={() => setIsCustomScanOpen(true)}
+            onOpenCustomScan={() => setIsScopeModalOpen(true)}
             isArabic={isArabic}
           />
 
@@ -186,12 +240,15 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
             <div className="lg:col-span-6 h-full min-h-0">
               <ScanResults
                 results={filteredResults}
-                selectedId={selectedResultId}
+                selectedId={selectedResultId ?? ''}
                 activeFilter={activeFilter}
                 onFilterChange={setActiveFilter}
                 onSelectRow={setSelectedResultId}
                 onToggleItemCheck={toggleItemCheck}
                 onToggleCheckAll={toggleCheckAll}
+                totalItems={totalItems}
+                totalSizeDisplay={model.totalReclaimableDisplay}
+                measured={model.measured}
                 isArabic={isArabic}
               />
             </div>
@@ -199,11 +256,12 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
             {/* Center Column (3 Cols): Findings Breakdown & Recent Scans */}
             <div className="lg:col-span-3 flex flex-col gap-3 h-full min-h-0 overflow-y-auto knx-custom-scrollbar pr-0.5">
               <FindingsBreakdown
-                categories={BREAKDOWN_CATEGORIES_FIXTURE}
-                totalReclaimableGB={48.6}
+                categories={model.breakdown}
+                totalReclaimableDisplay={model.totalReclaimableDisplay}
+                measured={model.measured}
                 isArabic={isArabic}
               />
-              <RecentScans records={RECENT_SCANS_FIXTURE} isArabic={isArabic} />
+              <RecentScans records={model.recent} isArabic={isArabic} />
             </div>
 
             {/* Right Column (3 Cols): Scan Review Inspector Panel */}
@@ -221,13 +279,30 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
               Kept outside the scrolling canvas so neither can ever paint over
               the other or over the results grid. */}
           <div className="shrink-0 flex flex-col gap-2 px-3 sm:px-4 pb-3 pt-2 bg-[#050e1f]/90 border-t border-[#11294a] backdrop-blur-md z-30">
-            {/* E. Live Process Inspector Console — collapsed to a telemetry chip by
-                default; expanding it grows the dock and shrinks the canvas. */}
+            {/* E. Live Process Inspector Console — renders the measured scan
+                receipt instead of a simulated telemetry stream. */}
             <LiveProcessInspector
-              activeProcessName={isArabic ? 'محرك الفحص الذكي المباشر بوضع المراقبة' : 'KNOuX Smart Scan Live Engine Telemetry'}
+              activeProcessName={
+                isArabic
+                  ? 'محرك الفحص الذكي — قياس محلي للقراءة فقط'
+                  : 'KNOuX Smart Scan — measured local read-only engine'
+              }
               activeProcessCategory="SCAN_ENGINE"
-              progressPercent={100}
-              isExecuting={true}
+              progressPercent={model.measured ? 100 : 0}
+              isExecuting={running}
+              live={false}
+              cpuLoad={null}
+              ramUsage={null}
+              diskThroughputMb={null}
+              logEntries={scanLogs}
+              statusText={
+                running
+                  ? 'MEASURING'
+                  : model.measured
+                  ? 'MEASURED_COMPLETE'
+                  : 'NO_MEASUREMENT'
+              }
+              errorCount={snapshot?.warnings.length ?? 0}
               isArabic={isArabic}
               bounded
               maxHeightClassName="max-h-[240px]"
@@ -238,13 +313,16 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
             {/* F. Primary Command Bar */}
             <ScanCommandBar
               selectedCount={totalSelectedCount}
-              totalSizeGB={totalSelectedSizeGB}
+              totalSizeDisplay={formatBytes(totalSelectedBytes)}
               onReviewSelection={() => setActiveFilter('all')}
-              onExportReport={() =>
-                showToast(isArabic ? 'تم تصدير ملخص تقرير الفحص بنجاح.' : 'Scan report preview summary exported successfully.')
-              }
+              onExportReport={() => setIsSummaryOpen(true)}
               onCancel={() => handleNavigate('home')}
-              onRunSmartCleanup={handleRunSmartCleanup}
+              cleanupUnavailableReason={
+                isArabic
+                  ? 'لا يوجد محرك تنظيف في هذه النسخة؛ القياس للقراءة فقط.'
+                  : 'This build ships no cleanup engine; the scan is read-only.'
+              }
+              measured={model.measured}
               isArabic={isArabic}
             />
           </div>
@@ -255,91 +333,151 @@ export const SmartScanPage: React.FC<SmartScanPageProps> = ({ onNavigateSection 
       {activeServiceWorkspace && (
         <ScanServiceWorkspace
           service={activeServiceWorkspace}
+          snapshot={snapshot}
+          status={
+            serviceStatuses[activeServiceWorkspace.id] ?? {
+              state: 'unavailable',
+              reasonEn: 'This analysis has no measured source in the Gemini build yet.',
+              reasonAr: 'هذا التحليل لا يملك مصدرًا مقيسًا في نسخة Gemini بعد.',
+            }
+          }
           onClose={() => setActiveServiceWorkspace(null)}
           onNavigateToWorkspace={handleNavigate}
           isArabic={isArabic}
         />
       )}
 
-      {/* Custom Scan Modal */}
-      {isCustomScanOpen && (
+      {/* Scan Scope Modal — the real measurable scopes of this machine */}
+      {isScopeModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#08172e] border border-cyan-500/40 rounded-2xl w-full max-w-md p-5 shadow-2xl text-slate-100 flex flex-col gap-4">
             <div className="flex items-center justify-between border-b border-[#122e54] pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Settings className="w-5 h-5 text-cyan-400" />
-                {isArabic ? 'إعدادات الفحص المخصص' : 'Custom Scan Options'}
+                {isArabic ? 'نطاقات الفحص المقيسة' : 'Measured scan scopes'}
               </h3>
-              <button onClick={() => setIsCustomScanOpen(false)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setIsScopeModalOpen(false)} className="text-slate-400 hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="space-y-2 text-xs">
-              {[
-                { label: 'System Temp & Cache Files', checked: true },
-                { label: 'Web Browsers History & Cookies', checked: true },
-                { label: 'Duplicate Media & Photo Finder', checked: true },
-                { label: 'Windows Registry Cleanup', checked: false },
-                { label: 'Startup Boot Performance Scan', checked: true },
-              ].map((opt, i) => (
-                <label key={i} className="flex items-center justify-between p-2 rounded-xl bg-[#0d213e] border border-[#16345e] cursor-pointer">
-                  <span className="font-medium text-slate-200">{opt.label}</span>
-                  <input type="checkbox" defaultChecked={opt.checked} className="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
-                </label>
+
+            <div className="space-y-2 text-xs max-h-[320px] overflow-y-auto knx-custom-scrollbar">
+              {(snapshot?.scopes ?? []).map((scope) => (
+                <div key={scope.id} className="p-2.5 rounded-xl bg-[#0d213e] border border-[#16345e]">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-100">{scope.label}</span>
+                    <span
+                      className={`font-mono text-[9px] font-bold uppercase ${
+                        scope.status === 'measured'
+                          ? 'text-emerald-300'
+                          : scope.status === 'partial'
+                          ? 'text-amber-300'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      {scope.status}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">
+                    {scope.filesScanned.toLocaleString()} files · {formatBytes(scope.bytesScanned)}
+                  </div>
+                  {scope.reason && (
+                    <div className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">{scope.reason}</div>
+                  )}
+                </div>
               ))}
+              {!snapshot && (
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  {isArabic
+                    ? 'لم يُقَس أي نطاق بعد. شغّل الفحص المحلي أولًا.'
+                    : 'No scope has been measured yet. Run the local scan first.'}
+                </p>
+              )}
             </div>
-            <div className="flex justify-end gap-2 border-t border-[#122e54] pt-3">
-              <button onClick={() => setIsCustomScanOpen(false)} className="px-4 py-1.5 rounded-xl bg-blue-600 text-xs font-bold text-white">
-                Done
-              </button>
+
+            <div className="flex items-center justify-between gap-2 border-t border-[#122e54] pt-3">
+              <span className="text-[10px] text-slate-400 font-mono flex items-center gap-1.5">
+                <ShieldCheck className="w-3 h-3 text-cyan-400" />
+                {isArabic ? 'قراءة فقط — لا حذف ولا تعديل' : 'Read-only — no deletion, no mutation'}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    void run();
+                    setIsScopeModalOpen(false);
+                  }}
+                  disabled={running || !bridgePresent}
+                  className="px-3 py-1.5 rounded-xl bg-cyan-600/80 hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold text-white flex items-center gap-1.5"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
+                  {isArabic ? 'إعادة الفحص' : 'Re-scan'}
+                </button>
+                <button
+                  onClick={() => setIsScopeModalOpen(false)}
+                  className="px-4 py-1.5 rounded-xl bg-blue-600 text-xs font-bold text-white"
+                >
+                  {isArabic ? 'تم' : 'Done'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Smart Cleanup Progress Modal */}
-      {isCleanupModalOpen && (
+      {/* Measured summary modal */}
+      {isSummaryOpen && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#08172e] border border-cyan-400/50 rounded-2xl w-full max-w-md p-6 shadow-2xl text-slate-100 flex flex-col gap-4 items-center text-center">
-            {!isCleanDone ? (
-              <>
-                <div className="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300 shadow-[0_0_20px_rgba(38,198,218,0.5)]">
-                  <Sparkles className="w-7 h-7 animate-spin" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-extrabold text-white">
-                    {isArabic ? 'جاري تنفيذ التنظيف الذكي...' : 'Running Smart Cleanup...'}
-                  </h3>
-                  <p className="text-xs text-slate-300 mt-1">
-                    {isArabic ? 'تفرّغ الذاكرة وتطهير الملفات المؤقتة' : 'Staging files for cleanup and freeing disk space'}
-                  </p>
-                </div>
-                <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-cyan-500/30">
-                  <div className="bg-gradient-to-r from-blue-500 to-cyan-400 h-full transition-all duration-300" style={{ width: `${cleanProgress}%` }} />
-                </div>
-                <span className="font-mono text-xs text-cyan-300 font-bold">{cleanProgress}%</span>
-              </>
-            ) : (
-              <>
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.5)]">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-extrabold text-white">
-                    {isArabic ? 'تم إعداد شواخص التنظيف بنجاح' : 'Cleanup Staged Successfully!'}
-                  </h3>
-                  <p className="text-xs text-emerald-300 mt-1 font-semibold">
-                    {isArabic ? 'تم حجز 48.6 GB في قائمة الاستعادة الآمنة' : 'Reclaimed 48.6 GB in safe staging queue'}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setIsCleanupModalOpen(false)}
-                  className="px-6 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold text-xs cursor-pointer shadow-lg"
-                >
-                  Done
-                </button>
-              </>
+          <div className="bg-[#08172e] border border-cyan-400/50 rounded-2xl w-full max-w-lg p-5 shadow-2xl text-slate-100 flex flex-col gap-4">
+            <div className="flex items-center justify-between border-b border-[#122e54] pb-3">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                {isArabic ? 'ملخص الفحص المقيس' : 'Measured scan summary'}
+              </h3>
+              <button onClick={() => setIsSummaryOpen(false)} className="text-slate-400 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <pre
+              data-testid="scan-summary-text"
+              className="text-[10px] font-mono text-slate-200 bg-[#050f22] border border-[#122e54] rounded-xl p-3 overflow-auto max-h-[300px] whitespace-pre-wrap"
+            >
+              {summaryText || (isArabic ? 'لا يوجد ملخص مقيس بعد.' : 'No measured summary yet.')}
+            </pre>
+
+            {error && (
+              <p className="text-[10px] text-amber-300 leading-relaxed">
+                {isArabic ? `ملاحظة: ${error}` : `Note: ${error}`}
+              </p>
             )}
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-slate-500">
+                {isArabic ? 'نسخة من القياسات الحقيقية' : 'A copy of the real measurements'}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  onClick={copySummary}
+                  disabled={!summaryText}
+                  className="px-3 py-1.5 rounded-xl bg-[#0c1f3d] hover:bg-[#132c52] border border-[#173866] text-xs text-slate-200 font-bold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                >
+                  <Copy className="w-3.5 h-3.5 text-cyan-400" />
+                  {copiedSummary
+                    ? isArabic
+                      ? 'تم النسخ'
+                      : 'Copied'
+                    : isArabic
+                    ? 'نسخ'
+                    : 'Copy'}
+                </button>
+                <button
+                  onClick={() => setIsSummaryOpen(false)}
+                  className="px-4 py-1.5 rounded-xl bg-blue-600 text-xs font-bold text-white"
+                >
+                  {isArabic ? 'إغلاق' : 'Close'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -45,6 +45,9 @@ const CHANNELS = Object.freeze({
   storageHistory: 'knoux:storage:v1:history',
   storageAnalysis: 'knoux:storage:v1:analysis',
   storageDuplicates: 'knoux:storage:v1:duplicates',
+  scanSources: 'knoux:scan:v1:sources',
+  scanRun: 'knoux:scan:v1:run',
+  scanHistory: 'knoux:scan:v1:history',
   aiStatus: 'knoux:ai:v1:status',
   aiVerify: 'knoux:ai:v1:verify',
   aiConfigure: 'knoux:ai:v1:configure',
@@ -134,6 +137,19 @@ contextBridge.exposeInMainWorld(
     history: () => ipcRenderer.invoke(CHANNELS.storageHistory),
     analysis: (sourceId) => ipcRenderer.invoke(CHANNELS.storageAnalysis, { sourceId }),
     verifyDuplicates: (sourceId) => ipcRenderer.invoke(CHANNELS.storageDuplicates, { sourceId }),
+  })
+);
+
+/* Scan v1 is a bounded, read-only measurement namespace. It exposes the
+   measurable scopes, one local scan run and the persisted scan receipts. It
+   has no event stream, no cleanup/mutation capability and no generic invoke. */
+contextBridge.exposeInMainWorld(
+  'knouxScanV1',
+  Object.freeze({
+    contractVersion: CONTRACT_VERSION,
+    sources: () => ipcRenderer.invoke(CHANNELS.scanSources),
+    run: () => ipcRenderer.invoke(CHANNELS.scanRun),
+    history: () => ipcRenderer.invoke(CHANNELS.scanHistory),
   })
 );
 

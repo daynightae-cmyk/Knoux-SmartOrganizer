@@ -52,6 +52,18 @@ export interface LiveProcessInspectorProps {
   defaultMinimized?: boolean;
   /** Stretch the collapsed chip across the full width of its reserved slot. */
   fillWidth?: boolean;
+  /**
+   * Measured telemetry. When `live` is false the panel stops simulating and
+   * renders exactly the values that were handed to it, or an explicit dash
+   * when a reading is unavailable.
+   */
+  live?: boolean;
+  cpuLoad?: number | null;
+  ramUsage?: number | null;
+  diskThroughputMb?: number | null;
+  logEntries?: ProcessLogEntry[];
+  statusText?: string;
+  errorCount?: number;
 }
 
 export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
@@ -66,25 +78,38 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
   maxHeightClassName = 'max-h-[240px]',
   defaultMinimized = false,
   fillWidth = false,
+  live = true,
+  cpuLoad: cpuLoadProp = null,
+  ramUsage: ramUsageProp = null,
+  diskThroughputMb: diskThroughputProp = null,
+  logEntries,
+  statusText,
+  errorCount = 0,
 }) => {
   const [isMinimized, setIsMinimized] = useState(defaultMinimized);
   const [isPaused, setIsPaused] = useState(false);
-  const [cpuLoad, setCpuLoad] = useState(14);
-  const [ramUsage, setRamUsage] = useState(38);
-  const [diskThroughput, setDiskThroughput] = useState(142); // MB/s
-  const [logs, setLogs] = useState<ProcessLogEntry[]>([
+  const [simulatedCpu, setSimulatedCpu] = useState(14);
+  const [simulatedRam, setSimulatedRam] = useState(38);
+  const [simulatedDisk, setSimulatedDisk] = useState(142); // MB/s
+  const [simulatedLogs, setSimulatedLogs] = useState<ProcessLogEntry[]>([
     { id: '1', timestamp: '23:54:01', level: 'info', message: 'KNOuX Live Engine v2.4 initialized in zero-latency mode' },
     { id: '2', timestamp: '23:54:05', level: 'info', message: 'System telemetry active: 1,248 items indexed in memory cache' },
     { id: '3', timestamp: '23:54:10', level: 'success', message: 'Boot velocity parameters verified: Optimal staging (13.8s)' },
     { id: '4', timestamp: '23:54:15', level: 'info', message: 'Background trace scanner listening on HKLM and HKCU hives' },
   ]);
 
+  const cpuLoad = live ? simulatedCpu : cpuLoadProp;
+  const ramUsage = live ? simulatedRam : ramUsageProp;
+  const diskThroughput = live ? simulatedDisk : diskThroughputProp;
+  const logs = live ? simulatedLogs : logEntries ?? [];
+
   // Simulate real-time metric jitter & log entries
   useEffect(() => {
+    if (!live) return;
     const interval = setInterval(() => {
-      setCpuLoad(Math.floor(12 + Math.random() * 18));
-      setRamUsage(Math.floor(36 + Math.random() * 6));
-      setDiskThroughput(Math.floor(110 + Math.random() * 80));
+      setSimulatedCpu(Math.floor(12 + Math.random() * 18));
+      setSimulatedRam(Math.floor(36 + Math.random() * 6));
+      setSimulatedDisk(Math.floor(110 + Math.random() * 80));
 
       if (Math.random() > 0.6) {
         const msgs = [
@@ -97,7 +122,7 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
         const randomMsg = msgs[Math.floor(Math.random() * msgs.length)];
         const timeStr = new Date().toLocaleTimeString('en-US', { hour12: false });
         
-        setLogs((prev) => [
+        setSimulatedLogs((prev) => [
           ...prev.slice(-12),
           { id: Date.now().toString(), timestamp: timeStr, level: 'info', message: randomMsg },
         ]);
@@ -105,7 +130,7 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
     }, 2500);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [live]);
 
   if (isMinimized) {
     return (
@@ -124,9 +149,11 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
           </span>
         </div>
         <div className="flex items-center gap-3 font-mono text-[10px] text-cyan-300 shrink-0">
-          <span>CPU: {cpuLoad}%</span>
-          <span>RAM: {ramUsage}%</span>
-          <span className="text-emerald-400">0 Errors</span>
+          <span>CPU: {typeof cpuLoad === 'number' ? `${Math.round(cpuLoad)}%` : '—'}</span>
+          <span>RAM: {typeof ramUsage === 'number' ? `${Math.round(ramUsage)}%` : '—'}</span>
+          <span className={errorCount > 0 ? 'text-amber-400' : 'text-emerald-400'}>
+            {errorCount} {isArabic ? 'أخطاء' : 'Errors'}
+          </span>
         </div>
         <button
           onClick={() => setIsMinimized(false)}
@@ -206,8 +233,10 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
             />
           </div>
           <div className="text-[9px] text-slate-400 font-mono mt-1 flex items-center justify-between">
-            <span>Status: {isExecuting ? 'ACTIVE_RUNNING' : 'COMPLETED_VERIFIED'}</span>
-            <span className="text-emerald-400">0 Errors</span>
+            <span>Status: {statusText ?? (isExecuting ? 'ACTIVE_RUNNING' : 'COMPLETED_VERIFIED')}</span>
+            <span className={errorCount > 0 ? 'text-amber-400' : 'text-emerald-400'}>
+              {errorCount} {isArabic ? 'أخطاء' : 'Errors'}
+            </span>
           </div>
         </div>
 
@@ -220,10 +249,15 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
                 <Cpu className="w-3 h-3 text-cyan-400" />
                 CPU
               </span>
-              <span className="font-mono text-cyan-300 font-bold">{cpuLoad}%</span>
+              <span className="font-mono text-cyan-300 font-bold">
+                {typeof cpuLoad === 'number' ? `${Math.round(cpuLoad)}%` : '—'}
+              </span>
             </div>
             <div className="w-full bg-slate-800 rounded-full h-1 mt-1 overflow-hidden">
-              <div className="bg-cyan-400 h-full transition-all duration-500" style={{ width: `${cpuLoad}%` }} />
+              <div
+                className="bg-cyan-400 h-full transition-all duration-500"
+                style={{ width: `${typeof cpuLoad === 'number' ? Math.min(100, cpuLoad) : 0}%` }}
+              />
             </div>
           </div>
 
@@ -234,10 +268,15 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
                 <Zap className="w-3 h-3 text-purple-400" />
                 RAM
               </span>
-              <span className="font-mono text-purple-300 font-bold">{ramUsage}%</span>
+              <span className="font-mono text-purple-300 font-bold">
+                {typeof ramUsage === 'number' ? `${Math.round(ramUsage)}%` : '—'}
+              </span>
             </div>
             <div className="w-full bg-slate-800 rounded-full h-1 mt-1 overflow-hidden">
-              <div className="bg-purple-400 h-full transition-all duration-500" style={{ width: `${ramUsage}%` }} />
+              <div
+                className="bg-purple-400 h-full transition-all duration-500"
+                style={{ width: `${typeof ramUsage === 'number' ? Math.min(100, ramUsage) : 0}%` }}
+              />
             </div>
           </div>
 
@@ -248,10 +287,21 @@ export const LiveProcessInspector: React.FC<LiveProcessInspectorProps> = ({
                 <HardDrive className="w-3 h-3 text-emerald-400" />
                 I/O Speed
               </span>
-              <span className="font-mono text-emerald-300 font-bold">{diskThroughput} MB/s</span>
+              <span className="font-mono text-emerald-300 font-bold">
+                {typeof diskThroughput === 'number' ? `${Math.round(diskThroughput)} MB/s` : '—'}
+              </span>
             </div>
             <div className="w-full bg-slate-800 rounded-full h-1 mt-1 overflow-hidden">
-              <div className="bg-emerald-400 h-full transition-all duration-500" style={{ width: `${Math.min(100, (diskThroughput / 250) * 100)}%` }} />
+              <div
+                className="bg-emerald-400 h-full transition-all duration-500"
+                style={{
+                  width: `${
+                    typeof diskThroughput === 'number'
+                      ? Math.min(100, (diskThroughput / 250) * 100)
+                      : 0
+                  }%`,
+                }}
+              />
             </div>
           </div>
         </div>

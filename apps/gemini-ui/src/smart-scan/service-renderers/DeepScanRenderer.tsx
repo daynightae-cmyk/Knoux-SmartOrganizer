@@ -4,15 +4,24 @@
  * SCAN-02 — Deep Scan Renderer
  */
 
-import React, { useState } from 'react';
-import { Search, HardDrive, Filter, CheckCircle2, ShieldAlert } from 'lucide-react';
+import React from 'react';
+import { Search, HardDrive } from 'lucide-react';
+import {
+  MeasuredRow,
+  MEASURED_BADGE,
+  READ_ONLY_BADGE,
+  ReadOnlyFooter,
+  UnavailableNotice,
+  formatBytes,
+  type ScanServiceRendererProps,
+} from './service-props';
 
-export interface DeepScanRendererProps {
-  isArabic?: boolean;
-}
-
-export const DeepScanRenderer: React.FC<DeepScanRendererProps> = ({ isArabic = false }) => {
-  const [scanDepth, setScanDepth] = useState<'Thorough' | 'Extreme' | 'Exhaustive'>('Thorough');
+export const DeepScanRenderer: React.FC<ScanServiceRendererProps> = ({
+  isArabic = false,
+  snapshot,
+  status,
+}) => {
+  const scopes = snapshot?.scopes ?? [];
 
   return (
     <div className="space-y-4 text-slate-100 font-sans">
@@ -21,39 +30,63 @@ export const DeepScanRenderer: React.FC<DeepScanRendererProps> = ({ isArabic = f
           <Search className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="font-extrabold text-sm text-white">
-            {isArabic ? 'مركز الفحص الشامل والعميق' : 'Deep System Analysis Workspace'}
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="font-extrabold text-sm text-white">
+              {isArabic ? 'مركز الفحص الشامل والعميق' : 'Deep System Analysis Workspace'}
+            </h3>
+            {snapshot ? <MEASURED_BADGE label="BOUNDED" /> : <READ_ONLY_BADGE />}
+          </div>
           <p className="text-[11px] text-slate-400">
-            {isArabic ? 'فحص كامل لكافة القطاعات والملفات المخفية وحزم البيانات' : 'Exhaustive sector analysis across all mounted volumes and registry hives'}
+            {isArabic
+              ? 'مسح محدود بحدود ملفات وعمق وبايتات — لا يدّعي است exhaustiveness'
+              : 'A bounded sweep with explicit file, depth and byte budgets — never claimed as exhaustive'}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        {['Thorough', 'Extreme', 'Exhaustive'].map((d) => (
-          <button
-            key={d}
-            onClick={() => setScanDepth(d as any)}
-            className={`p-2.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
-              scanDepth === d ? 'bg-indigo-600 text-white border-cyan-400' : 'bg-[#091a38] text-slate-300 border-[#133059]'
-            }`}
-          >
-            {d} Depth
-          </button>
-        ))}
-      </div>
+      {!snapshot ? (
+        <UnavailableNotice isArabic={isArabic} reasonEn={status.reasonEn} reasonAr={status.reasonAr} />
+      ) : (
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            {['Downloads', 'Temp folders', 'Authorized folder'].map((label) => (
+              <div
+                key={label}
+                className="p-2.5 rounded-xl text-[11px] font-bold bg-[#091a38] text-slate-300 border border-[#133059]"
+              >
+                <HardDrive className="w-3.5 h-3.5 text-cyan-400 mb-1" />
+                {label}
+              </div>
+            ))}
+          </div>
 
-      <div className="bg-[#091a38] p-3 rounded-xl border border-[#133059] space-y-2 text-xs">
-        <div className="flex justify-between font-bold text-slate-200">
-          <span>Target Drives:</span>
-          <span className="text-cyan-300 font-mono">C:\ (NVMe SSD) & D:\ (Data Atlas)</span>
-        </div>
-        <div className="flex justify-between text-slate-400">
-          <span>Scan Rule Engine:</span>
-          <span className="text-emerald-400 font-mono">All 238,429 Indexed File Nodes</span>
-        </div>
-      </div>
+          <div className="bg-[#091a38] p-3 rounded-xl border border-[#133059] space-y-2 text-xs">
+            <MeasuredRow
+              label={isArabic ? 'المجلدات المقيسة' : 'Folders measured'}
+              value={scopes.reduce((sum, scope) => sum + (scope.foldersScanned ?? 0), 0).toLocaleString()}
+            />
+            <MeasuredRow
+              label={isArabic ? 'الملفات المقيسة' : 'Files measured'}
+              value={(snapshot.totals.filesScanned ?? 0).toLocaleString()}
+            />
+            <MeasuredRow
+              label={isArabic ? 'البايتات المقروءة' : 'Bytes read'}
+              value={formatBytes(snapshot.totals.bytesScanned)}
+            />
+            <MeasuredRow
+              label={isArabic ? 'حالة التغطية' : 'Coverage state'}
+              value={snapshot.coverage === 'full' ? 'FULL' : 'PARTIAL'}
+              valueClassName={
+                snapshot.coverage === 'full'
+                  ? 'text-emerald-300 font-mono'
+                  : 'text-amber-300 font-mono'
+              }
+            />
+          </div>
+
+          <ReadOnlyFooter isArabic={isArabic} />
+        </>
+      )}
     </div>
   );
 };

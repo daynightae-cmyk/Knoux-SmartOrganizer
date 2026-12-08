@@ -16,6 +16,8 @@ export interface KpiMetric {
   subtextAr: string;
   accentColor: 'cyan' | 'blue' | 'red' | 'purple' | 'teal' | 'green';
   indicatorType: 'ring' | 'stack' | 'alert' | 'disk' | 'shield' | 'sparkline';
+  /** True when the value comes from a measurement instead of a static label. */
+  measured?: boolean;
 }
 
 export interface ScanServiceMeta {
@@ -48,6 +50,7 @@ export interface ScanResultItem {
   categoryLabelAr: string;
   itemCount: number;
   sizeGB: number;
+  sizeDisplay: string;
   impactLevel: 'high' | 'medium' | 'low';
   status: 'safe' | 'review' | 'attention';
   statusLabelEn: string;
@@ -58,6 +61,7 @@ export interface ScanResultItem {
   detailedDescriptionAr: string;
   estimatedImpactDisplay: string;
   safetyLevelDisplay: string;
+  measured?: boolean;
 }
 
 export interface BreakdownCategory {
@@ -65,8 +69,10 @@ export interface BreakdownCategory {
   labelEn: string;
   labelAr: string;
   sizeGB: number;
+  sizeDisplay: string;
   percentage: number;
   colorHex: string;
+  measured?: boolean;
 }
 
 export interface RecentScanRecord {
@@ -75,9 +81,11 @@ export interface RecentScanRecord {
   titleAr: string;
   itemCount: number;
   sizeGB: number;
+  sizeDisplay: string;
   timeDisplayEn: string;
   timeDisplayAr: string;
   status: 'completed' | 'in_progress' | 'failed';
+  measured?: boolean;
 }
 
 export interface ActiveScanServiceState {

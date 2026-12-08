@@ -28,6 +28,8 @@ export const ScanMetrics: React.FC<ScanMetricsProps> = ({ metrics, isArabic = fa
         return (
           <div
             key={m.id}
+            data-testid={`scan-metric-${m.id}`}
+            data-measured={m.measured ? 'true' : 'false'}
             className={`scan-metric-card bg-[#07152b]/90 border rounded-xl p-3 flex flex-col justify-between transition-all shadow-md ${
               isCoverage
                 ? 'border-[#132c4f] hover:border-cyan-500/50'

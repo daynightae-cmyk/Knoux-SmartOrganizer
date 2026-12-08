@@ -6,13 +6,18 @@
 
 import React from 'react';
 import { Grid, ExternalLink } from 'lucide-react';
+import {
+  READ_ONLY_BADGE,
+  ReadOnlyFooter,
+  UnavailableNotice,
+  type ScanServiceRendererProps,
+} from './service-props';
 
-export interface AppHealthRendererProps {
-  isArabic?: boolean;
-  onNavigateToWorkspace?: (ws: string) => void;
-}
-
-export const AppHealthRenderer: React.FC<AppHealthRendererProps> = ({ isArabic = false, onNavigateToWorkspace }) => {
+export const AppHealthRenderer: React.FC<ScanServiceRendererProps> = ({
+  isArabic = false,
+  status,
+  onNavigateToWorkspace,
+}) => {
   return (
     <div className="space-y-4 text-slate-100 font-sans">
       <div className="flex items-center justify-between border-b border-[#143058] pb-3">
@@ -21,11 +26,16 @@ export const AppHealthRenderer: React.FC<AppHealthRendererProps> = ({ isArabic =
             <Grid className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-sm text-white">
-              {isArabic ? 'مراجعة صحة البرامج والتطبيقات' : 'Application Health & Unused Software Audit'}
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="font-extrabold text-sm text-white">
+                {isArabic ? 'مراجعة صحة البرامج والتطبيقات' : 'Application Health & Unused Software Audit'}
+              </h3>
+              <READ_ONLY_BADGE />
+            </div>
             <p className="text-[11px] text-slate-400">
-              {isArabic ? 'تقييم 358 تطبيقاً مثبتة وكشف بقايا البرامج' : 'Audits 358 installed software packages, outdated versions & orphaned folders'}
+              {isArabic
+                ? 'يقرأ هذا القسم من مساحة عمل التطبيقات نفسها'
+                : 'Reads the dedicated Applications workspace for the measured inventory'}
             </p>
           </div>
         </div>
@@ -41,12 +51,9 @@ export const AppHealthRenderer: React.FC<AppHealthRendererProps> = ({ isArabic =
         )}
       </div>
 
-      <div className="bg-[#091a38] p-3 rounded-xl border border-[#133059] text-xs space-y-2">
-        <div className="flex justify-between font-bold text-white">
-          <span>Unused App Candidates:</span>
-          <span className="text-cyan-300 font-mono">14 Software (8.2 GB Total)</span>
-        </div>
-      </div>
+      <UnavailableNotice isArabic={isArabic} reasonEn={status.reasonEn} reasonAr={status.reasonAr} />
+
+      <ReadOnlyFooter isArabic={isArabic} />
     </div>
   );
 };

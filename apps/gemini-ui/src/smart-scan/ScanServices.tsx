@@ -22,10 +22,12 @@ import {
   Layers,
 } from 'lucide-react';
 import { ScanServiceMeta } from './smartScan.types';
+import type { ScanServiceStatus } from './smartScan.services';
 
 export interface ScanServicesProps {
   services: ScanServiceMeta[];
   activeServiceId?: string | null;
+  statuses?: Record<string, ScanServiceStatus>;
   onSelectService: (service: ScanServiceMeta) => void;
   onOpenCustomScan: () => void;
   isArabic?: boolean;
@@ -34,6 +36,7 @@ export interface ScanServicesProps {
 export const ScanServices: React.FC<ScanServicesProps> = ({
   services,
   activeServiceId,
+  statuses,
   onSelectService,
   onOpenCustomScan,
   isArabic = false,
@@ -95,6 +98,13 @@ export const ScanServices: React.FC<ScanServicesProps> = ({
           const isSelected = activeServiceId === srv.id;
           const title = isArabic ? srv.titleAr : srv.titleEn;
           const sub = isArabic ? srv.subtextAr : srv.subtextEn;
+          const status = statuses?.[srv.id];
+          const statusTone =
+            status?.state === 'measured'
+              ? 'bg-emerald-400'
+              : status?.state === 'partial'
+              ? 'bg-amber-400'
+              : 'bg-slate-600';
 
           return (
             <div
@@ -129,6 +139,13 @@ export const ScanServices: React.FC<ScanServicesProps> = ({
                 </div>
               </div>
               <ChevronRight className={`w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 transition-transform ${isArabic ? 'rotate-180' : ''}`} />
+              {status && (
+                <span
+                  title={isArabic ? status.reasonAr : status.reasonEn}
+                  aria-label={isArabic ? status.reasonAr : status.reasonEn}
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusTone}`}
+                />
+              )}
             </div>
           );
         })}

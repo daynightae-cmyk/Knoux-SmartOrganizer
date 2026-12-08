@@ -6,13 +6,18 @@
 
 import React from 'react';
 import { Rocket, ExternalLink } from 'lucide-react';
+import {
+  READ_ONLY_BADGE,
+  ReadOnlyFooter,
+  UnavailableNotice,
+  type ScanServiceRendererProps,
+} from './service-props';
 
-export interface StartupImpactRendererProps {
-  isArabic?: boolean;
-  onNavigateToWorkspace?: (ws: string) => void;
-}
-
-export const StartupImpactRenderer: React.FC<StartupImpactRendererProps> = ({ isArabic = false, onNavigateToWorkspace }) => {
+export const StartupImpactRenderer: React.FC<ScanServiceRendererProps> = ({
+  isArabic = false,
+  status,
+  onNavigateToWorkspace,
+}) => {
   return (
     <div className="space-y-4 text-slate-100 font-sans">
       <div className="flex items-center justify-between border-b border-[#143058] pb-3">
@@ -21,11 +26,16 @@ export const StartupImpactRenderer: React.FC<StartupImpactRendererProps> = ({ is
             <Rocket className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-sm text-white">
-              {isArabic ? 'فحص إقلاع النظام وتأثير البرامج' : 'Startup Impact & Boot Sequence Analysis'}
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="font-extrabold text-sm text-white">
+                {isArabic ? 'فحص إقلاع النظام وتأثير البرامج' : 'Startup Impact & Boot Sequence Analysis'}
+              </h3>
+              <READ_ONLY_BADGE />
+            </div>
             <p className="text-[11px] text-slate-400">
-              {isArabic ? 'تقييم زمن الإقلاع والتحكم في البرامج التلقائية' : 'Measures autostart delay overhead across Registry Run keys & Scheduled Tasks'}
+              {isArabic
+                ? 'يقرأ هذا القسم من مساحة عمل بدء التشغيل نفسها'
+                : 'Reads the dedicated Startup workspace for the measured autostart inventory'}
             </p>
           </div>
         </div>
@@ -41,12 +51,9 @@ export const StartupImpactRenderer: React.FC<StartupImpactRendererProps> = ({ is
         )}
       </div>
 
-      <div className="bg-[#091a38] p-3 rounded-xl border border-[#133059] text-xs space-y-2">
-        <div className="flex justify-between font-bold text-white">
-          <span>High Impact Autostart Items:</span>
-          <span className="text-purple-300 font-mono">12 Programs (+4.8s Delay)</span>
-        </div>
-      </div>
+      <UnavailableNotice isArabic={isArabic} reasonEn={status.reasonEn} reasonAr={status.reasonAr} />
+
+      <ReadOnlyFooter isArabic={isArabic} />
     </div>
   );
 };

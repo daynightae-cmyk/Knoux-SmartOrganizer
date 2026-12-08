@@ -30,11 +30,11 @@ export const SmartScanHero: React.FC<SmartScanHeroProps> = ({ isArabic = false }
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
             <span className="px-2 py-0.5 rounded bg-cyan-400/20 text-cyan-200 text-[10px] font-mono font-bold tracking-wider uppercase border border-cyan-400/40">
-              KNOuX AI Engine v2.4
+              KNOuX Smart Scan
             </span>
             <span className="px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 text-[10px] font-mono font-bold flex items-center gap-1 border border-emerald-500/40">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              {isArabic ? 'حماية فائقة مفعلة' : 'Zero-Threat Guard Active'}
+              {isArabic ? 'قياس محلي للقراءة فقط' : 'Local read-only measurement'}
             </span>
           </div>
 
@@ -43,8 +43,8 @@ export const SmartScanHero: React.FC<SmartScanHeroProps> = ({ isArabic = false }
           </h1>
           <p className="scan-hero-copy text-xs text-slate-300 max-w-2xl font-medium leading-relaxed">
             {isArabic
-              ? 'تحليل جهازك، اكتشاف المخلفات، المخاطر، الملفات المكررة وفرص تحسين الأداء.'
-              : 'Analyze your device, detect clutter, risks, duplicates, and optimization opportunities.'}
+              ? 'قياس فعلي للجهاز: ملفات مؤقتة، مكررات متحققة، ملفات كبيرة، تعرّض خصوصية وضغط التخزين.'
+              : 'Real measurements of this device: temporary files, verified duplicates, large files, privacy exposure and storage pressure.'}
           </p>
         </div>
       </div>

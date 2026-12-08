@@ -34,6 +34,9 @@
     "storageHistory": "knoux:storage:v1:history",
     "storageAnalysis": "knoux:storage:v1:analysis",
     "storageDuplicates": "knoux:storage:v1:duplicates",
+    "scanSources": "knoux:scan:v1:sources",
+    "scanRun": "knoux:scan:v1:run",
+    "scanHistory": "knoux:scan:v1:history",
     "aiStatus": "knoux:ai:v1:status",
     "aiVerify": "knoux:ai:v1:verify",
     "aiConfigure": "knoux:ai:v1:configure",
@@ -222,6 +225,24 @@
       "title": "Bounded byte-exact duplicate verification",
       "mode": "read-only",
       "channel": "knoux:storage:v1:duplicates"
+    },
+    "scan.sources": {
+      "id": "scan.sources",
+      "title": "Measurable Smart Scan scopes",
+      "mode": "read-only",
+      "channel": "knoux:scan:v1:sources"
+    },
+    "scan.run": {
+      "id": "scan.run",
+      "title": "Bounded read-only local scan",
+      "mode": "read-only",
+      "channel": "knoux:scan:v1:run"
+    },
+    "scan.history": {
+      "id": "scan.history",
+      "title": "Measured scan receipts",
+      "mode": "read-only",
+      "channel": "knoux:scan:v1:history"
     },
     "ai.status": {
       "id": "ai.status",

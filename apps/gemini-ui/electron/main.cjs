@@ -25,6 +25,7 @@ const {
 const { StudioBridge } = require('./native/studio-bridge.cjs');
 const { FilesBridge } = require('./native/files-bridge.cjs');
 const { StorageBridge } = require('./native/storage-bridge.cjs');
+const { ScanBridge } = require('./native/scan-bridge.cjs');
 const { AiBridge } = require('./native/ai-bridge.cjs');
 const {
   ok,
@@ -83,6 +84,7 @@ let ipcRegistered = false;
 let studioBridge = null;
 let filesBridge = null;
 let storageBridge = null;
+let scanBridge = null;
 let aiBridge = null;
 
 if (!isSmoke && !app.requestSingleInstanceLock()) {
@@ -466,6 +468,55 @@ function registerIpc() {
     storageGuard(event, 'storage.duplicates.verify', 'read-only', () => storageBridge.verifyDuplicates(storageArg(args).sourceId))
   );
 
+  const scanGuard = async (event, capability, permission, work) => {
+    try {
+      assertTrustedSender(event, { mainWindow, isDev, distRoot, devOrigin });
+      if (!scanBridge) {
+        throw Object.assign(new Error('The read-only Scan adapter is not initialized.'), { code: 'SCAN_UNAVAILABLE' });
+      }
+      const data = await work();
+      return ok({
+        capability,
+        status: 'complete',
+        source: 'KNOuX Scan read-only adapter',
+        permission,
+        data,
+      });
+    } catch (error) {
+      const untrusted = error?.code === 'UNTRUSTED_SENDER';
+      return fail({
+        capability,
+        status: untrusted ? 'permission_denied' : 'failed',
+        source: 'KNOuX Scan read-only adapter',
+        permission: untrusted ? 'not-granted' : permission,
+        error: {
+          code: typeof error?.code === 'string' ? error.code : 'SCAN_FAILURE',
+          message: String(error?.message || 'Scan request failed.').replace(/\s+/g, ' ').slice(0, 300),
+          retryable: false,
+        },
+      });
+    }
+  };
+
+  ipcMain.handle(contract.channels.scanSources, (event, ...args) =>
+    scanGuard(event, 'scan.sources', 'read-only', () => {
+      assertNoArguments(args, contract.channels.scanSources);
+      return scanBridge.sources();
+    })
+  );
+  ipcMain.handle(contract.channels.scanRun, (event, ...args) =>
+    scanGuard(event, 'scan.run', 'read-only', () => {
+      assertNoArguments(args, contract.channels.scanRun);
+      return scanBridge.run();
+    })
+  );
+  ipcMain.handle(contract.channels.scanHistory, (event, ...args) =>
+    scanGuard(event, 'scan.history', 'read-only', () => {
+      assertNoArguments(args, contract.channels.scanHistory);
+      return scanBridge.loadHistory();
+    })
+  );
+
   const aiGuard = async (event, capability, permission, work) => {
     try {
       assertTrustedSender(event, { mainWindow, isDev, distRoot, devOrigin });
@@ -739,6 +790,14 @@ async function runSmoke(win) {
           const duplicates = sourceId ? await storageApi.verifyDuplicates(sourceId) : null;
           storage = { bridgePresent: true, volumes, history, analysis, duplicates };
         }
+        const scanApi = window.knouxScanV1;
+        let scan = null;
+        if (scanApi) {
+          const sources = await scanApi.sources();
+          const run = await scanApi.run();
+          const history = await scanApi.history();
+          scan = { bridgePresent: true, sources, run, history };
+        }
         const aiApi = window.knouxAI;
         let ai = null;
         if (aiApi) {
@@ -763,6 +822,7 @@ async function runSmoke(win) {
           studio,
           files,
           storage,
+          scan,
           ai,
           cspMeta: document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || null
         };
@@ -1078,6 +1138,39 @@ async function runSmoke(win) {
         receipt.storageScreenshotBytes = (await fsp.stat(storageShotPath)).size;
         receipt.storageUiReady = storageUiReady;
 
+        // Measured Smart Scan route: the page runs the bounded read-only
+        // engine itself, so the capture must wait for the measured KPI state
+        // instead of a "not measured" skeleton.
+        await win.webContents.executeJavaScript(
+          `(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); location.hash = 'smart_scan'; return true; })()`,
+          true
+        );
+        const scanDeadline = Date.now() + 45000;
+        let smartScanReady = false;
+        while (Date.now() < scanDeadline) {
+          await sleep(600);
+          smartScanReady = await win.webContents.executeJavaScript(
+            `(() => {
+               const page = document.querySelector('[data-testid="smart-scan-page"]');
+               if (!page || page.getAttribute('data-measured') !== 'true') return false;
+               const text = document.body.innerText || '';
+               return text.includes('MEASURED') &&
+                 !text.includes('1,248') &&
+                 !text.includes('48.6 GB') &&
+                 !text.includes('238,429');
+             })()`,
+            true
+          );
+          if (smartScanReady) break;
+        }
+        await sleep(1200);
+        const smartScanShotPath = smokeShotPath.replace(/native-bridge/i, 'smart-scan-measured');
+        const smartScanImage = await win.webContents.capturePage();
+        await fsp.writeFile(smartScanShotPath, smartScanImage.toPNG());
+        receipt.smartScanScreenshot = smartScanShotPath;
+        receipt.smartScanScreenshotBytes = (await fsp.stat(smartScanShotPath)).size;
+        receipt.smartScanUiReady = smartScanReady;
+
         // AI assistant: open the real panel, capture its connected state, then
         // send a real message through the rendered UI (React + preload + IPC +
         // NVIDIA) and capture the finished answer. No DOM injection of text.
@@ -1229,6 +1322,20 @@ async function runSmoke(win) {
       storageData.duplicates.data?.mutation === 'none' &&
       storageData.duplicates.data?.permission === 'read-only'
     );
+    const scanData = renderer.scan;
+    const scanOk = Boolean(
+      scanData?.bridgePresent &&
+      scanData?.sources?.status === 'complete' &&
+      Array.isArray(scanData.sources.data?.scopes) &&
+      scanData.sources.data.scopes.length >= 4 &&
+      scanData?.run?.status === 'complete' &&
+      scanData.run.data?.permission === 'read-only' &&
+      scanData.run.data?.mutation === 'none' &&
+      Number.isFinite(scanData.run.data?.totals?.filesScanned) &&
+      Number.isFinite(scanData.run.data?.totals?.bytesScanned) &&
+      Array.isArray(scanData?.history?.data) &&
+      scanData.history.data.length >= 1
+    );
     const aiOk = Boolean(
       renderer.aiBridgePresent === true &&
       renderer.ai?.status?.status === 'complete' &&
@@ -1252,13 +1359,15 @@ async function runSmoke(win) {
       receipt.filesUiReady === true &&
       receipt.storageScreenshotBytes > 20000 &&
       receipt.storageUiReady === true &&
+      receipt.smartScanScreenshotBytes > 20000 &&
+      receipt.smartScanUiReady === true &&
       receipt.aiScreenshotBytes > 20000 &&
       receipt.aiPanelReady === true &&
       receipt.aiAnswerScreenshotBytes > 20000 &&
       receipt.aiUiReady === true
     );
-    receipt.checks = { securityOk, bridgeOk, providerOk, studioOk, filesOk, storageOk, aiOk, aiChatOk, screenshotOk, windowControlOk };
-    receipt.ok = Boolean(securityOk && bridgeOk && providerOk && studioOk && filesOk && storageOk && aiOk && aiChatOk && screenshotOk && windowControlOk);
+    receipt.checks = { securityOk, bridgeOk, providerOk, studioOk, filesOk, storageOk, scanOk, aiOk, aiChatOk, screenshotOk, windowControlOk };
+    receipt.ok = Boolean(securityOk && bridgeOk && providerOk && studioOk && filesOk && storageOk && scanOk && aiOk && aiChatOk && screenshotOk && windowControlOk);
     receipt.finishedAt = new Date().toISOString();
     trace(`smoke complete ok=${receipt.ok} checks=${JSON.stringify(receipt.checks)}`);
     await fsp.mkdir(path.dirname(smokeReceiptPath), { recursive: true });
@@ -1327,6 +1436,23 @@ app.whenReady().then(async () => {
   } catch (error) {
     trace(`studio bridge init failed: ${error?.message || error}`);
     console.error('[gemini-shell] Studio bridge unavailable:', error?.message || error);
+  }
+
+  trace('initializing scan bridge');
+  try {
+    scanBridge = new ScanBridge({
+      studio: studioBridge,
+      files: filesBridge,
+      readSystemSummary: () => readSystemSummary({ isPackaged: app.isPackaged, env: process.env }),
+      userDataPath: app.getPath('userData'),
+      getDownloadsPath: () => app.getPath('downloads'),
+      getTempPath: () => process.env.TEMP || require('node:os').tmpdir(),
+    });
+    await scanBridge.init();
+    trace('scan bridge initialized');
+  } catch (error) {
+    trace(`scan bridge init failed: ${error?.message || error}`);
+    console.error('[gemini-shell] Scan bridge unavailable:', error?.message || error);
   }
 
   trace('initializing AI bridge');

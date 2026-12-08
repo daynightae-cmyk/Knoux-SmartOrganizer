@@ -590,3 +590,217 @@ export interface StorageShellApi {
   analysis: (sourceId: string) => Promise<NativeEnvelope<StorageAnalysis>>;
   verifyDuplicates: (sourceId: string) => Promise<NativeEnvelope<StorageDuplicateResult>>;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Scan v1 — bounded, read-only local measurement                               */
+/* -------------------------------------------------------------------------- */
+
+export type ScanMeasureStatus = 'measured' | 'partial' | 'unavailable';
+
+export interface ScanScope {
+  id: string;
+  label: string;
+  root: string | null;
+  kind: 'system-folder' | 'authorized-folder' | 'system-provider';
+  status: ScanMeasureStatus | 'unsupported';
+  reason: string | null;
+  filesScanned?: number;
+  bytesScanned?: number;
+  foldersScanned?: number;
+  skippedLinks?: number;
+  errors?: number;
+}
+
+export interface ScanTempRoot {
+  id: string;
+  label: string;
+  root: string | null;
+  status: ScanMeasureStatus | 'unsupported';
+  reason: string | null;
+  files: number;
+  bytes: number;
+  eligibleFiles: number;
+  eligibleBytes: number;
+}
+
+export interface ScanTempFinding {
+  status: ScanMeasureStatus;
+  eligibleFiles: number;
+  eligibleBytes: number;
+  totalFiles: number;
+  totalBytes: number;
+  minimumAgeDays: number;
+  roots: ScanTempRoot[];
+}
+
+export interface ScanFileItem {
+  name: string;
+  path: string;
+  sizeBytes: number;
+  modifiedAt: string | null;
+}
+
+export interface ScanLargeFilesFinding {
+  status: ScanMeasureStatus;
+  count: number;
+  bytes: number;
+  thresholdBytes: number;
+  items: ScanFileItem[];
+  roots?: string[];
+}
+
+export interface ScanDuplicateFile {
+  name: string;
+  path: string;
+  sizeBytes: number;
+  modifiedAt: string | null;
+}
+
+export interface ScanDuplicateGroup {
+  hash: string;
+  sizeBytes: number;
+  count: number;
+  reclaimableBytes: number;
+  reviewRequired: boolean;
+  files: ScanDuplicateFile[];
+}
+
+export interface ScanDuplicatesFinding {
+  status: ScanMeasureStatus;
+  groups: number;
+  files: number;
+  reclaimableBytes: number;
+  filesHashed: number;
+  bytesHashed: number;
+  budgetReached: boolean;
+  contentVerified: boolean;
+  algorithm?: string;
+  minimumBytes?: number;
+  maxVerifiedFileBytes?: number;
+  unverifiedCandidates?: number;
+  items: ScanDuplicateGroup[];
+  errors?: Array<{ name: string; code: string; message: string }>;
+  warnings?: string[];
+}
+
+export interface ScanPrivacyItem extends ScanFileItem {
+  category: string;
+}
+
+export interface ScanPrivacyFinding {
+  status: ScanMeasureStatus;
+  exposureCount: number;
+  exposureBytes: number;
+  categories: Array<{ category: string; files: number; bytes: number }>;
+  items: ScanPrivacyItem[];
+  metadataOnly: true;
+  contentsInspected: false;
+}
+
+export interface ScanVolumePressure {
+  deviceId: string | null;
+  label: string | null;
+  sizeBytes: number | null;
+  freeBytes: number | null;
+  freePercent: number | null;
+  usedBytes: number | null;
+  pressure: 'healthy' | 'medium' | 'high' | 'critical' | 'unknown';
+  basis: string;
+}
+
+export interface ScanVolumesFinding {
+  status: ScanMeasureStatus;
+  items: ScanVolumePressure[];
+  reason: string | null;
+}
+
+export interface ScanHealthFinding {
+  status: ScanMeasureStatus;
+  score: number | null;
+  reasons: string[];
+  basis: string;
+}
+
+export interface ScanSnapshot {
+  schema: 'knoux.gemini.scan.v1';
+  scanId: string;
+  startedAt: string;
+  finishedAt: string;
+  durationMs: number;
+  coverage: 'full' | 'partial';
+  scopes: Array<{
+    id: string;
+    label: string;
+    root: string | null;
+    status: ScanMeasureStatus | 'unsupported';
+    reason: string | null;
+    filesScanned: number;
+    bytesScanned: number;
+    foldersScanned?: number;
+    skippedLinks?: number;
+    errors?: number;
+  }>;
+  findings: {
+    temp: ScanTempFinding;
+    largeFiles: ScanLargeFilesFinding;
+    duplicates: ScanDuplicatesFinding;
+    privacy: ScanPrivacyFinding;
+    volumes: ScanVolumesFinding;
+    health: ScanHealthFinding;
+  };
+  storageIntelligence: {
+    typeGroups: Array<{ type: string; files: number; bytes: number; percentBytes: number }>;
+    ageBuckets: Array<{ age: string; files: number; bytes: number }>;
+    topFolders: Array<{ folder: string; files: number; bytes: number }>;
+    files: number;
+    totalBytes: number;
+  } | null;
+  totals: {
+    scopesTotal: number;
+    scopesMeasured: number;
+    filesScanned: number;
+    bytesScanned: number;
+    issues: number;
+    reclaimableBytes: number;
+    reclaimableDisplay: string;
+  };
+  warnings: string[];
+  permission: 'read-only';
+  mutation: 'none';
+}
+
+export interface ScanSourcesResult {
+  scopes: ScanScope[];
+  permission: 'read-only';
+  mutation: 'none';
+}
+
+export interface ScanHistoryEntry {
+  scanId: string;
+  finishedAt: string;
+  durationMs: number;
+  coverage: 'full' | 'partial';
+  totals: {
+    scopesTotal: number;
+    scopesMeasured: number;
+    filesScanned: number;
+    bytesScanned: number;
+    issues: number;
+    reclaimableBytes: number;
+    reclaimableDisplay: string;
+  };
+  scopes: Array<{
+    id: string;
+    label: string;
+    status: string;
+    filesScanned: number;
+    bytesScanned: number;
+  }>;
+}
+
+export interface ScanShellApi {
+  contractVersion: number;
+  sources: () => Promise<NativeEnvelope<ScanSourcesResult>>;
+  run: () => Promise<NativeEnvelope<ScanSnapshot>>;
+  history: () => Promise<NativeEnvelope<ScanHistoryEntry[]>>;
+}
