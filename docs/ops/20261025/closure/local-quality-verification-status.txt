@@ -1,0 +1,3 @@
+check=0
+lint=1
+test=0

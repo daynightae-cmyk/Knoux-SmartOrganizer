@@ -1,0 +1,8 @@
+worktree K:/Knoux Projects/KNOuX SmartOrganizer/Base
+HEAD 0d9caab5717ee1bf308665e2a4838488572d9ca8
+branch refs/heads/main
+
+worktree K:/Knoux Projects/KNOuX SmartOrganizer/Studio-Closure-20261023
+HEAD 0f014cb7101caf71ff91b4b5a9aecc6a17aa7138
+branch refs/heads/feat/studio-qoder-recovery-20261023
+

@@ -1,0 +1,15 @@
+  feat/studio-organization-workspace-20261023                         1289529 feat(studio): preserve current Qoder local implementation before main sync
++ feat/studio-qoder-recovery-20261023                                 0f014cb (K:/Knoux Projects/KNOuX SmartOrganizer/Studio-Closure-20261023) [origin/feat/studio-qoder-recovery-20261023] feat(studio): recover Qoder organization engine and visual workflow
+  feat/studio-real-folder-library-20261023                            4f1bc53 [origin/feat/studio-real-folder-library-20261023: behind 2] feat(studio): add native-granted visual folder library
+* main                                                                0d9caab [origin/main] feat(ui): give KNOuX a cinematic planetary splash
+  traycer/knoux-smartorganizer-radiant-hawk                           adbc8eb chore(evidence): stamp the audit-clean build and refresh packaged proof
+  traycer/knoux-smartorganizer-ripe-lemur                             de1f204 feat: add motion transitions and workspace keyboard shortcuts
+  traycer/knoux-smartorganizer-witty-wombat                           7ded982 fix(ui): make the narrow layout usable and the visual evidence honest
+  remotes/origin/HEAD                                                 -> origin/main
+  remotes/origin/feat/final-windows-production-distribution           ff8a496 chore: finalize Windows production distribution evidence
+  remotes/origin/feat/local-utility-suite                             85adea3 fix: make installed app inventory resilient to registry gaps
+  remotes/origin/feat/smartorganizer-tailadmin-unified-shell-20260925 5d0fdea feat: unified SmartOrganizer workspace shell (Option B, no Tailwind); docs, tests, build verified; package smoke BLOCKED by ENOSPC (disk 100%)
+  remotes/origin/feat/smartorganizer-windows-truth-waves-20260926     167e7cc fix(windows-truth): correct scan budgets, single-row providers and signature checks
+  remotes/origin/feat/studio-qoder-recovery-20261023                  0f014cb feat(studio): recover Qoder organization engine and visual workflow
+  remotes/origin/feat/studio-real-folder-library-20261023             f938ccc Merge Studio Qoder organization workflow into Studio feature
+  remotes/origin/main                                                 0d9caab feat(ui): give KNOuX a cinematic planetary splash

@@ -1,0 +1,115 @@
+﻿===== QODER HEAD DIFF STAT =====
+ electron/main.cjs                    | 1045 ++++++++++++++++++++++++++++++++--
+ electron/preload.cjs                 |    2 +
+ src/studio/StudioCommandCenter.tsx   |  301 ++++++++++
+ src/studio/StudioPage.tsx            |    5 +-
+ src/studio/copy.ts                   |    8 +-
+ src/studio/panels.tsx                |   16 +-
+ src/studio/styles/command-center.css |  447 +++++++++++++++
+ src/studio/styles/studio.css         |   18 +-
+ tests/studio-organization.test.ts    |   10 +-
+ 9 files changed, 1788 insertions(+), 64 deletions(-)
+===== QODER FILES DIFFERENCES =====
+A	src/studio/StudioCommandCenter.tsx
+M	src/studio/StudioPage.tsx
+M	src/studio/copy.ts
+M	src/studio/panels.tsx
+A	src/studio/styles/command-center.css
+M	src/studio/styles/studio.css
+===== WORKTREE DIFF =====
+diff --git a/scripts/studio-workspace-smoke.cjs b/scripts/studio-workspace-smoke.cjs
+index 5eae8e8..ebeb12b 100644
+--- a/scripts/studio-workspace-smoke.cjs
++++ b/scripts/studio-workspace-smoke.cjs
+@@ -235,17 +235,35 @@ if (!(Test-Path -LiteralPath $expected -PathType Container)) { throw 'Fixture di
+ $proc=Get-Process -Id $ProcessId -ErrorAction Stop
+ $started=$proc.StartTime
+ $dialog=$null
++$seen=@{}
++$lastSample=0
+ while ($watch.ElapsedMilliseconds -lt $TimeoutMs) {
+  $current=Get-Process -Id $ProcessId -ErrorAction Stop
+  if ($current.StartTime -ne $started) { throw 'PID was reused.' }
+  $children=[Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition)
+  foreach ($window in $children) {
+-  if ($window.Current.ProcessId -eq $ProcessId -and $window.Current.ClassName -eq '#32770' -and $window.Current.Name -like 'KNOuX*') { $dialog=$window; break }
++  try {
++   $pidOfWindow=$window.Current.ProcessId
++   $className=$window.Current.ClassName
++   $title=$window.Current.Name
++   if ($className -eq '#32770' -or $title -like 'KNOuX*') {
++    $key=('{0}|{1}|{2}' -f $pidOfWindow,$className,$title)
++    if (!$seen.ContainsKey($key)) { $seen[$key]=[int]$watch.ElapsedMilliseconds }
++   }
++   if ($pidOfWindow -eq $ProcessId -and $className -eq '#32770' -and $title -like 'KNOuX*') { $dialog=$window; break }
++  } catch { }
+  }
+  if ($dialog) { break }
++ if ($watch.ElapsedMilliseconds - $lastSample -gt 5000) {
++  $lastSample=[int]$watch.ElapsedMilliseconds
++  Mark ('poll-windows-'+$seen.Count)
++ }
+  Start-Sleep -Milliseconds 100
+ }
+-if (!$dialog) { throw 'No PID-owned KNOuX native folder dialog; interactive desktop may be unavailable.' }
++if (!$dialog) {
++ [Console]::WriteLine(('observed-top-level={0}' -f (($seen.Keys | Select-Object -First 25) -join ' || ')))
++ throw 'No PID-owned KNOuX native folder dialog; see observed-top-level for PID/class/title.'
++}
+ Mark 'dialog-found'
+ $handle=[IntPtr]$dialog.Current.NativeWindowHandle
+ function Guard {
+@@ -348,7 +366,25 @@ async function helper(ctx, directory, kind) {
+   } finally { ctx.helpers.delete(child); }
+ }
+ async function nativeClick(ctx, selector, text, directory, kind) {
++  // A real native picker needs a foreground-capable Electron page, not only
++  // an attached CDP renderer. Track a genuine DOM click before the OS dialog.
++  await ctx.page.send('Page.bringToFront');
++  await ctx.page.eval(`(() => {
++    window.__knouxNativeClickEvidence = [];
++    document.addEventListener('click', e => {
++      window.__knouxNativeClickEvidence.push({
++        trusted: e.isTrusted, target: e.target?.closest?.('button')?.textContent?.trim() || '',
++        timestamp: Date.now()
++      });
++    }, { once: true, capture: true });
++    return true;
++  })()`);
+   await click(ctx, selector, text);
++  const clickEvidence = await ctx.page.eval('window.__knouxNativeClickEvidence || []');
++  ctx.report.actions.push({ action: 'native-trigger-dom-evidence', kind, clickEvidence });
++  if (!clickEvidence.length || !clickEvidence[0].trusted) {
++    throw new Blocked('The CDP mouse interaction did not deliver a trusted DOM click to the Studio button.');
++  }
+   await helper(ctx, directory, kind);
+   await wait(ctx, `Real ${kind} authorization for exact fixture root`, async () => {
+     const records = await api(ctx, kind === 'source' ? 'listSources' : 'listDestinations');
+===== PR2 =====
+feat/studio-organization-workspace-20261023
+feat/studio-qoder-recovery-20261023
+feat/studio-real-folder-library-20261023
+feat/visual-finalization-20261025
+main
+traycer/knoux-smartorganizer-radiant-hawk
+traycer/knoux-smartorganizer-ripe-lemur
+traycer/knoux-smartorganizer-witty-wombat
+origin
+origin/feat/final-windows-production-distribution
+origin/feat/local-utility-suite
+origin/feat/smartorganizer-tailadmin-unified-shell-20260925
+origin/feat/smartorganizer-windows-truth-waves-20260926
+origin/feat/studio-qoder-recovery-20261023
+origin/feat/studio-real-folder-library-20261023
+origin/feat/visual-finalization-20261025
+origin/main
+===== STASH =====
+ docs/evidence/visual-acceptance.json               | 189 +++++----------------
+ .../visual-acceptance/ar-clipboard-1366x768.png    | Bin 240190 -> 336291 bytes
+ .../visual-acceptance/ar-home-1366x768.png         | Bin 286793 -> 292019 bytes
+ .../evidence/visual-acceptance/ar-home-860x600.png | Bin 158181 -> 420350 bytes
+ .../visual-acceptance/en-clipboard-1366x768.png    | Bin 239736 -> 242024 bytes
+ .../visual-acceptance/en-clipboard-860x600.png     | Bin 119491 -> 301920 bytes
+ .../visual-acceptance/en-home-1024x768.png         | Bin 237885 -> 388505 bytes
+ .../visual-acceptance/en-home-1366x768.png         | Bin 270531 -> 182390 bytes
+ 8 files changed, 46 insertions(+), 143 deletions(-)

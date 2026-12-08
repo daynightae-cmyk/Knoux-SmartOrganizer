@@ -1,0 +1,85 @@
+{
+  "references": [
+    {
+      "file": "references/REF-01_Smart_Organization_Studio.png",
+      "world": "Smart Organization Studio",
+      "width": 1672,
+      "height": 941,
+      "sha256": "71148001688559c8c356cc04c62281ad8bf6358cf7b6a0f3d597e610f67cf2ee",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    },
+    {
+      "file": "references/REF-02_Applications_Software_Command.png",
+      "world": "Applications",
+      "width": 1672,
+      "height": 941,
+      "sha256": "6556dfb4f55799a6d61d21e71aeb2f22fe09aacb92eec911c23e68f3d10192f2",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    },
+    {
+      "file": "references/REF-03_Files_Instant_Find.png",
+      "world": "Files",
+      "width": 1672,
+      "height": 941,
+      "sha256": "336cf9f4dfb476094ba6f324d4e2184c07cd07972c88f6c852df1478cf9fe17b",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    },
+    {
+      "file": "references/REF-04_Storage_Volume_Atlas.png",
+      "world": "Storage",
+      "width": 1672,
+      "height": 941,
+      "sha256": "c4b3950686eb325921eda6b31d6cef27eee1059b012746cbee9c13a8fba5830a",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    },
+    {
+      "file": "references/REF-05_Cleanup_Clean_Room.png",
+      "world": "Cleanup",
+      "width": 1672,
+      "height": 941,
+      "sha256": "ddf4fdff7c86f940baaae372584c1d650078f4dfaa5bd5947a892b3d04aaf1af",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    },
+    {
+      "file": "references/REF-06_Startup_Boot_Control.png",
+      "world": "Startup",
+      "width": 1672,
+      "height": 941,
+      "sha256": "00f4b3c9f3b94bc9fec3a3b090c2eb36eeb8bdeb383b7e9e9b9b4bf1f1b27f9e",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    },
+    {
+      "file": "references/REF-07_System_Live_Pulse.png",
+      "world": "System",
+      "width": 1672,
+      "height": 941,
+      "sha256": "974be195a0effd42d905ae94abd1a44778c272d79a22180a9c5bb5577ad027e3",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    },
+    {
+      "file": "references/REF-08_Repair_Recovery_Lab.png",
+      "world": "Repair",
+      "width": 1672,
+      "height": 941,
+      "sha256": "f3890247eb6eb4a0bdeadf24253efe438ab6ac0b03119f1144acdfc20f9bc80f",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    },
+    {
+      "file": "references/REF-09_Windows_Services_Commander.png",
+      "world": "Windows Services",
+      "width": 1672,
+      "height": 941,
+      "sha256": "65cf9f6938a735d020d7eff6d1594cd4bd51b633c6285410c55535c1f2e2644c",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    },
+    {
+      "file": "references/REF-10_Automation_Flow_Studio.png",
+      "world": "Automation",
+      "width": 1672,
+      "height": 941,
+      "sha256": "2058f4165aecdd0b1ee886931d4b567f85ee17558460de61c0023d42ac78ab97",
+      "type": "Single-screen AI concept art, NOT an actual Electron screenshot, metrics/art assets not authoritative"
+    }
+  ],
+  "notice": "Concept UI art with invented sample content; NOT native app screenshots."
+}

@@ -1,0 +1,49 @@
+﻿====origin/feat/local-utility-suite====
+85adea3 fix: make installed app inventory resilient to registry gaps
+44f3d0e test: expose packaged operation failure details
+feda373 ci: verify packaged feature branch on Windows
+1d7393b fix: make local analysis path handling cross-platform
+b241aa8 feat: integrate advanced local intelligence into runtime
+118b922 test: cover advanced local analysis services
+80483c3 feat: add advanced local analysis services
+ electron/advanced-local-services.cjs  |  22 +---
+ scripts/packaged-operations-smoke.cjs |  80 ++----------
+ src/App.tsx                           | 227 ++++++++++++++++++++++++----------
+ src/shell/AppShell.tsx                | 138 ---------------------
+ src/shell/CommandPalette.tsx          | 149 ----------------------
+ src/shell/Header.tsx                  |  73 -----------
+ src/shell/OperationDrawer.tsx         |  87 -------------
+ src/shell/Sidebar.tsx                 |  98 ---------------
+ src/shell/Splash.tsx                  | 114 -----------------
+ 9 files changed, 176 insertions(+), 812 deletions(-)
+====origin/feat/final-windows-production-distribution====
+ff8a496 chore: finalize Windows production distribution evidence
+ electron/advanced-local-services.cjs  | 277 ----------------------------------
+ scripts/packaged-operations-smoke.cjs |  99 +++---------
+ src/App.tsx                           | 227 ++++++++++++++++++++--------
+ src/shell/AppShell.tsx                | 138 -----------------
+ src/shell/CommandPalette.tsx          | 149 ------------------
+ src/shell/Header.tsx                  |  73 ---------
+ src/shell/OperationDrawer.tsx         |  87 -----------
+ src/shell/Sidebar.tsx                 |  98 ------------
+ src/shell/Splash.tsx                  | 114 --------------
+ tests/advanced-local-services.test.ts | 100 ------------
+ 10 files changed, 183 insertions(+), 1179 deletions(-)
+====origin/feat/smartorganizer-tailadmin-unified-shell-20260925====
+5d0fdea feat: unified SmartOrganizer workspace shell (Option B, no Tailwind); docs, tests, build verified; package smoke BLOCKED by ENOSPC (disk 100%)
+0473c3a test(shell): add workspace integration coverage
+0faba51 feat(shell): add unified SmartOrganizer workspace shell
+2bf822a chore(shell): capture SmartOrganizer migration baseline
+ electron/advanced-local-services.cjs  |  22 ++----
+ scripts/packaged-operations-smoke.cjs |  80 +++-------------------
+ src/App.tsx                           |  46 ++-----------
+ src/shell/AppShell.tsx                | 125 ++--------------------------------
+ src/shell/CommandPalette.tsx          |  39 ++++-------
+ src/shell/Header.tsx                  |  55 ++++-----------
+ src/shell/OperationDrawer.tsx         |  35 +++++-----
+ src/shell/Sidebar.tsx                 |  27 ++------
+ src/shell/Splash.tsx                  | 114 -------------------------------
+ 9 files changed, 71 insertions(+), 472 deletions(-)
+===DUPLICATE CHECK===
+electron/advanced-local-services.cjs
+tests/advanced-local-services.test.ts

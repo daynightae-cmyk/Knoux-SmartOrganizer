@@ -1,0 +1,1 @@
+stash@{0}: On feat/studio-organization-workspace-20261023: Preserve unverified visual evidence 2026-10-23 before direct main sync

@@ -1,0 +1,6 @@
+﻿HEAD=4f763fda70ed6b4ecfd96c6e1a0bc88a08a99ec7 STATUS-BEGIN
+STATUS-END
+WORKTREE-DIFF-BEGIN
+ scripts/studio-workspace-smoke.cjs | 40 ++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 38 insertions(+), 2 deletions(-)
+WORKTREE-DIFF-END
