@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  AlertTriangle, AppWindow, Ban, Boxes, Building2, Check, Copy, FolderOpen,
-  HardDrive, ListChecks, RefreshCw, Search, ShieldCheck, Users, X
+  AlertTriangle, AppWindow, Ban, Boxes, Building2, CalendarClock, Check, Copy, FolderOpen,
+  HardDrive, Layers, LayoutGrid, ListChecks, Monitor, Package, RefreshCw, Search, ShieldCheck, Users, X
 } from 'lucide-react';
 import AppIcon from '../components/app/AppIcon';
-import { ApplicationCommandBar, ApplicationOperationPreview } from '../components/app/ApplicationCommandSurface';
 import '../applications-ref02.css';
+import WorldHero from '../components/world/WorldHero';
 import { ServicesRail } from '../components/world/ServicesRail';
+import '../applications-dashboard.css';
 import {
   actionsFor, applyFacet, buildInventory, dossierFields, facetsFor, groupRecords, inventorySignature, parseDate,
   registryPath, sizeOf, sortRecords,
@@ -24,6 +25,21 @@ type ViewMode = 'register' | 'chapters';
 type Phase = 'idle' | 'loading' | 'ready' | 'failed' | 'unavailable';
 
 const MAX_BATCH_OPEN = 6;
+
+/** The six doors drawn around the brand core; every one is a real facet. */
+const ORBIT_FACETS: FacetId[] = ['all', 'large', 'recent', 'desktop', 'packaged', 'system-component'];
+
+function facetIcon(id: FacetId) {
+  switch (id) {
+    case 'all': return <LayoutGrid size={14} />;
+    case 'large': return <HardDrive size={14} />;
+    case 'recent': return <CalendarClock size={14} />;
+    case 'desktop': return <Monitor size={14} />;
+    case 'packaged': return <Package size={14} />;
+    case 'system-component': return <Layers size={14} />;
+    default: return <ListChecks size={14} />;
+  }
+}
 
 function dateText(value: string | null, locale: Locale): string {
   const date = parseDate(value);
@@ -364,6 +380,7 @@ export default function ApplicationsPage() {
   const rowsRef = useRef<HTMLDivElement | null>(null);
   const headCheckRef = useRef<HTMLInputElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const autoLoaded = useRef(false);
 
   const inventoryTool = useMemo(() => tools.find(tool => tool.id === 'installed-apps') ?? null, [tools]);
@@ -476,6 +493,19 @@ export default function ApplicationsPage() {
     setQuery(''); setFacet('all'); setPublisher(null);
   }, []);
 
+  // The orbital doors and the search CTA are shortcuts into the bench; they
+  // move the reader to the band they just changed instead of leaving them at
+  // the top of a page that already scrolled.
+  const selectFacetFromOrbit = useCallback((id: FacetId) => {
+    setFacet(id);
+    bodyRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
+
+  const focusSearch = useCallback(() => {
+    searchRef.current?.focus({ preventScroll: true });
+    searchRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, []);
+
   const runAction = useCallback(async (action: string, record: AppRecord) => {
     if (action === 'inspect-folder' && record.installLocation) {
       try {
@@ -558,63 +588,56 @@ export default function ApplicationsPage() {
 
   return (
     <div className="world appx appref" data-world="applications" onKeyDown={onRootKeyDown}>
-      <section className="world-head">
-        <div className="world-head__row">
-          <div className="world-head__identity">
-            <span className="world-tile"><AppWindow size={22} /></span>
-            <div>
-              <span className="appref__kicker">KNOuX / SOFTWARE OPERATIONS</span>
-              <h2 className="world-head__title">{t('app.head.title')}</h2>
-              <p className="world-head__subtitle">{t('app.head.subtitle')}</p>
-            </div>
-          </div>
-          <div className="world-head__readout">
-            {snapshot?.collectedAt && phase === 'ready' && (
-              <span className="world-head__stamp">{fill(t('app.head.collected'), { time: new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(snapshot.collectedAt)) })}</span>
-            )}
-            {iconsBusy() && <em className="appx__badge">{t('app.head.iconsWorking')}</em>}
-            <button type="button" className="world-control world-control--primary" onClick={load} disabled={busy || !inventoryTool?.availability.available}>
-              <RefreshCw size={15} />
-              {refreshLabel}
-            </button>
-          </div>
-        </div>
-
+      <WorldHero
+        kicker="KNOuX / SOFTWARE OPERATIONS"
+        title={t('app.head.title')}
+        subtitle={t('app.head.subtitle')}
+        meta={<>
+          <span className="local-badge"><ShieldCheck size={12} aria-hidden="true" />{t('common.local')}</span>
+          <span className="khero__chip">{locale === 'ar' ? 'سجل Windows' : 'Windows registry'}</span>
+        </>}
+        orbitLabel={t('app.facet.label')}
+        orbitItems={ORBIT_FACETS.map(id => {
+          const entry = facets.find(item => item.id === id);
+          return {
+            id,
+            label: t(`app.facet.${id}`),
+            icon: facetIcon(id),
+            count: entry ? formatCount(entry.count, locale) : undefined,
+            active: facet === id,
+            onSelect: () => selectFacetFromOrbit(id)
+          };
+        })}
+        metrics={snapshot ? [
+          { icon: <Boxes size={16} />, value: formatCount(snapshot.totals.all, locale), label: t('app.head.programs'), tone: 'accent' },
+          { icon: <Building2 size={16} />, value: formatCount(snapshot.totals.distinctPublishers, locale), label: t('app.stat.publishers') },
+          { icon: <HardDrive size={16} />, value: snapshot.totals.withAdvertisedSize ? formatBytes(snapshot.totals.totalAdvertisedBytes, locale) : '—', label: t('app.stat.declared'), note: t('app.stat.declaredNote') },
+          { icon: <ListChecks size={16} />, value: formatCount(snapshot.totals.uninstallSupported, locale), label: t('app.stat.uninstallable'), note: t('app.stat.uninstallableNote') }
+        ] : []}
+        actions={<>
+          <button type="button" className="knx-btn knx-btn--primary" onClick={load} disabled={busy || !inventoryTool?.availability.available}>
+            <RefreshCw size={15} aria-hidden="true" />
+            {refreshLabel}
+          </button>
+          <button type="button" className="knx-btn knx-btn--secondary" onClick={focusSearch}>
+            <Search size={15} aria-hidden="true" />
+            {t('app.hero.search')}
+          </button>
+        </>}
+        footer={snapshot && phase === 'ready' ? <>
+          <span>{fill(t('app.head.collected'), { time: new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(snapshot.collectedAt)) })}</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatCount(snapshot.totals.machineWide, locale)} {t('app.stat.machine')} · {formatCount(snapshot.totals.userOnly, locale)} {t('app.stat.user')}</span>
+          {iconsBusy() && <em className="appx__badge">{t('app.head.iconsWorking')}</em>}
+        </> : undefined}
+      >
         {snapshot && phase !== 'loading' && (
-          <>
-            <div className="world-metrics">
-              <div className="world-metric world-metric--accent">
-                <span className="appref__metric-icon appref__metric-icon--blue"><Boxes size={19}/></span>
-                <b>{formatCount(snapshot.totals.all, locale)}</b>
-                <span>{t('app.head.programs')}</span>
-              </div>
-              <div className="world-metric">
-                <span className="appref__metric-icon appref__metric-icon--violet"><ShieldCheck size={19}/></span>
-                <b>{formatCount(snapshot.totals.machineWide, locale)} · {formatCount(snapshot.totals.userOnly, locale)}</b>
-                <span>{t('app.stat.machine')} / {t('app.stat.user')}</span>
-              </div>
-              <div className="world-metric">
-                <span className="appref__metric-icon appref__metric-icon--purple"><Building2 size={19}/></span>
-                <b>{formatCount(snapshot.totals.distinctPublishers, locale)}</b>
-                <span>{t('app.stat.publishers')}</span>
-              </div>
-              <div className="world-metric">
-                <span className="appref__metric-icon appref__metric-icon--green"><HardDrive size={19}/></span>
-                <b>{snapshot.totals.withAdvertisedSize ? formatBytes(snapshot.totals.totalAdvertisedBytes, locale) : '—'}</b>
-                <span>{t('app.stat.declared')}</span>
-                <i>{t('app.stat.declaredNote')}</i>
-              </div>
-              <div className="world-metric">
-                <span className="appref__metric-icon appref__metric-icon--amber"><ListChecks size={19}/></span>
-                <b>{formatCount(snapshot.totals.uninstallSupported, locale)}</b>
-                <span>{t('app.stat.uninstallable')}</span>
-                <i>{t('app.stat.uninstallableNote')}</i>
-              </div>
-            </div>
-            <details className="appref__coverage"><summary>{locale === 'ar' ? 'تغطية بيانات البرامج' : 'Inventory data coverage'} <span>{locale === 'ar' ? 'تفاصيل اكتمال بيانات Windows' : 'See recorded-field completeness'}</span></summary><CoverageRibbon coverage={snapshot.coverage} t={t} /></details>
-          </>
+          <details className="appref__coverage appref__coverage--hero">
+            <summary>{locale === 'ar' ? 'تغطية بيانات البرامج' : 'Inventory data coverage'} <span>{locale === 'ar' ? 'تفاصيل اكتمال بيانات Windows' : 'See recorded-field completeness'}</span></summary>
+            <CoverageRibbon coverage={snapshot.coverage} t={t} />
+          </details>
         )}
-      </section>
+      </WorldHero>
 
       <section className="appx__bar">
         <div className="appx__barrow">
@@ -686,20 +709,8 @@ export default function ApplicationsPage() {
         )}
       </section>
 
-      <div className="appx__body">
+      <div className="appx__body" ref={bodyRef}>
         <div className="appx__column">
-      <ApplicationCommandBar
-        record={activeRecord}
-        stagedCount={stagedRecords.length}
-        locale={locale}
-        loading={busy || phase === 'loading'}
-        onRefresh={() => { void load(); }}
-        onShowDetails={() => document.querySelector('.appx__dossier')?.scrollIntoView({ block: 'nearest' })}
-        onInspectFolder={() => { if (activeRecord) void runAction('inspect-folder', activeRecord); }}
-        onCopySummary={() => { if (activeRecord) void runAction('copy-summary', activeRecord); }}
-        onReviewStartup={() => setPage('startup')}
-        onCopyBatchManifest={() => { void copyManifest(); }}
-      />
           {(snapshot?.partial || (snapshot?.warnings.length ?? 0) > 0) && phase === 'ready' && (
             <p className="appx__warn">
               <AlertTriangle size={15} />
@@ -861,13 +872,6 @@ export default function ApplicationsPage() {
 
         <div className="appref__rightstack">
           <Dossier record={activeRecord} t={t} locale={locale} onClose={() => setActiveUid(null)} onAction={(action, record) => { void runAction(action, record); }} />
-          <ApplicationOperationPreview
-            record={activeRecord}
-            locale={locale}
-            onInspectFolder={() => { if (activeRecord) void runAction('inspect-folder', activeRecord); }}
-            onCopySummary={() => { if (activeRecord) void runAction('copy-summary', activeRecord); }}
-            onReviewStartup={() => setPage('startup')}
-          />
         </div>
       </div>
 

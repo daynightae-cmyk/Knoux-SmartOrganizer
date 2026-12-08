@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-08T07:12:00.121Z",
+  "capturedAt": "2026-12-08T07:42:10.275Z",
   "packaged": true,
   "scope": "Real screenshots of the packaged application window: window size, locale direction, theme and populated-inventory coverage. The window is anchored inside the primary display work area, so a request larger than the monitor is captured at the largest achievable size and recorded as clamped. Windows display-scaling behaviour across a DPI matrix is not claimed.",
   "scenarios": [
@@ -1049,12 +1049,13 @@
       "lang": "en",
       "dir": "ltr",
       "theme": "dark",
+      "entryOverlayPresent": false,
       "clientWidth": 1846,
       "scrollWidth": 1846,
       "horizontalOverflow": false,
-      "rows": 150,
-      "nativeIcons": 76,
-      "dossierOpen": false,
+      "rows": 160,
+      "nativeIcons": 32,
+      "dossierOpen": true,
       "deckPresent": false,
       "stagedTicks": 0,
       "deckOnScreen": false,
@@ -1089,14 +1090,38 @@
         {
           "tag": "strong",
           "className": "",
-          "width": 85,
-          "parentWidth": 77
+          "width": 90,
+          "parentWidth": 1
         },
         {
           "tag": "small",
           "className": "",
-          "width": 85,
-          "parentWidth": 77
+          "width": 90,
+          "parentWidth": 1
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--secondary svc-card__run",
+          "width": 58,
+          "parentWidth": 187
+        },
+        {
+          "tag": "strong",
+          "className": "",
+          "width": 58,
+          "parentWidth": 1
+        },
+        {
+          "tag": "small",
+          "className": "",
+          "width": 58,
+          "parentWidth": 1
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--secondary svc-card__run",
+          "width": 58,
+          "parentWidth": 187
         }
       ],
       "flowNodes": 0,
@@ -1108,9 +1133,9 @@
       "dialogOpen": false,
       "dialogModal": false,
       "dialogFocusInside": false,
-      "focusable": 384,
+      "focusable": 584,
       "headings": [
-        "Software Command"
+        "Applications"
       ],
       "expectedTheme": null,
       "documentPage": "applications",
@@ -1119,6 +1144,12 @@
       "requestedHeight": 1080,
       "targetWidth": 1872,
       "targetHeight": 1002,
+      "frameInsets": {
+        "width": 16,
+        "height": 65
+      },
+      "targetContentWidth": 1856,
+      "targetContentHeight": 937,
       "clampedToWorkArea": true,
       "workArea": {
         "x": 0,
@@ -1167,12 +1198,13 @@
       "lang": "ar",
       "dir": "rtl",
       "theme": "dark",
-      "clientWidth": 1846,
-      "scrollWidth": 1846,
+      "entryOverlayPresent": false,
+      "clientWidth": 834,
+      "scrollWidth": 834,
       "horizontalOverflow": false,
-      "rows": 150,
-      "nativeIcons": 109,
-      "dossierOpen": false,
+      "rows": 160,
+      "nativeIcons": 90,
+      "dossierOpen": true,
       "deckPresent": false,
       "stagedTicks": 0,
       "deckOnScreen": false,
@@ -1203,7 +1235,32 @@
       "atlasCaveat": false,
       "atlasDestructive": 0,
       "lowContrast": [],
-      "overflowingElements": [],
+      "overflowingElements": [
+        {
+          "tag": "strong",
+          "className": "",
+          "width": 65,
+          "parentWidth": 43
+        },
+        {
+          "tag": "small",
+          "className": "",
+          "width": 65,
+          "parentWidth": 43
+        },
+        {
+          "tag": "strong",
+          "className": "",
+          "width": 59,
+          "parentWidth": 43
+        },
+        {
+          "tag": "small",
+          "className": "",
+          "width": 59,
+          "parentWidth": 43
+        }
+      ],
       "flowNodes": 0,
       "flowLibrary": false,
       "flowCanvas": false,
@@ -1213,9 +1270,9 @@
       "dialogOpen": false,
       "dialogModal": false,
       "dialogFocusInside": false,
-      "focusable": 384,
+      "focusable": 578,
       "headings": [
-        "قيادة البرمجيات"
+        "التطبيقات"
       ],
       "expectedTheme": null,
       "documentPage": "applications",
@@ -1224,6 +1281,12 @@
       "requestedHeight": 1080,
       "targetWidth": 1872,
       "targetHeight": 1002,
+      "frameInsets": {
+        "width": 16,
+        "height": 65
+      },
+      "targetContentWidth": 1856,
+      "targetContentHeight": 937,
       "clampedToWorkArea": true,
       "workArea": {
         "x": 0,
@@ -1274,11 +1337,12 @@
       "lang": "en",
       "dir": "ltr",
       "theme": "dark",
-      "clientWidth": 1340,
-      "scrollWidth": 1340,
+      "entryOverlayPresent": false,
+      "clientWidth": 1356,
+      "scrollWidth": 1356,
       "horizontalOverflow": false,
-      "rows": 150,
-      "nativeIcons": 111,
+      "rows": 160,
+      "nativeIcons": 116,
       "dossierOpen": true,
       "deckPresent": false,
       "stagedTicks": 0,
@@ -1310,7 +1374,44 @@
       "atlasCaveat": false,
       "atlasDestructive": 0,
       "lowContrast": [],
-      "overflowingElements": [],
+      "overflowingElements": [
+        {
+          "tag": "span",
+          "className": "svc-card__state svc-card__state--operational",
+          "width": 131,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--ghost svc-card__ghost",
+          "width": 65,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--secondary svc-card__run",
+          "width": 58,
+          "parentWidth": 129
+        },
+        {
+          "tag": "span",
+          "className": "svc-card__state svc-card__state--operational",
+          "width": 131,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--ghost svc-card__ghost",
+          "width": 65,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--secondary svc-card__run",
+          "width": 58,
+          "parentWidth": 129
+        }
+      ],
       "flowNodes": 0,
       "flowLibrary": false,
       "flowCanvas": false,
@@ -1320,17 +1421,23 @@
       "dialogOpen": false,
       "dialogModal": false,
       "dialogFocusInside": false,
-      "focusable": 394,
+      "focusable": 584,
       "headings": [
-        "Software Command"
+        "Applications"
       ],
       "expectedTheme": null,
       "documentPage": "applications",
       "pageReached": true,
       "requestedWidth": 1366,
       "requestedHeight": 768,
-      "targetWidth": 1366,
-      "targetHeight": 768,
+      "targetWidth": 1382,
+      "targetHeight": 833,
+      "frameInsets": {
+        "width": 16,
+        "height": 65
+      },
+      "targetContentWidth": 1366,
+      "targetContentHeight": 768,
       "clampedToWorkArea": false,
       "workArea": {
         "x": 0,
@@ -1339,14 +1446,14 @@
         "height": 1050
       },
       "displayScale": 1,
-      "capturedWidth": 1366,
-      "capturedHeight": 768,
-      "viewportWidth": 1350,
-      "viewportHeight": 703,
-      "boundsAfterCaptureWidth": 1366,
-      "boundsAfterCaptureHeight": 768,
-      "frameWidth": 1350,
-      "frameHeight": 703,
+      "capturedWidth": 1382,
+      "capturedHeight": 833,
+      "viewportWidth": 1366,
+      "viewportHeight": 768,
+      "boundsAfterCaptureWidth": 1382,
+      "boundsAfterCaptureHeight": 833,
+      "frameWidth": 1366,
+      "frameHeight": 768,
       "frameMatches": true,
       "boundsReasserts": 0,
       "surfaceNudges": 1,
@@ -1378,23 +1485,25 @@
       ],
       "requiresDeck": true,
       "prepare": "Array.from(document.querySelectorAll(\".appx__row input[type=checkbox]\")).slice(0,4).forEach(function(c){ c.click(); });",
+      "scrollTo": ".appx__deck",
       "lang": "ar",
       "dir": "rtl",
       "theme": "dark",
-      "clientWidth": 1340,
-      "scrollWidth": 1340,
+      "entryOverlayPresent": false,
+      "clientWidth": 1356,
+      "scrollWidth": 1356,
       "horizontalOverflow": false,
-      "rows": 150,
-      "nativeIcons": 110,
-      "dossierOpen": false,
+      "rows": 160,
+      "nativeIcons": 116,
+      "dossierOpen": true,
       "deckPresent": true,
       "stagedTicks": 4,
       "deckOnScreen": true,
       "deckBox": {
-        "top": 586,
-        "bottom": 689,
-        "height": 103,
-        "viewport": 703
+        "top": 706,
+        "bottom": 758,
+        "height": 52,
+        "viewport": 768
       },
       "fileRows": 0,
       "fileSegments": 0,
@@ -1422,7 +1531,44 @@
       "atlasCaveat": false,
       "atlasDestructive": 0,
       "lowContrast": [],
-      "overflowingElements": [],
+      "overflowingElements": [
+        {
+          "tag": "span",
+          "className": "svc-card__state svc-card__state--operational",
+          "width": 125,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--secondary svc-card__run",
+          "width": 46,
+          "parentWidth": 129
+        },
+        {
+          "tag": "span",
+          "className": "svc-card__state svc-card__state--operational",
+          "width": 125,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--secondary svc-card__run",
+          "width": 46,
+          "parentWidth": 129
+        },
+        {
+          "tag": "strong",
+          "className": "",
+          "width": 65,
+          "parentWidth": 22
+        },
+        {
+          "tag": "small",
+          "className": "",
+          "width": 65,
+          "parentWidth": 22
+        }
+      ],
       "flowNodes": 0,
       "flowLibrary": false,
       "flowCanvas": false,
@@ -1432,17 +1578,23 @@
       "dialogOpen": false,
       "dialogModal": false,
       "dialogFocusInside": false,
-      "focusable": 388,
+      "focusable": 588,
       "headings": [
-        "قيادة البرمجيات"
+        "التطبيقات"
       ],
       "expectedTheme": null,
       "documentPage": "applications",
       "pageReached": true,
       "requestedWidth": 1366,
       "requestedHeight": 768,
-      "targetWidth": 1366,
-      "targetHeight": 768,
+      "targetWidth": 1382,
+      "targetHeight": 833,
+      "frameInsets": {
+        "width": 16,
+        "height": 65
+      },
+      "targetContentWidth": 1366,
+      "targetContentHeight": 768,
       "clampedToWorkArea": false,
       "workArea": {
         "x": 0,
@@ -1451,20 +1603,28 @@
         "height": 1050
       },
       "displayScale": 1,
-      "capturedWidth": 1366,
-      "capturedHeight": 768,
-      "viewportWidth": 1350,
-      "viewportHeight": 703,
-      "boundsAfterCaptureWidth": 1366,
-      "boundsAfterCaptureHeight": 768,
-      "frameWidth": 1350,
-      "frameHeight": 703,
+      "capturedWidth": 1382,
+      "capturedHeight": 833,
+      "viewportWidth": 1366,
+      "viewportHeight": 768,
+      "boundsAfterCaptureWidth": 1382,
+      "boundsAfterCaptureHeight": 833,
+      "frameWidth": 1366,
+      "frameHeight": 768,
       "frameMatches": true,
       "boundsReasserts": 0,
       "surfaceNudges": 1,
       "maximizeRecoveries": 0,
       "minimizeRecoveries": 0,
-      "scrolledTo": null,
+      "scrolledTo": {
+        "selector": ".appx__deck",
+        "found": true,
+        "offset": 706,
+        "scrollY": 969,
+        "height": 52,
+        "viewport": 768,
+        "topInView": true
+      },
       "captureSizeMatches": true,
       "dialogKeyboard": null,
       "file": "ar-applications-deck-1366x768.png",
@@ -1491,12 +1651,13 @@
       ],
       "lang": "en",
       "dir": "ltr",
-      "clientWidth": 1340,
-      "scrollWidth": 1340,
+      "entryOverlayPresent": false,
+      "clientWidth": 1356,
+      "scrollWidth": 1356,
       "horizontalOverflow": false,
-      "rows": 150,
-      "nativeIcons": 110,
-      "dossierOpen": false,
+      "rows": 160,
+      "nativeIcons": 17,
+      "dossierOpen": true,
       "deckPresent": false,
       "stagedTicks": 0,
       "deckOnScreen": false,
@@ -1527,7 +1688,44 @@
       "atlasCaveat": false,
       "atlasDestructive": 0,
       "lowContrast": [],
-      "overflowingElements": [],
+      "overflowingElements": [
+        {
+          "tag": "span",
+          "className": "svc-card__state svc-card__state--operational",
+          "width": 131,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--ghost svc-card__ghost",
+          "width": 65,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--secondary svc-card__run",
+          "width": 58,
+          "parentWidth": 129
+        },
+        {
+          "tag": "span",
+          "className": "svc-card__state svc-card__state--operational",
+          "width": 131,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--ghost svc-card__ghost",
+          "width": 65,
+          "parentWidth": 129
+        },
+        {
+          "tag": "button",
+          "className": "knx-btn knx-btn--secondary svc-card__run",
+          "width": 58,
+          "parentWidth": 129
+        }
+      ],
       "flowNodes": 0,
       "flowLibrary": false,
       "flowCanvas": false,
@@ -1537,17 +1735,23 @@
       "dialogOpen": false,
       "dialogModal": false,
       "dialogFocusInside": false,
-      "focusable": 384,
+      "focusable": 584,
       "headings": [
-        "Software Command"
+        "Applications"
       ],
       "expectedTheme": "light",
       "documentPage": "applications",
       "pageReached": true,
       "requestedWidth": 1366,
       "requestedHeight": 768,
-      "targetWidth": 1366,
-      "targetHeight": 768,
+      "targetWidth": 1382,
+      "targetHeight": 833,
+      "frameInsets": {
+        "width": 16,
+        "height": 65
+      },
+      "targetContentWidth": 1366,
+      "targetContentHeight": 768,
       "clampedToWorkArea": false,
       "workArea": {
         "x": 0,
@@ -1556,14 +1760,14 @@
         "height": 1050
       },
       "displayScale": 1,
-      "capturedWidth": 1366,
-      "capturedHeight": 768,
-      "viewportWidth": 1350,
-      "viewportHeight": 703,
-      "boundsAfterCaptureWidth": 1366,
-      "boundsAfterCaptureHeight": 768,
-      "frameWidth": 1350,
-      "frameHeight": 703,
+      "capturedWidth": 1382,
+      "capturedHeight": 833,
+      "viewportWidth": 1366,
+      "viewportHeight": 768,
+      "boundsAfterCaptureWidth": 1382,
+      "boundsAfterCaptureHeight": 833,
+      "frameWidth": 1366,
+      "frameHeight": 768,
       "frameMatches": true,
       "boundsReasserts": 0,
       "surfaceNudges": 1,
@@ -1598,11 +1802,12 @@
       "lang": "ar",
       "dir": "rtl",
       "theme": "dark",
-      "clientWidth": 834,
-      "scrollWidth": 834,
+      "entryOverlayPresent": false,
+      "clientWidth": 850,
+      "scrollWidth": 850,
       "horizontalOverflow": false,
-      "rows": 150,
-      "nativeIcons": 111,
+      "rows": 160,
+      "nativeIcons": 116,
       "dossierOpen": true,
       "deckPresent": false,
       "stagedTicks": 0,
@@ -1634,7 +1839,32 @@
       "atlasCaveat": false,
       "atlasDestructive": 0,
       "lowContrast": [],
-      "overflowingElements": [],
+      "overflowingElements": [
+        {
+          "tag": "strong",
+          "className": "",
+          "width": 65,
+          "parentWidth": 48
+        },
+        {
+          "tag": "small",
+          "className": "",
+          "width": 65,
+          "parentWidth": 48
+        },
+        {
+          "tag": "strong",
+          "className": "",
+          "width": 59,
+          "parentWidth": 48
+        },
+        {
+          "tag": "small",
+          "className": "",
+          "width": 59,
+          "parentWidth": 48
+        }
+      ],
       "flowNodes": 0,
       "flowLibrary": false,
       "flowCanvas": false,
@@ -1644,17 +1874,23 @@
       "dialogOpen": false,
       "dialogModal": false,
       "dialogFocusInside": false,
-      "focusable": 388,
+      "focusable": 578,
       "headings": [
-        "قيادة البرمجيات"
+        "التطبيقات"
       ],
       "expectedTheme": null,
       "documentPage": "applications",
       "pageReached": true,
       "requestedWidth": 860,
       "requestedHeight": 600,
-      "targetWidth": 860,
-      "targetHeight": 600,
+      "targetWidth": 876,
+      "targetHeight": 665,
+      "frameInsets": {
+        "width": 16,
+        "height": 65
+      },
+      "targetContentWidth": 860,
+      "targetContentHeight": 600,
       "clampedToWorkArea": false,
       "workArea": {
         "x": 0,
@@ -1663,14 +1899,14 @@
         "height": 1050
       },
       "displayScale": 1,
-      "capturedWidth": 860,
-      "capturedHeight": 600,
-      "viewportWidth": 844,
-      "viewportHeight": 535,
-      "boundsAfterCaptureWidth": 860,
-      "boundsAfterCaptureHeight": 600,
-      "frameWidth": 844,
-      "frameHeight": 535,
+      "capturedWidth": 876,
+      "capturedHeight": 665,
+      "viewportWidth": 860,
+      "viewportHeight": 600,
+      "boundsAfterCaptureWidth": 876,
+      "boundsAfterCaptureHeight": 665,
+      "frameWidth": 860,
+      "frameHeight": 600,
       "frameMatches": true,
       "boundsReasserts": 0,
       "surfaceNudges": 1,
@@ -8144,9 +8380,9 @@
     }
   ],
   "notes": [
-    "1 scenario(s) asked for a window larger than this machine's work area (1920x1050 at scale 1) and were captured at the largest size the display can show: en-home-wide-day-1680x978 1680x978 -> 1696x1002.",
-    "1 capture(s) had to wake the window surface with a geometry change before the compositor answered: en-home-wide-day-1680x978 (1x). The frame filed for each is the one taken after the wake-up.",
-    "This pass re-captured 1 of 71 scenarios (en-home-wide-day-1680x978); the remaining records are from 2026-12-08T07:09:03.777Z and their PNGs were not retaken."
+    "2 scenario(s) asked for a window larger than this machine's work area (1920x1050 at scale 1) and were captured at the largest size the display can show: en-applications-1920x1080 1920x1080 -> 1872x1002, ar-applications-1920x1080 1920x1080 -> 1872x1002.",
+    "6 capture(s) had to wake the window surface with a geometry change before the compositor answered: en-applications-1920x1080 (1x), ar-applications-1920x1080 (1x), en-applications-dossier-1366x768 (1x), ar-applications-deck-1366x768 (1x), en-applications-light-1366x768 (1x), ar-applications-860x600 (1x). The frame filed for each is the one taken after the wake-up.",
+    "This pass re-captured 6 of 71 scenarios (applications); the remaining records are from 2026-12-08T07:40:59.856Z and their PNGs were not retaken."
   ],
   "failures": [],
   "partial": true

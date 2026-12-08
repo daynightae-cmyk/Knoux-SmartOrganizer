@@ -7,8 +7,9 @@
  */
 export const applicationsCopy: Record<string, { ar: string; en: string }> = {
   // World head
-  'app.head.title': { ar: 'قيادة البرمجيات', en: 'Software Command' },
+  'app.head.title': { ar: 'التطبيقات', en: 'Applications' },
   'app.head.subtitle': { ar: 'كل برنامج سجّله Windows لهذا الجهاز، مقروءًا من مصادر إزالة التثبيت ومخزن الحزم. لا تقدير ولا استنتاج.', en: 'Every program Windows registers on this device, read from the uninstall sources and the package store. Nothing estimated, nothing inferred.' },
+  'app.hero.search': { ar: 'ابحث في الجرد', en: 'Search the inventory' },
   'app.head.programs': { ar: 'برنامجًا مسجّلًا', en: 'registered programs' },
   'app.head.collected': { ar: 'قُرئ الجرد {time}', en: 'Inventory read {time}' },
   'app.head.refresh': { ar: 'إعادة قراءة الجرد', en: 'Re-read inventory' },

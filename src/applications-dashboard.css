@@ -1,0 +1,177 @@
+/* ============================================================================
+   Applications — approved 2026-10-30 composition
+   ----------------------------------------------------------------------------
+   The page keeps REF-02's real inventory engine and its honest register; the
+   band above it is rebuilt as the reference's orbital gate, and the dossier
+   returns to the right rail the reference draws.  Nothing in this sheet invents
+   an update, startup or permission reading.
+   ========================================================================== */
+
+.appx.appref {
+  gap: 14px;
+}
+
+/* -- The hero's coverage drawer ------------------------------------------- */
+
+.appref__coverage--hero {
+  margin-top: 14px;
+  padding: 10px 2px 0;
+  border-top: 1px solid var(--border-soft);
+}
+.appref__coverage--hero > summary {
+  font-size: 10px;
+}
+.appref__coverage--hero > summary:before {
+  color: #9b7be0;
+}
+.appref__coverage--hero .world-ribbon {
+  margin-top: 8px;
+}
+
+/* -- Bench controls -------------------------------------------------------- */
+
+html[data-theme="light"] .appx .appx__bar {
+  border-color: #e7dcf5;
+  background: linear-gradient(160deg, #ffffff, #fbf8ff);
+  box-shadow: 0 14px 30px #573d840d;
+}
+html[data-theme="light"] .appx .appx__search {
+  border-color: #e7dcf5;
+  background: #fbf8ff;
+}
+html[data-theme="light"] .appx .appx__search input {
+  color: #2f2444;
+}
+html[data-theme="light"] .appx .appx__search input::placeholder {
+  color: #948aa6;
+}
+html[data-theme="light"] .appx .appx__bar .world-select {
+  border-color: #e7dcf5;
+  background: #fbf8ff;
+}
+html[data-theme="light"] .appx .appx__bar .world-control,
+html[data-theme="light"] .appx .appx__bar .world-control-group {
+  border-color: #e7dcf5;
+  background: #fbf8ff;
+}
+html[data-theme="light"] .appx .appx__barlabel {
+  color: #8c819e;
+}
+
+/* The reference's active tab is a filled violet pill, not a tinted outline. */
+.appx .world-facet[aria-pressed="true"] {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #9a6bff, #7449e8);
+  box-shadow: 0 7px 16px #7449e83d, inset 0 1px #ffffff47;
+}
+.appx .world-facet[aria-pressed="true"] b {
+  color: #fff;
+}
+html[data-theme="light"] .appx .world-facet[aria-pressed="true"] b {
+  color: #fff;
+}
+
+/* -- The rail -------------------------------------------------------------- */
+
+html[data-theme="light"] .appx__dossier {
+  border-color: #e7dcf5;
+  background: linear-gradient(170deg, #ffffff, #fcf9ff 64%);
+  box-shadow: 0 18px 40px #573d8412;
+}
+html[data-theme="light"] .appx__dhead,
+html[data-theme="light"] .appx__dsection {
+  border-color: #eee5f8;
+}
+html[data-theme="light"] .appx__dhead p,
+html[data-theme="light"] .appx__dfield dt,
+html[data-theme="light"] .appx__dsection h4 {
+  color: #7d7391;
+}
+html[data-theme="light"] .appx__dfield dd {
+  color: #332947;
+}
+html[data-theme="light"] .appref__dquick button {
+  border-color: #e2d5f4;
+  background: #ffffff;
+  color: #5b4779;
+  filter: none;
+}
+html[data-theme="light"] .appref__dquick button:not(:disabled):hover {
+  filter: none;
+  border-color: #cbb3ee;
+  background: #faf7ff;
+}
+html[data-theme="light"] .appref__dquick button:disabled {
+  color: #7d7391;
+  background: #f6f2fb;
+  border-color: #e2d5f4;
+  filter: none;
+  opacity: 1;
+}
+html[data-theme="light"] .appref__dquick button:nth-child(2) {
+  color: #5b4779;
+  border-color: #e2d5f4;
+  background: #ffffff;
+}
+html[data-theme="light"] .appref__dquick button:nth-child(3) {
+  color: #7d7391;
+  border-color: #e2d5f4;
+  background: #f6f2fb;
+}
+
+/* The dossier rows and action labels must stay readable on the light rail. */
+html[data-theme="light"] .appx__action {
+  border-color: #e7dcf5;
+  background: #ffffff;
+  color: #332947;
+}
+html[data-theme="light"] .appx__action:hover {
+  border-color: #cbb3ee;
+  background: #faf7ff;
+}
+html[data-theme="light"] .appx__action--off {
+  border-color: #e7dcf5;
+  background: #faf8fe;
+}
+html[data-theme="light"] .appx__action__note,
+html[data-theme="light"] .appx__hint {
+  color: #7d7391;
+}
+
+/* -- The register ---------------------------------------------------------- */
+
+html[data-theme="light"] .appx__ledger {
+  border-color: #e7dcf5;
+  background: #ffffff;
+  box-shadow: 0 14px 32px #573d840f;
+}
+html[data-theme="light"] .appx__ledger-head {
+  background: #fbf8ff;
+  color: #7d7391;
+}
+html[data-theme="light"] .appx__row {
+  border-color: #f0e9f8;
+}
+html[data-theme="light"] .appx__row:hover {
+  background: #fbf8ff;
+}
+html[data-theme="light"] .appx__row[data-active="true"] {
+  background: #f6efff;
+}
+
+/* The rail sits beside the register only when the bench has the width for
+   seven columns plus the dossier. Below that the dossier moves to the top of
+   the bench, exactly as the shell already does for the other worlds. */
+@media (max-width: 1280px) {
+  .appx__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .appx__dossier,
+  .appx__dossier--empty {
+    position: relative;
+    top: 0;
+    max-height: none;
+    order: -1;
+  }
+}
