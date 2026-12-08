@@ -1,0 +1,110 @@
+{
+  "schema": "knoux.gemini.visual-sweep.v1",
+  "startedAt": "2026-12-08T22:29:27.781Z",
+  "finishedAt": "2026-12-08T22:31:35.773Z",
+  "mode": "development",
+  "destinations": [
+    {
+      "destination": "home",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-home.png",
+      "bytes": 617407,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Home"
+    },
+    {
+      "destination": "smart_scan",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-smart_scan.png",
+      "bytes": 493437,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Smart Scan"
+    },
+    {
+      "destination": "studio",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-studio.png",
+      "bytes": 262491,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Organization Studio"
+    },
+    {
+      "destination": "applications",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-applications.png",
+      "bytes": 408820,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Applications"
+    },
+    {
+      "destination": "files",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-files.png",
+      "bytes": 312016,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Files"
+    },
+    {
+      "destination": "storage",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-storage.png",
+      "bytes": 448339,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Storage"
+    },
+    {
+      "destination": "cleanup",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-cleanup.png",
+      "bytes": 445846,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Cleanup"
+    },
+    {
+      "destination": "startup",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-startup.png",
+      "bytes": 443607,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Startup"
+    },
+    {
+      "destination": "system",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-system.png",
+      "bytes": 387769,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — System"
+    },
+    {
+      "destination": "repair",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-repair.png",
+      "bytes": 620762,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Repair"
+    },
+    {
+      "destination": "services",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-services.png",
+      "bytes": 612136,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Services"
+    },
+    {
+      "destination": "automation",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-automation.png",
+      "bytes": 501231,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Automation"
+    },
+    {
+      "destination": "workspace",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-workspace.png",
+      "bytes": 227461,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Google Workspace"
+    },
+    {
+      "destination": "settings",
+      "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-settings.png",
+      "bytes": 291089,
+      "routed": true,
+      "title": "KNOuX SmartOrganizer — Settings"
+    }
+  ],
+  "durationMs": 22998,
+  "consoleIssueCount": 0,
+  "consoleIssues": [],
+  "ok": true
+}

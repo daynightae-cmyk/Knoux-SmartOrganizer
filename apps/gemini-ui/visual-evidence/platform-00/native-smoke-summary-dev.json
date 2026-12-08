@@ -1,19 +1,20 @@
 {
-  "startedAt": "2026-12-08T20:22:38.527Z",
-  "finishedAt": "2026-12-08T20:23:55.458Z",
+  "startedAt": "2026-12-08T22:29:27.781Z",
+  "finishedAt": "2026-12-08T22:31:35.757Z",
   "mode": "development",
   "command": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\electron\\dist\\electron.exe",
   "args": [
     "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\electron\\main.cjs",
     "--knoux-native-smoke=K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-smoke-dev.json",
     "--knoux-native-smoke-shot=K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev.png",
-    "--knoux-user-data=K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-6976-1796761358504",
-    "--knoux-studio-smoke-root=K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-6976-1796761358504\\studio-source"
+    "--knoux-user-data=K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-1116-1796768967716",
+    "--knoux-studio-smoke-root=K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-1116-1796768967716\\studio-source",
+    "--knoux-visual-sweep=K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\visual-sweep-dev.json"
   ],
   "exitCode": 0,
   "receiptPath": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-smoke-dev.json",
   "shotPath": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev.png",
-  "shotBytes": 263748,
+  "shotBytes": 264072,
   "lightShotPath": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev-light.png",
   "arabicShotPath": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev-ar-light.png",
   "studioShotPath": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\studio-measured-dev.png",
@@ -21,13 +22,13 @@
   "studioHistoryShotPath": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\studio-history-dev.png",
   "filesShotPath": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\files-measured-dev.png",
   "storageShotPath": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\storage-measured-dev.png",
-  "lightShotBytes": 244986,
-  "arabicShotBytes": 234410,
-  "studioShotBytes": 378900,
-  "studioPlanShotBytes": 316430,
-  "studioHistoryShotBytes": 303441,
-  "filesShotBytes": 344407,
-  "storageShotBytes": 366311,
+  "lightShotBytes": 246582,
+  "arabicShotBytes": 234039,
+  "studioShotBytes": 378863,
+  "studioPlanShotBytes": 316471,
+  "studioHistoryShotBytes": 303788,
+  "filesShotBytes": 344517,
+  "storageShotBytes": 366797,
   "receiptOk": true,
   "checks": {
     "securityOk": true,
@@ -40,7 +41,8 @@
     "aiOk": true,
     "aiChatOk": true,
     "screenshotOk": true,
-    "windowControlOk": true
+    "windowControlOk": true,
+    "sweepOk": true
   },
   "stdoutTail": "\r\n",
   "stderrTail": ""

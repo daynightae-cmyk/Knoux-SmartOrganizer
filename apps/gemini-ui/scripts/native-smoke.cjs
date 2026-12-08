@@ -82,12 +82,15 @@ async function main() {
     const from = path.join(appRoot, 'public', 'assets', 'aistudio', image);
     if (fs.existsSync(from)) await fsp.copyFile(from, path.join(studioSource, 'images', image));
   }
+  const sweep = process.argv.includes('--sweep') || process.env.KNOUX_VISUAL_SWEEP === '1';
+  const sweepPath = path.join(evidenceDir, packaged ? 'visual-sweep-packaged.json' : 'visual-sweep-dev.json');
   const args = [
     `--knoux-native-smoke=${receiptPath}`,
     `--knoux-native-smoke-shot=${shotPath}`,
     `--knoux-user-data=${profilePath}`,
     `--knoux-studio-smoke-root=${studioSource}`,
   ];
+  if (sweep) args.push(`--knoux-visual-sweep=${sweepPath}`);
   let command;
   let commandArgs;
   if (packaged) {
@@ -117,8 +120,8 @@ async function main() {
 
   const timeout = setTimeout(() => {
     child.kill();
-    fail('Electron smoke timed out after 180 seconds.');
-  }, 180000);
+    fail(`Electron smoke timed out after ${sweep ? 420 : 180} seconds.`);
+  }, sweep ? 420000 : 180000);
 
   const exitCode = await new Promise((resolve, reject) => {
     child.on('error', reject);
@@ -174,8 +177,24 @@ async function main() {
 
   await fsp.rm(profilePath, { recursive: true, force: true }).catch(() => {});
 
-  console.log(JSON.stringify({ ok: summary.receiptOk && exitCode === 0 && shotBytes > 20000 && summary.lightShotBytes > 20000 && summary.arabicShotBytes > 20000 && summary.studioPlanShotBytes > 20000 && summary.studioHistoryShotBytes > 20000 && summary.filesShotBytes > 20000 && summary.storageShotBytes > 20000, ...safeSummary }, null, 2));
-  if (!summary.receiptOk || exitCode !== 0 || shotBytes <= 20000 || summary.lightShotBytes <= 20000 || summary.arabicShotBytes <= 20000 || summary.studioShotBytes <= 20000 || summary.studioPlanShotBytes <= 20000 || summary.studioHistoryShotBytes <= 20000 || summary.filesShotBytes <= 20000 || summary.storageShotBytes <= 20000) {
+  const sweepOk = !sweep || receipt?.checks?.sweepOk === true;
+  const sweepReceiptPath = sweep ? path.join(evidenceDir, 'visual-sweep-dev.json') : null;
+  if (sweep && receipt?.sweep) {
+    const sweepReceipt = {
+      schema: 'knoux.gemini.visual-sweep.v1',
+      startedAt,
+      finishedAt: new Date().toISOString(),
+      mode: packaged ? 'packaged' : 'development',
+      destinations: receipt.sweep.destinations,
+      durationMs: receipt.sweep.durationMs,
+      consoleIssueCount: receipt.sweep.consoleIssueCount,
+      consoleIssues: receipt.sweep.consoleIssues,
+      ok: receipt.sweep.destinations.every((entry) => entry.routed),
+    };
+    await fsp.writeFile(sweepReceiptPath, JSON.stringify(redactDeep(sweepReceipt), null, 2), 'utf8');
+  }
+  console.log(JSON.stringify({ ok: sweepOk && summary.receiptOk && exitCode === 0 && shotBytes > 20000 && summary.lightShotBytes > 20000 && summary.arabicShotBytes > 20000 && summary.studioPlanShotBytes > 20000 && summary.studioHistoryShotBytes > 20000 && summary.filesShotBytes > 20000 && summary.storageShotBytes > 20000, ...safeSummary }, null, 2));
+  if (!sweepOk || !summary.receiptOk || exitCode !== 0 || shotBytes <= 20000 || summary.lightShotBytes <= 20000 || summary.arabicShotBytes <= 20000 || summary.studioShotBytes <= 20000 || summary.studioPlanShotBytes <= 20000 || summary.studioHistoryShotBytes <= 20000 || summary.filesShotBytes <= 20000 || summary.storageShotBytes <= 20000) {
     console.error('[native-smoke] FAILED — inspect native-smoke-dev.json and native-bridge-dev.png');
     process.exit(1);
   }

@@ -52,6 +52,9 @@ const smokeReceiptPath = argValue('--knoux-native-smoke');
 const smokeShotPath = argValue('--knoux-native-smoke-shot');
 const smokeUserData = argValue('--knoux-user-data');
 const isSmoke = Boolean(smokeReceiptPath);
+const visualSweepPath = argValue('--knoux-visual-sweep');
+const isVisualSweep = Boolean(visualSweepPath);
+const sweepEnabled = isSmoke && isVisualSweep;
 const tracePath = smokeReceiptPath ? `${smokeReceiptPath}.trace.log` : null;
 
 function trace(message) {
@@ -75,7 +78,7 @@ if (smokeUserData) {
     // silently falling back to a real user profile.
   }
 }
-trace(`bootstrap isSmoke=${isSmoke} isDev=${isDev} packaged=${app.isPackaged} cwd=${process.cwd()}`);
+trace(`bootstrap isSmoke=${isSmoke} isVisualSweep=${isVisualSweep} isDev=${isDev} packaged=${app.isPackaged} cwd=${process.cwd()}`);
 
 app.commandLine.appendSwitch('force-color-profile', 'srgb');
 
@@ -1424,8 +1427,104 @@ async function runSmoke(win) {
       receipt.aiAnswerScreenshotBytes > 20000 &&
       receipt.aiUiReady === true
     );
+    if (sweepEnabled) {
+      // Full-destination visual sweep: every canonical workspace is rendered,
+      // captured and checked for console noise. This is the last line of
+      // defence before a live presentation — a route that renders broken or
+      // throws in the renderer shows up here, not on stage.
+      const sweepConsole = [];
+      const onConsole = (_event, level, message) => {
+        if (Number(level) >= 2) {
+          sweepConsole.push({ level: Number(level), message: String(message).slice(0, 300) });
+        }
+      };
+      win.webContents.on('console-message', onConsole);
+      const destinations = [
+        'home',
+        'smart_scan',
+        'studio',
+        'applications',
+        'files',
+        'storage',
+        'cleanup',
+        'startup',
+        'system',
+        'repair',
+        'services',
+        'automation',
+        'workspace',
+        'settings',
+      ];
+      const shots = [];
+      const startSweep = Date.now();
+      for (const destination of destinations) {
+        try {
+          await win.webContents.executeJavaScript(
+            `(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); location.hash = ${JSON.stringify(
+              destination
+            )}; return true; })()`,
+            true
+          );
+          const settled = await (async () => {
+            const deadline = Date.now() + 8000;
+            while (Date.now() < deadline) {
+              await sleep(300);
+              const ok = await win.webContents.executeJavaScript(
+                `(() => {
+                   const hash = (location.hash || '').replace(/^#\\/?/, '');
+                   const target = ${JSON.stringify(destination)};
+                   const canonical = hash === target ||
+                     ${JSON.stringify(destination)} === 'smart_scan' && hash.startsWith('smart') ||
+                     ${JSON.stringify(destination)} === 'smart_scan' && hash === 'scan';
+                   const text = document.body.innerText || '';
+                   const busy = /جارٍ|…\\.$/.test(text);
+                   return canonical && text.trim().length > 40 && !busy;
+                 })()`,
+                true
+              );
+              if (ok) return true;
+            }
+            return false;
+          })();
+          await sleep(800);
+          const shotPath = path.join(
+            path.dirname(visualSweepPath),
+            `sweep-${destination}.png`
+          );
+          const image = await win.webContents.capturePage();
+          await fsp.writeFile(shotPath, image.toPNG());
+          shots.push({
+            destination,
+            path: shotPath,
+            bytes: (await fsp.stat(shotPath)).size,
+            routed: settled,
+            title: await win.webContents.executeJavaScript(`document.title`, true),
+          });
+          trace(`sweep ${destination} bytes=${(await fsp.stat(shotPath)).size} routed=${settled}`);
+        } catch (error) {
+          trace(`sweep ${destination} failed: ${error?.message || error}`);
+        }
+      }
+      win.webContents.off('console-message', onConsole);
+      receipt.sweep = {
+        destinations: shots,
+        durationMs: Date.now() - startSweep,
+        consoleIssues: sweepConsole.slice(0, 40),
+        consoleIssueCount: sweepConsole.length,
+      };
+      const sweepOk = Boolean(
+        shots.length === destinations.length &&
+          shots.every((shot) => shot.routed && shot.bytes > 20000) &&
+          sweepConsole.length === 0
+      );
+      receipt.sweep.ok = sweepOk;
+    }
+
     receipt.checks = { securityOk, bridgeOk, providerOk, studioOk, filesOk, storageOk, scanOk, aiOk, aiChatOk, screenshotOk, windowControlOk };
-    receipt.ok = Boolean(securityOk && bridgeOk && providerOk && studioOk && filesOk && storageOk && scanOk && aiOk && aiChatOk && screenshotOk && windowControlOk);
+    if (sweepEnabled) receipt.checks.sweepOk = Boolean(receipt.sweep?.ok);
+    receipt.ok = sweepEnabled
+      ? Boolean(securityOk && bridgeOk && providerOk && studioOk && filesOk && storageOk && scanOk && aiOk && aiChatOk && screenshotOk && windowControlOk && receipt.checks.sweepOk)
+      : Boolean(securityOk && bridgeOk && providerOk && studioOk && filesOk && storageOk && scanOk && aiOk && aiChatOk && screenshotOk && windowControlOk);
     receipt.finishedAt = new Date().toISOString();
     trace(`smoke complete ok=${receipt.ok} checks=${JSON.stringify(receipt.checks)}`);
     await fsp.mkdir(path.dirname(smokeReceiptPath), { recursive: true });

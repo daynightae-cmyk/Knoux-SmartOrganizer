@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   FlaskConical,
   Search,
@@ -46,16 +46,16 @@ import {
 } from 'lucide-react';
 
 import {
-  INITIAL_CLEANUP_METRICS,
-  CATEGORY_BREAKDOWN_BAR,
-  CLEANUP_CANDIDATES_FIXTURE,
   CLEANUP_SERVICES_CATALOG,
   CleanupCandidate,
-  SafetyLevel
 } from '../lib/cleanup-inventory';
 import { CleanupWorkspaces } from '../components/cleanup/CleanupWorkspaces';
 import { useNavigation } from '../context/NavigationContext';
+import { useSmartScan } from '../scan/use-smart-scan';
+import { buildCleanupModel, CLEANUP_CATEGORY_FILTERS, formatBytes } from '../scan/cleanup-model';
 import { KNOuXTitleBar, KNOuXSidebar } from '../components/shell/KNOuXShellComponents';
+import { AuroraBackdrop } from '../components/common/AuroraBackdrop';
+import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import '../cleanup.css';
 
 interface CleanupPageProps {
@@ -64,15 +64,42 @@ interface CleanupPageProps {
 
 export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
   const { navigateTo, isActive, isArabic, toggleLocale } = useNavigation();
+  // The Clean Room is a view over the measured Smart Scan, never a separate
+  // inventory of remembered numbers.
+  const { snapshot, running, bridgePresent, run } = useSmartScan(isArabic);
+  const cleanup = useMemo(() => buildCleanupModel(snapshot), [snapshot]);
+
   // State
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCandidateId, setSelectedCandidateId] = useState<string>('cand-1');
-  const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set(['cand-1', 'cand-2', 'cand-3'])); // 3 selected
+  const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
   const [activeServiceModal, setActiveServiceModal] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (selectedCandidateId) return;
+    const first = cleanup.candidates[0];
+    if (first) setSelectedCandidateId(first.id);
+  }, [cleanup.candidates, selectedCandidateId]);
+
+  const filteredCandidates = cleanup.candidates.filter((cand) => {
+    const filter = CLEANUP_CATEGORY_FILTERS.find((entry) => entry.id === activeCategoryFilter);
+    if (filter && filter.categories.length > 0 && !filter.categories.includes(cand.category)) {
+      return false;
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      return (
+        cand.name.toLowerCase().includes(q) ||
+        cand.path.toLowerCase().includes(q) ||
+        cand.source.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
   const selectedCandidate =
-    CLEANUP_CANDIDATES_FIXTURE.find(c => c.id === selectedCandidateId) || CLEANUP_CANDIDATES_FIXTURE[0];
+    cleanup.candidates.find((c) => c.id === selectedCandidateId) ?? null;
 
   const handleToggleCheck = (id: string) => {
     setCheckedIds(prev => {
@@ -87,27 +114,17 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
   };
 
   const handleSelectAll = () => {
-    if (checkedIds.size === CLEANUP_CANDIDATES_FIXTURE.length) {
+    if (checkedIds.size === cleanup.candidates.length) {
       setCheckedIds(new Set());
     } else {
-      setCheckedIds(new Set(CLEANUP_CANDIDATES_FIXTURE.map(c => c.id)));
+      setCheckedIds(new Set(cleanup.candidates.map(c => c.id)));
     }
   };
 
-  const filteredCandidates = CLEANUP_CANDIDATES_FIXTURE.filter(cand => {
-    if (activeCategoryFilter !== 'all' && cand.category !== activeCategoryFilter) {
-      return false;
-    }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return (
-        cand.name.toLowerCase().includes(q) ||
-        cand.path.toLowerCase().includes(q) ||
-        cand.source.toLowerCase().includes(q)
-      );
-    }
-    return true;
-  });
+  const filteredCandidateCount = (categories: CleanupCandidate['category'][]) =>
+    cleanup.candidates
+      .filter((cand) => categories.length === 0 || categories.includes(cand.category))
+      .reduce((sum, cand) => sum + cand.itemCount, 0);
 
   return (
     <div
@@ -157,76 +174,76 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
             </div>
           </div>
 
-          {/* 4. Top Summary Strip (4 Cards) */}
+          {/* 4. Top Summary Strip (4 Cards) — measured values only */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {/* 1. Scan Coverage */}
-            <div className="p-3.5 rounded-xl bg-[#091838]/85 border border-slate-700/60 flex items-center gap-3 shadow-lg shadow-black/20">
-              <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
-                <svg className="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
-                  <path
-                    className="text-slate-800"
-                    strokeWidth="3.5"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                  <path
-                    className="text-cyan-400"
-                    strokeDasharray="92, 100"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                </svg>
-                <span className="absolute font-mono font-bold text-xs text-cyan-300">92%</span>
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-white">Scan Coverage</span>
-                  <Info className="w-3 h-3 text-slate-500" />
+            {cleanup.metrics.map((metric, index) => {
+              const ringPercent =
+                metric.type === 'coverage'
+                  ? Math.max(0, Math.min(100, Number.parseInt(String(metric.value).replace('%', ''), 10) || 0))
+                  : null;
+              const isReview = metric.isAlert === true;
+              return (
+                <div
+                  key={metric.id}
+                  data-testid={`cleanup-metric-${metric.id}`}
+                  style={{ '--knx-delay': `${90 + index * 60}ms` } as React.CSSProperties}
+                  className="knx-glass knx-rise p-3.5 rounded-xl flex items-center gap-3 shadow-lg shadow-black/20"
+                >
+                  <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
+                    {ringPercent !== null ? (
+                      <>
+                        <svg className="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
+                          <path
+                            className="text-slate-800"
+                            strokeWidth="3.5"
+                            stroke="currentColor"
+                            fill="none"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                          />
+                          <path
+                            className={snapshot?.coverage === 'full' ? 'text-emerald-400' : 'text-cyan-400'}
+                            strokeDasharray={`${ringPercent}, 100`}
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                            stroke="currentColor"
+                            fill="none"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                          />
+                        </svg>
+                        <span className="absolute font-mono font-bold text-xs text-white">
+                          <AnimatedNumber value={metric.value} />
+                        </span>
+                      </>
+                    ) : (
+                      <div
+                        className={`p-2.5 rounded-xl border ${
+                          metric.id === 'items-review'
+                            ? 'bg-rose-950/70 border-rose-500/50 text-rose-400'
+                            : metric.id === 'potential-recovery'
+                            ? 'bg-amber-950/70 border-amber-500/40 text-amber-300'
+                            : 'bg-blue-950/70 border-blue-500/40 text-blue-300'
+                        }`}
+                      >
+                        {metric.id === 'items-review' ? (
+                          <AlertTriangle className="w-5 h-5" />
+                        ) : metric.id === 'potential-recovery' ? (
+                          <Coins className="w-5 h-5" />
+                        ) : (
+                          <FileText className="w-5 h-5" />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className={`text-xl font-extrabold font-mono leading-none ${isReview ? 'text-rose-300' : 'text-white'}`}>
+                      <AnimatedNumber value={metric.value} />
+                    </div>
+                    <div className={`text-xs font-semibold mt-1 ${isReview ? 'text-rose-200' : 'text-slate-200'}`}>{metric.label}</div>
+                    <div className="text-[10px] text-slate-400 truncate">{metric.subtext}</div>
+                  </div>
                 </div>
-                <div className="text-[11px] text-slate-400 mt-0.5 font-mono">1,842,651 items analyzed</div>
-                <div className="text-[10px] text-cyan-400 font-medium">Minimal areas remaining</div>
-              </div>
-            </div>
-
-            {/* 2. Candidate Files */}
-            <div className="p-3.5 rounded-xl bg-[#091838]/85 border border-slate-700/60 flex items-center gap-3 shadow-lg shadow-black/20">
-              <div className="p-2.5 rounded-xl bg-blue-950/70 border border-blue-500/40 text-blue-300">
-                <FileText className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xl font-extrabold font-mono text-white leading-none">24,893</div>
-                <div className="text-xs font-semibold text-slate-200 mt-1">Candidate Files</div>
-                <div className="text-[10px] text-slate-400">across 7 categories</div>
-              </div>
-            </div>
-
-            {/* 3. Potential Space Recovery */}
-            <div className="p-3.5 rounded-xl bg-[#091838]/85 border border-slate-700/60 flex items-center gap-3 shadow-lg shadow-black/20">
-              <div className="p-2.5 rounded-xl bg-amber-950/70 border border-amber-500/40 text-amber-300">
-                <Coins className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xl font-extrabold font-mono text-amber-300 leading-none">8.46 GB</div>
-                <div className="text-xs font-semibold text-slate-200 mt-1">Potential Space Recovery</div>
-                <div className="text-[10px] text-slate-400">Estimated reclaimable space</div>
-              </div>
-            </div>
-
-            {/* 4. Items Requiring Review */}
-            <div className="p-3.5 rounded-xl bg-[#091838]/85 border border-rose-500/40 flex items-center gap-3 shadow-lg shadow-rose-950/20">
-              <div className="p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/50 text-rose-400">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xl font-extrabold font-mono text-rose-300 leading-none">317</div>
-                <div className="text-xs font-semibold text-rose-200 mt-1">Items Requiring Review</div>
-                <div className="text-[10px] text-rose-300/80">May affect apps or system behavior</div>
-              </div>
-            </div>
+              );
+            })}
           </div>
 
           {/* 5. Main Content Split: Left Workspace (8 cols) + Right Inspector (4 cols) */}
@@ -239,116 +256,63 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
                   {isArabic ? 'العناصر المرشحة للتنظيف' : 'Cleanup Candidates'}
                 </h3>
 
-                {/* Filter Pills with Counts */}
+                {/* Filter Pills with measured counts */}
                 <div className="flex flex-wrap items-center gap-1.5 pb-2">
-                  <button
-                    onClick={() => setActiveCategoryFilter('all')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
-                      activeCategoryFilter === 'all'
-                        ? 'bg-purple-600 text-white shadow-md shadow-purple-900/40'
-                        : 'bg-[#091838] text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    <span>All Candidates</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-purple-950 text-purple-200">24,893</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveCategoryFilter('temporary')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
-                      activeCategoryFilter === 'temporary'
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-[#091838] text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    <span>Temporary Files</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-slate-800 text-slate-300">8,412</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveCategoryFilter('residues')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
-                      activeCategoryFilter === 'residues'
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-[#091838] text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    <span>Application Residues</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-slate-800 text-slate-300">4,231</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveCategoryFilter('logs')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
-                      activeCategoryFilter === 'logs'
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-[#091838] text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    <span>System Logs</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-slate-800 text-slate-300">3,987</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveCategoryFilter('browser')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
-                      activeCategoryFilter === 'browser'
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-[#091838] text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    <span>Browser Cache</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-slate-800 text-slate-300">5,210</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveCategoryFilter('downloads')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
-                      activeCategoryFilter === 'downloads'
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-[#091838] text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    <span>Downloads</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-slate-800 text-slate-300">2,619</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveCategoryFilter('recycle')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition ${
-                      activeCategoryFilter === 'recycle'
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-[#091838] text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    <span>Recycle Bin</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-slate-800 text-slate-300">434</span>
-                  </button>
+                  {CLEANUP_CATEGORY_FILTERS.map((filter) => {
+                    const count = filteredCandidateCount(filter.categories);
+                    return (
+                      <button
+                        key={filter.id}
+                        onClick={() => setActiveCategoryFilter(filter.id)}
+                        data-testid={`cleanup-filter-${filter.id}`}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+                          activeCategoryFilter === filter.id
+                            ? 'bg-purple-600 text-white shadow-md shadow-purple-900/40'
+                            : 'bg-[#091838] text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        <span>{isArabic ? filter.labelAr : filter.label}</span>
+                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-purple-950 text-purple-200">
+                          {count.toLocaleString()}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Thin Colored Category Breakdown Bar */}
+                {/* Thin Colored Category Breakdown Bar — measured footprint, not a promise */}
                 <div className="space-y-1.5 pt-1">
-                  <div className="w-full h-3 rounded-full overflow-hidden flex bg-slate-900 border border-slate-700/60 p-[1px]">
-                    {CATEGORY_BREAKDOWN_BAR.map((seg) => (
-                      <div
-                        key={seg.id}
-                        className="breakdown-segment first:rounded-l-full last:rounded-r-full"
-                        style={{ width: `${seg.percentage}%`, backgroundColor: seg.color }}
-                        title={`${seg.label}: ${seg.percentage}% (${seg.sizeDisplay})`}
-                      />
-                    ))}
-                  </div>
+                  {cleanup.breakdown.length === 0 ? (
+                    <div className="text-[11px] text-slate-400 bg-[#08152b] border border-slate-800 rounded-lg p-2.5">
+                      {isArabic
+                        ? 'لا يوجد أثر مقيس بعد. شغّل الفحص المحلي من الفحص الذكي.'
+                        : 'No footprint was measured yet. Run the local scan in Smart Scan.'}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="w-full h-3 rounded-full overflow-hidden flex bg-slate-900 border border-slate-700/60 p-[1px]">
+                        {cleanup.breakdown.map((seg) => (
+                          <div
+                            key={seg.id}
+                            className="breakdown-segment first:rounded-l-full last:rounded-r-full"
+                            style={{ width: `${seg.percentage}%`, backgroundColor: seg.color }}
+                            title={`${seg.label}: ${seg.percentage}% (${seg.sizeDisplay})`}
+                          />
+                        ))}
+                      </div>
 
-                  {/* Legends under bar */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] font-mono text-slate-400">
-                    {CATEGORY_BREAKDOWN_BAR.map((seg) => (
-                      <span key={seg.id} className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: seg.color }} />
-                        <span>{seg.label}</span>
-                        <strong className="text-slate-200">{seg.percentage}% ({seg.sizeDisplay})</strong>
-                      </span>
-                    ))}
-                  </div>
+                      {/* Legends under bar */}
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] font-mono text-slate-400">
+                        {cleanup.breakdown.map((seg) => (
+                          <span key={seg.id} className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: seg.color }} />
+                            <span>{isArabic ? seg.labelAr : seg.label}</span>
+                            <strong className="text-slate-200">{seg.percentage}% ({seg.sizeDisplay})</strong>
+                          </span>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {/* Candidates Table Ledger — scrolls horizontally inside its own
@@ -360,7 +324,7 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
                         <th className="px-3 py-2.5 w-8">
                           <input
                             type="checkbox"
-                            checked={checkedIds.size === CLEANUP_CANDIDATES_FIXTURE.length}
+                            checked={cleanup.candidates.length > 0 && checkedIds.size === cleanup.candidates.length}
                             onChange={handleSelectAll}
                             className="rounded bg-slate-900 border-slate-700 text-purple-600 focus:ring-purple-500 w-3.5 h-3.5"
                           />
@@ -374,6 +338,25 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/70 font-mono">
+                      {filteredCandidates.length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="px-3 py-8 text-center">
+                            <div className="flex flex-col items-center gap-2">
+                              <div className="w-10 h-10 rounded-xl bg-[#0b1f3d] border border-slate-700 flex items-center justify-center text-cyan-400/70">
+                                <Search className="w-5 h-5" />
+                              </div>
+                              <p className="text-xs font-bold text-slate-200">
+                                {isArabic ? 'لا يوجد عنصر مقيس في هذه الفئة' : 'Nothing measured in this category'}
+                              </p>
+                              <p className="text-[10px] text-slate-500 max-w-sm leading-relaxed">
+                                {isArabic
+                                  ? 'هذا القسم لا يعرض أرقامًا محفوظة. شغّل الفحص المحلي من الفحص الذكي لقياس هذا الجهاز.'
+                                  : 'This workspace never renders remembered numbers. Run the local scan in Smart Scan to measure this machine.'}
+                              </p>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
                       {filteredCandidates.map((cand) => {
                         const isChecked = checkedIds.has(cand.id);
                         const isSelected = cand.id === selectedCandidateId;
@@ -487,7 +470,7 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
             </div>
 
             {/* Right 4 Cols: Cleanup Preview & Safety Review Inspector */}
-            <div className="lg:col-span-4 bg-[#071329] border border-slate-700/60 rounded-2xl p-4 shadow-xl flex flex-col justify-between space-y-4">
+            <div className="lg:col-span-4 knx-glass knx-rise border rounded-2xl p-4 shadow-xl flex flex-col justify-between space-y-4" style={{ '--knx-delay': '420ms' } as React.CSSProperties}>
               <div className="space-y-4">
                 {/* Header */}
                 <div className="pb-2 border-b border-slate-800">
@@ -496,6 +479,14 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
                   </h3>
                 </div>
 
+                {!selectedCandidate ? (
+                  <div className="p-3 rounded-xl bg-[#08152b] border border-slate-700/60 text-xs text-slate-400 leading-relaxed">
+                    {isArabic
+                      ? 'لم يُقَس أي عنصر بعد. شغّل الفحص المحلي من الفحص الذكي لتظهر العناصر المقيسة هنا.'
+                      : 'Nothing has been measured yet. Run the local scan in Smart Scan and the measured items appear here.'}
+                  </div>
+                ) : (
+                <>
                 {/* Active Item Card */}
                 <div className="p-3 rounded-xl bg-[#091a3a] border border-slate-700/60 flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
@@ -522,15 +513,15 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
 
                   <div className="flex justify-between py-1 border-b border-slate-800/60">
                     <span className="text-slate-400">Proposed Action</span>
-                    <span className="text-slate-300 font-mono text-[11px]">
-                      Delete (move to system recycle)
+                    <span className="text-amber-300 font-mono text-[11px]">
+                      {isArabic ? 'لا يوجد تنفيذ — القياس للقراءة فقط' : 'None — measurement is read-only'}
                     </span>
                   </div>
 
                   <div className="flex justify-between py-1 border-b border-slate-800/60">
                     <span className="text-slate-400">Recoverability</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700">
-                      Easily recoverable (via browser rebuild)
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                      {selectedCandidate.recoverability}
                     </span>
                   </div>
 
@@ -563,13 +554,19 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
                 </div>
 
                 {/* Unsupported Actions */}
-                <div className="p-2.5 rounded-lg bg-blue-950/30 border border-blue-800/40 flex items-start gap-2 text-xs text-slate-300">
-                  <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                  <div className="text-[11px]">
-                    <strong className="text-blue-300">Unsupported Actions: </strong>
-                    No unsupported actions detected in this selection.
+                <div className="p-2.5 rounded-lg bg-amber-950/30 border border-amber-700/40 flex items-start gap-2 text-xs text-slate-300">
+                  <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="text-[11px] leading-relaxed">
+                    <strong className="text-amber-300">
+                      {isArabic ? 'الحذف غير مدعوم في هذه النسخة: ' : 'Deletion is unsupported in this build: '}
+                    </strong>
+                    {isArabic
+                      ? 'هذه النسخة تكتفي بقياس البصمة. لا يتم حذف أو نقل أو تعديل أي ملف.'
+                      : 'This build only measures the footprint. No file is deleted, moved or modified.'}
                   </div>
                 </div>
+                </>
+                )}
 
                 {/* 8-Step Vertical Sequence */}
                 <div className="relative pt-2 pl-6 pr-2 space-y-2.5 text-xs">
@@ -666,7 +663,9 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
                   <span>▶ Execute Cleanup (Preview Only)</span>
                 </button>
                 <p className="text-[10px] text-slate-500 mt-1.5">
-                  Execution is disabled. Review selected items to proceed.
+                  {isArabic
+                    ? 'التنفيذ معطّل: هذه النسخة لا تحتوي على محرك حذف. القياس للقراءة فقط.'
+                    : 'Execution is disabled: this build ships no deletion engine. The scan is read-only.'}
                 </p>
               </div>
             </div>
@@ -679,11 +678,18 @@ export function CleanupPage({ onNavigateSection }: CleanupPageProps) {
         <div className="flex items-center gap-2 text-xs text-slate-300 font-mono">
           <span className="font-bold text-white">{checkedIds.size} items selected</span>
           <span className="text-slate-500">·</span>
-          <span className="text-cyan-300 font-bold">2.87 GB</span>
+          <span className="text-cyan-300 font-bold">
+            {formatBytes(
+              cleanup.candidates
+                .filter((cand) => checkedIds.has(cand.id))
+                .reduce((sum, cand) => sum + cand.sizeBytes, 0)
+            )}
+          </span>
           <span className="text-slate-500">·</span>
           <span className="flex items-center gap-1.5 text-amber-300">
             <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
-            (317 items require review)
+            ({cleanup.metrics.find((metric) => metric.id === 'items-review')?.value ?? '—'}{' '}
+            {isArabic ? 'تحتاج مراجعة' : 'need review'})
           </span>
         </div>
 
@@ -753,7 +759,7 @@ function renderCandidateIcon(type: string) {
   }
 }
 
-function renderSafetyBadge(safety: SafetyLevel, label: string) {
+function renderSafetyBadge(safety: CleanupCandidate['safety'], label: string) {
   switch (safety) {
     case 'safe':
       return (
