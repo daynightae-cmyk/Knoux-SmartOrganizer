@@ -1,9 +1,9 @@
 {
   "schema": "knoux.gemini.native-smoke.v1",
-  "startedAt": "2026-10-25T18:01:57.944Z",
+  "startedAt": "2026-12-08T13:52:43.408Z",
   "packaged": false,
   "appVersion": "0.4.0-gemini.0",
-  "electronVersion": "43.4.1",
+  "electronVersion": "43.8.3",
   "platform": "win32",
   "security": {
     "preloadExposedBridge": true,
@@ -14,29 +14,30 @@
     "webviewTag": false
   },
   "renderer": {
-    "href": "file:///D:/KNOUX-Workspace/KNOuX-Gemini-UI/apps/gemini-ui/dist/index.html",
+    "href": "file:///K:/Knoux%20Projects/KNOuX%20SmartOrganizer/Base/apps/gemini-ui/dist/index.html",
     "readyState": "complete",
     "rootChildren": 1,
     "bridgePresent": true,
     "studioBridgePresent": true,
     "filesBridgePresent": true,
     "storageBridgePresent": true,
+    "aiBridgePresent": true,
     "contractVersion": 1,
     "nodeRequireType": "undefined",
     "nodeProcessType": "undefined",
     "status": {
       "contractVersion": 1,
-      "requestId": "b41602f4-0de3-47e3-95d2-cb753444cd95",
+      "requestId": "e122088b-5351-4ca2-b48c-4b779948e3da",
       "capability": "bridge.status",
       "status": "available",
       "source": "KNOuX Gemini Electron main",
-      "observedAt": "2026-10-25T18:01:59.151Z",
+      "observedAt": "2026-12-08T13:52:44.618Z",
       "permission": "read-only",
       "warnings": [],
       "provenance": {
         "provider": "Electron main process",
         "mode": "measured",
-        "observedAt": "2026-10-25T18:01:59.151Z",
+        "observedAt": "2026-12-08T13:52:44.618Z",
         "coverage": "full",
         "permissions": [
           "read-only"
@@ -260,25 +261,67 @@
             "mode": "read-only",
             "channel": "knoux:storage:v1:duplicates",
             "status": "available"
+          },
+          {
+            "id": "ai.status",
+            "title": "NVIDIA NIM assistant status",
+            "mode": "read-only",
+            "channel": "knoux:ai:v1:status",
+            "status": "available"
+          },
+          {
+            "id": "ai.verify",
+            "title": "Verify an NVIDIA NIM key",
+            "mode": "network",
+            "channel": "knoux:ai:v1:verify",
+            "status": "available"
+          },
+          {
+            "id": "ai.configure",
+            "title": "Store an NVIDIA NIM key with Windows DPAPI",
+            "mode": "user-initiated",
+            "channel": "knoux:ai:v1:configure",
+            "status": "available"
+          },
+          {
+            "id": "ai.clear",
+            "title": "Remove the stored NVIDIA NIM key",
+            "mode": "user-initiated",
+            "channel": "knoux:ai:v1:clear",
+            "status": "available"
+          },
+          {
+            "id": "ai.chat",
+            "title": "Streaming NVIDIA NIM chat completion",
+            "mode": "network",
+            "channel": "knoux:ai:v1:chat",
+            "status": "available"
+          },
+          {
+            "id": "ai.cancel",
+            "title": "Cancel an in-flight assistant answer",
+            "mode": "user-initiated",
+            "channel": "knoux:ai:v1:cancel",
+            "status": "available"
           }
         ],
         "contractVersion": 1,
-        "electronVersion": "43.4.1"
+        "electronVersion": "43.8.3"
       }
     },
     "system": {
       "contractVersion": 1,
       "capability": "system.summary",
-      "requestId": "ac63b881-a08d-4703-9890-6a3c46f37abe",
+      "requestId": "d60f3778-161a-4a77-bf03-bb4bc3477dab",
       "status": "complete",
       "source": "Win32_OperatingSystem + Win32_Processor + Win32_Battery + Win32_PerfFormattedData_PerfOS_Processor + Win32_LogicalDisk",
-      "observedAt": "2026-10-25T18:02:01.612Z",
+      "observedAt": "2026-12-08T13:52:48.225Z",
       "permission": "read-only",
       "warnings": [],
       "provenance": {
         "provider": "Win32_OperatingSystem + Win32_Processor + Win32_Battery + Win32_PerfFormattedData_PerfOS_Processor + Win32_LogicalDisk",
         "mode": "measured",
-        "observedAt": "2026-10-25T18:02:01.612Z",
+        "observedAt": "2026-12-08T13:52:48.225Z",
         "coverage": "full",
         "permissions": [
           "read-only"
@@ -291,18 +334,18 @@
         "osVersion": "10.0.19045",
         "osBuild": "19045",
         "osArchitecture": "64-bit",
-        "uptimeSeconds": 208522,
+        "uptimeSeconds": 7111,
         "uptimeSource": "Win32_OperatingSystem.LastBootUpTime",
         "cpuModel": "Intel(R) Core(TM) i5-4570 CPU @ 3.20GHz",
         "cpuCores": 4,
         "cpuLogicalProcessors": 4,
-        "cpuLoadPercent": 41,
+        "cpuLoadPercent": 72,
         "cpuLoadSource": "Win32_PerfFormattedData_PerfOS_Processor (_Total)",
         "memoryTotalBytes": 12769726464,
-        "memoryFreeBytes": 3065688064,
-        "memoryUsedPercent": 76,
+        "memoryFreeBytes": 4424192000,
+        "memoryUsedPercent": 65,
         "systemDrive": "C:",
-        "systemDriveFreeBytes": 5324361728,
+        "systemDriveFreeBytes": 1886007296,
         "systemDriveTotalBytes": 140302163968,
         "volumes": [
           {
@@ -310,21 +353,21 @@
             "label": null,
             "fileSystem": "NTFS",
             "sizeBytes": 140302163968,
-            "freeBytes": 5324361728
+            "freeBytes": 1886007296
           },
           {
             "deviceId": "D:",
             "label": "Day Night",
             "fileSystem": "NTFS",
             "sizeBytes": 62913507328,
-            "freeBytes": 27995807744
+            "freeBytes": 12201615360
           },
           {
             "deviceId": "K:",
             "label": "KNOuX PROJECTS",
             "fileSystem": "NTFS",
             "sizeBytes": 51522826240,
-            "freeBytes": 10190680064
+            "freeBytes": 10182422528
           }
         ],
         "degraded": false
@@ -333,10 +376,10 @@
     "services": {
       "contractVersion": 1,
       "capability": "services.summary",
-      "requestId": "1e3e112d-c80d-4f41-82c3-11824089a2e1",
+      "requestId": "883fa2fc-1b5e-48de-b7f4-cca004c84cd4",
       "status": "complete",
       "source": "Win32_Service",
-      "observedAt": "2026-10-25T18:02:02.369Z",
+      "observedAt": "2026-12-08T13:52:49.126Z",
       "permission": "read-only",
       "warnings": [
         "Service control is not exposed by the platform bridge; later section providers own mutations."
@@ -344,19 +387,19 @@
       "provenance": {
         "provider": "Win32_Service",
         "mode": "measured",
-        "observedAt": "2026-10-25T18:02:02.369Z",
+        "observedAt": "2026-12-08T13:52:49.126Z",
         "coverage": "full",
         "permissions": [
           "read-only"
         ]
       },
       "data": {
-        "total": 271,
-        "running": 118,
-        "stopped": 153,
+        "total": 274,
+        "running": 106,
+        "stopped": 168,
         "automatic": 63,
-        "manual": 195,
-        "disabled": 11,
+        "manual": 193,
+        "disabled": 16,
         "protectedCount": null,
         "provider": "Win32_Service"
       }
@@ -366,18 +409,18 @@
       "sources": {
         "contractVersion": 1,
         "capability": "studio.sources",
-        "requestId": "c7221030-c191-4225-b26e-bddd5b0e6f7d",
+        "requestId": "590692de-d404-4c44-9e3b-93c191585d79",
         "status": "complete",
         "source": "KNOuX Studio read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.370Z",
+        "observedAt": "2026-12-08T13:52:49.127Z",
         "permission": "read-only",
         "warnings": [],
         "data": [
           {
-            "id": "868d3de4-bb6c-4837-a2a9-d94d80efc220",
-            "path": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+            "id": "8bffa034-4b73-45cf-87f1-3e31888405cd",
+            "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
             "label": "studio-source",
-            "addedAt": "2026-10-25T18:01:57.065Z",
+            "addedAt": "2026-12-08T13:52:41.965Z",
             "status": "ready",
             "fileCount": 7,
             "folderCount": 3,
@@ -405,7 +448,7 @@
                 "bytes": 15
               }
             ],
-            "lastScanned": "2026-10-25T18:01:57.104Z",
+            "lastScanned": "2026-12-08T13:52:41.984Z",
             "partial": false,
             "warnings": []
           }
@@ -414,14 +457,14 @@
       "query": {
         "contractVersion": 1,
         "capability": "studio.inventory.query",
-        "requestId": "9e9874ce-9299-43fe-8ee6-56b63cec14e7",
+        "requestId": "32ad3ad2-6630-4de2-99af-d2e8b322cf2d",
         "status": "complete",
         "source": "KNOuX Studio read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.381Z",
+        "observedAt": "2026-12-08T13:52:49.127Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
-          "sourceId": "868d3de4-bb6c-4837-a2a9-d94d80efc220",
+          "sourceId": "8bffa034-4b73-45cf-87f1-3e31888405cd",
           "total": 7,
           "bytes": 800891,
           "offset": 0,
@@ -435,7 +478,7 @@
               "uiCategory": "code",
               "size": 29,
               "ext": "ts",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
               "hasThumbnail": false
             },
             {
@@ -446,7 +489,7 @@
               "uiCategory": "image",
               "size": 348944,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.486Z",
+              "modifiedAt": "2026-12-07T21:26:23.127Z",
               "hasThumbnail": true
             },
             {
@@ -457,7 +500,7 @@
               "uiCategory": "image",
               "size": 88653,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.621Z",
+              "modifiedAt": "2026-12-07T21:26:23.117Z",
               "hasThumbnail": true
             },
             {
@@ -468,7 +511,7 @@
               "uiCategory": "image",
               "size": 363198,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.499Z",
+              "modifiedAt": "2026-12-07T21:26:23.130Z",
               "hasThumbnail": true
             },
             {
@@ -479,7 +522,7 @@
               "uiCategory": "document",
               "size": 21,
               "ext": "md",
-              "modifiedAt": "2026-10-25T18:01:56.735Z",
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
               "hasThumbnail": true
             },
             {
@@ -490,7 +533,7 @@
               "uiCategory": "document",
               "size": 31,
               "ext": "txt",
-              "modifiedAt": "2026-10-25T18:01:56.733Z",
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
               "hasThumbnail": true
             },
             {
@@ -501,7 +544,7 @@
               "uiCategory": "spreadsheet",
               "size": 15,
               "ext": "csv",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
               "hasThumbnail": true
             }
           ],
@@ -512,10 +555,10 @@
       "thumbs": {
         "contractVersion": 1,
         "capability": "studio.thumbnails",
-        "requestId": "64ccfcd1-ce94-4c97-8f2c-936cdd747524",
+        "requestId": "c6dad11f-0a31-4f33-8540-1d201901b90c",
         "status": "complete",
         "source": "KNOuX Studio read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.740Z",
+        "observedAt": "2026-12-08T13:52:49.510Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
@@ -540,14 +583,14 @@
       "plan": {
         "contractVersion": 1,
         "capability": "studio.plan.preview",
-        "requestId": "6bd38068-e880-4e89-b3d7-c19eacd100b1",
+        "requestId": "fd760c3d-a5eb-4434-acbe-39d91c207ece",
         "status": "complete",
         "source": "KNOuX Studio read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.746Z",
+        "observedAt": "2026-12-08T13:52:49.516Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
-          "planHash": "3ea3a36b6791993ff841ab72e99d9a690f12c5caa88a7519a4d1ac39a980b3e1",
+          "planHash": "27036bedc05968634ad7f8189437edd82887f3686838f38983243a97a791e9da",
           "operation": "virtual",
           "structure": "categorized",
           "collisionPolicy": "review",
@@ -558,7 +601,7 @@
               "fileId": 0,
               "name": "app.ts",
               "sourceRelative": "app.ts",
-              "sourceRoot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+              "sourceRoot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
               "category": "code",
               "size": 29,
               "targetName": "app.ts",
@@ -571,7 +614,7 @@
               "fileId": 1,
               "name": "notes.txt",
               "sourceRelative": "notes.txt",
-              "sourceRoot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+              "sourceRoot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
               "category": "document",
               "size": 31,
               "targetName": "notes.txt",
@@ -584,7 +627,7 @@
               "fileId": 2,
               "name": "table.csv",
               "sourceRelative": "table.csv",
-              "sourceRoot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+              "sourceRoot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
               "category": "spreadsheet",
               "size": 15,
               "targetName": "table.csv",
@@ -597,7 +640,7 @@
               "fileId": 3,
               "name": "readme.md",
               "sourceRelative": "nested/readme.md",
-              "sourceRoot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+              "sourceRoot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
               "category": "document",
               "size": 21,
               "targetName": "readme.md",
@@ -610,7 +653,7 @@
               "fileId": 4,
               "name": "image_091f4380.png",
               "sourceRelative": "images/image_091f4380.png",
-              "sourceRoot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+              "sourceRoot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
               "category": "image",
               "size": 88653,
               "targetName": "image_091f4380.png",
@@ -623,7 +666,7 @@
               "fileId": 5,
               "name": "image_0ab1aa96.png",
               "sourceRelative": "images/image_0ab1aa96.png",
-              "sourceRoot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+              "sourceRoot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
               "category": "image",
               "size": 348944,
               "targetName": "image_0ab1aa96.png",
@@ -636,7 +679,7 @@
               "fileId": 6,
               "name": "image_2294bf8c.png",
               "sourceRelative": "images/image_2294bf8c.png",
-              "sourceRoot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+              "sourceRoot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
               "category": "image",
               "size": 363198,
               "targetName": "image_2294bf8c.png",
@@ -687,8 +730,8 @@
             "skipped": 0,
             "collisions": 0
           },
-          "createdAt": "2026-10-25T18:02:02.743Z",
-          "expiresAt": "2026-10-25T18:32:02.743Z",
+          "createdAt": "2026-12-08T13:52:49.513Z",
+          "expiresAt": "2026-12-08T14:22:49.513Z",
           "previewOnly": true,
           "execution": "blocked_explicit_approval_required"
         }
@@ -696,23 +739,23 @@
       "history": {
         "contractVersion": 1,
         "capability": "studio.preview.history",
-        "requestId": "dc954290-fb06-4a5b-95a0-a0484f144047",
+        "requestId": "33b6e181-076b-4905-acf2-6946b584d84b",
         "status": "complete",
         "source": "KNOuX Studio read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.755Z",
+        "observedAt": "2026-12-08T13:52:49.526Z",
         "permission": "read-only",
         "warnings": [],
         "data": [
           {
-            "id": "4b176ae0-54e3-43a9-b0d4-dd3985d8c578",
-            "planHash": "3ea3a36b6791993ff841ab72e99d9a690f12c5caa88a7519a4d1ac39a980b3e1",
-            "createdAt": "2026-10-25T18:02:02.744Z",
+            "id": "3510af29-d8cb-4966-9562-158cce5f8b7c",
+            "planHash": "27036bedc05968634ad7f8189437edd82887f3686838f38983243a97a791e9da",
+            "createdAt": "2026-12-08T13:52:49.514Z",
             "operation": "virtual",
             "files": 7,
             "bytes": 800891,
             "categories": 4,
             "sourceRoots": [
-              "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source"
+              "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source"
             ],
             "destinationSummary": null,
             "collisions": 0,
@@ -728,18 +771,18 @@
       "sources": {
         "contractVersion": 1,
         "capability": "files.sources",
-        "requestId": "36331bff-845e-4d30-9315-45346a1e73fe",
+        "requestId": "69481d1f-d8bb-4dae-bc63-b3bb318fe418",
         "status": "complete",
         "source": "KNOuX Files read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.755Z",
+        "observedAt": "2026-12-08T13:52:49.526Z",
         "permission": "read-only",
         "warnings": [],
         "data": [
           {
-            "id": "868d3de4-bb6c-4837-a2a9-d94d80efc220",
-            "path": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+            "id": "8bffa034-4b73-45cf-87f1-3e31888405cd",
+            "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
             "label": "studio-source",
-            "addedAt": "2026-10-25T18:01:57.065Z",
+            "addedAt": "2026-12-08T13:52:41.965Z",
             "status": "ready",
             "fileCount": 7,
             "folderCount": 3,
@@ -767,7 +810,7 @@
                 "bytes": 15
               }
             ],
-            "lastScanned": "2026-10-25T18:01:57.104Z",
+            "lastScanned": "2026-12-08T13:52:41.984Z",
             "partial": false,
             "warnings": []
           }
@@ -776,14 +819,14 @@
       "query": {
         "contractVersion": 1,
         "capability": "files.inventory.query",
-        "requestId": "e36be2ca-c801-4b37-a9f7-97b49f676c71",
+        "requestId": "95ca80d0-78f6-457a-9bc6-0bee88105c1b",
         "status": "complete",
         "source": "KNOuX Files read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.756Z",
+        "observedAt": "2026-12-08T13:52:49.527Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
-          "sourceId": "868d3de4-bb6c-4837-a2a9-d94d80efc220",
+          "sourceId": "8bffa034-4b73-45cf-87f1-3e31888405cd",
           "total": 7,
           "bytes": 800891,
           "offset": 0,
@@ -797,7 +840,7 @@
               "uiCategory": "code",
               "size": 29,
               "ext": "ts",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
               "hasThumbnail": false
             },
             {
@@ -808,7 +851,7 @@
               "uiCategory": "image",
               "size": 348944,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.486Z",
+              "modifiedAt": "2026-12-07T21:26:23.127Z",
               "hasThumbnail": true
             },
             {
@@ -819,7 +862,7 @@
               "uiCategory": "image",
               "size": 88653,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.621Z",
+              "modifiedAt": "2026-12-07T21:26:23.117Z",
               "hasThumbnail": true
             },
             {
@@ -830,7 +873,7 @@
               "uiCategory": "image",
               "size": 363198,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.499Z",
+              "modifiedAt": "2026-12-07T21:26:23.130Z",
               "hasThumbnail": true
             },
             {
@@ -841,7 +884,7 @@
               "uiCategory": "document",
               "size": 21,
               "ext": "md",
-              "modifiedAt": "2026-10-25T18:01:56.735Z",
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
               "hasThumbnail": true
             },
             {
@@ -852,7 +895,7 @@
               "uiCategory": "document",
               "size": 31,
               "ext": "txt",
-              "modifiedAt": "2026-10-25T18:01:56.733Z",
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
               "hasThumbnail": true
             },
             {
@@ -863,7 +906,7 @@
               "uiCategory": "spreadsheet",
               "size": 15,
               "ext": "csv",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
               "hasThumbnail": true
             }
           ],
@@ -874,18 +917,18 @@
       "overview": {
         "contractVersion": 1,
         "capability": "files.overview",
-        "requestId": "4745eb6a-acbc-4d6a-b756-91056d58a9ac",
+        "requestId": "9c28ca8c-53e2-4afc-85fc-c6fb64c76c69",
         "status": "complete",
         "source": "KNOuX Files read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.757Z",
+        "observedAt": "2026-12-08T13:52:49.528Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
           "source": {
-            "id": "868d3de4-bb6c-4837-a2a9-d94d80efc220",
-            "path": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+            "id": "8bffa034-4b73-45cf-87f1-3e31888405cd",
+            "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
             "label": "studio-source",
-            "addedAt": "2026-10-25T18:01:57.065Z",
+            "addedAt": "2026-12-08T13:52:41.965Z",
             "status": "ready",
             "fileCount": 7,
             "folderCount": 3,
@@ -913,7 +956,7 @@
                 "bytes": 15
               }
             ],
-            "lastScanned": "2026-10-25T18:01:57.104Z",
+            "lastScanned": "2026-12-08T13:52:41.984Z",
             "partial": false,
             "warnings": []
           },
@@ -1007,19 +1050,6 @@
           ],
           "recent": [
             {
-              "id": 3,
-              "name": "readme.md",
-              "relative": "nested/readme.md",
-              "parentFolder": "nested",
-              "category": "document",
-              "size": 21,
-              "ext": "md",
-              "modifiedAt": "2026-10-25T18:01:56.735Z",
-              "modifiedMs": 1792951316735.2588,
-              "readonly": false,
-              "hidden": false
-            },
-            {
               "id": 0,
               "name": "app.ts",
               "relative": "app.ts",
@@ -1027,21 +1057,21 @@
               "category": "code",
               "size": 29,
               "ext": "ts",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
-              "modifiedMs": 1792951316734.2605,
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
+              "modifiedMs": 1796737960964.452,
               "readonly": false,
               "hidden": false
             },
             {
-              "id": 2,
-              "name": "table.csv",
-              "relative": "table.csv",
-              "parentFolder": "",
-              "category": "spreadsheet",
-              "size": 15,
-              "ext": "csv",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
-              "modifiedMs": 1792951316734.2605,
+              "id": 3,
+              "name": "readme.md",
+              "relative": "nested/readme.md",
+              "parentFolder": "nested",
+              "category": "document",
+              "size": 21,
+              "ext": "md",
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
+              "modifiedMs": 1796737960964.452,
               "readonly": false,
               "hidden": false
             },
@@ -1053,21 +1083,21 @@
               "category": "document",
               "size": 31,
               "ext": "txt",
-              "modifiedAt": "2026-10-25T18:01:56.733Z",
-              "modifiedMs": 1792951316733.2605,
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
+              "modifiedMs": 1796737960963.4521,
               "readonly": false,
               "hidden": false
             },
             {
-              "id": 4,
-              "name": "image_091f4380.png",
-              "relative": "images/image_091f4380.png",
-              "parentFolder": "images",
-              "category": "image",
-              "size": 88653,
-              "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.621Z",
-              "modifiedMs": 1792912981621.9038,
+              "id": 2,
+              "name": "table.csv",
+              "relative": "table.csv",
+              "parentFolder": "",
+              "category": "spreadsheet",
+              "size": 15,
+              "ext": "csv",
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
+              "modifiedMs": 1796737960963.4521,
               "readonly": false,
               "hidden": false
             },
@@ -1079,8 +1109,8 @@
               "category": "image",
               "size": 363198,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.499Z",
-              "modifiedMs": 1792912981499.974,
+              "modifiedAt": "2026-12-07T21:26:23.130Z",
+              "modifiedMs": 1796678783130.4175,
               "readonly": false,
               "hidden": false
             },
@@ -1092,8 +1122,21 @@
               "category": "image",
               "size": 348944,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.486Z",
-              "modifiedMs": 1792912981486.9822,
+              "modifiedAt": "2026-12-07T21:26:23.127Z",
+              "modifiedMs": 1796678783127.8953,
+              "readonly": false,
+              "hidden": false
+            },
+            {
+              "id": 4,
+              "name": "image_091f4380.png",
+              "relative": "images/image_091f4380.png",
+              "parentFolder": "images",
+              "category": "image",
+              "size": 88653,
+              "ext": "png",
+              "modifiedAt": "2026-12-07T21:26:23.117Z",
+              "modifiedMs": 1796678783117.8718,
               "readonly": false,
               "hidden": false
             }
@@ -1107,8 +1150,8 @@
               "category": "image",
               "size": 363198,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.499Z",
-              "modifiedMs": 1792912981499.974,
+              "modifiedAt": "2026-12-07T21:26:23.130Z",
+              "modifiedMs": 1796678783130.4175,
               "readonly": false,
               "hidden": false
             },
@@ -1120,8 +1163,8 @@
               "category": "image",
               "size": 348944,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.486Z",
-              "modifiedMs": 1792912981486.9822,
+              "modifiedAt": "2026-12-07T21:26:23.127Z",
+              "modifiedMs": 1796678783127.8953,
               "readonly": false,
               "hidden": false
             },
@@ -1133,8 +1176,8 @@
               "category": "image",
               "size": 88653,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.621Z",
-              "modifiedMs": 1792912981621.9038,
+              "modifiedAt": "2026-12-07T21:26:23.117Z",
+              "modifiedMs": 1796678783117.8718,
               "readonly": false,
               "hidden": false
             },
@@ -1146,8 +1189,8 @@
               "category": "document",
               "size": 31,
               "ext": "txt",
-              "modifiedAt": "2026-10-25T18:01:56.733Z",
-              "modifiedMs": 1792951316733.2605,
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
+              "modifiedMs": 1796737960963.4521,
               "readonly": false,
               "hidden": false
             },
@@ -1159,8 +1202,8 @@
               "category": "code",
               "size": 29,
               "ext": "ts",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
-              "modifiedMs": 1792951316734.2605,
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
+              "modifiedMs": 1796737960964.452,
               "readonly": false,
               "hidden": false
             },
@@ -1172,8 +1215,8 @@
               "category": "document",
               "size": 21,
               "ext": "md",
-              "modifiedAt": "2026-10-25T18:01:56.735Z",
-              "modifiedMs": 1792951316735.2588,
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
+              "modifiedMs": 1796737960964.452,
               "readonly": false,
               "hidden": false
             },
@@ -1185,13 +1228,13 @@
               "category": "spreadsheet",
               "size": 15,
               "ext": "csv",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
-              "modifiedMs": 1792951316734.2605,
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
+              "modifiedMs": 1796737960963.4521,
               "readonly": false,
               "hidden": false
             }
           ],
-          "scannedAt": "2026-10-25T18:01:57.104Z",
+          "scannedAt": "2026-12-08T13:52:41.984Z",
           "warnings": [],
           "coverage": "complete",
           "permission": "read-only"
@@ -1200,30 +1243,30 @@
       "metadata": {
         "contractVersion": 1,
         "capability": "files.metadata",
-        "requestId": "c4fc3258-df1d-4bb3-8cfa-961299c6a2a4",
+        "requestId": "186387a0-aa42-44a8-af4c-b74dc9bf79eb",
         "status": "complete",
         "source": "KNOuX Files read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.794Z",
+        "observedAt": "2026-12-08T13:52:49.565Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
-          "sourceId": "868d3de4-bb6c-4837-a2a9-d94d80efc220",
+          "sourceId": "8bffa034-4b73-45cf-87f1-3e31888405cd",
           "sourceLabel": "studio-source",
           "fileId": 0,
           "name": "app.ts",
           "relative": "app.ts",
           "parentFolder": "",
-          "fullPath": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source\\app.ts",
+          "fullPath": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source\\app.ts",
           "size": 29,
           "ext": "ts",
           "category": "code",
-          "modifiedAt": "2026-10-25T18:01:56.734Z",
-          "createdAt": "2026-10-25T18:01:56.734Z",
+          "modifiedAt": "2026-12-08T13:52:40.964Z",
+          "createdAt": "2026-12-08T13:52:40.964Z",
           "entryKind": "file",
           "linkCount": 1,
           "hardlinked": false,
-          "fileIdentity": "952551486:8725724278291686",
-          "volumeSerial": 952551486,
+          "fileIdentity": "475812182:6755399441257797",
+          "volumeSerial": 475812182,
           "readonly": false,
           "hidden": false,
           "attributesAvailable": false,
@@ -1244,21 +1287,21 @@
       "hash": {
         "contractVersion": 1,
         "capability": "files.hash",
-        "requestId": "80cf80a5-6ce9-4ad4-926e-2aedfdcc9198",
+        "requestId": "1d92ffe9-10ba-4c6d-8587-9f04df2fd2e8",
         "status": "complete",
         "source": "KNOuX Files read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.800Z",
+        "observedAt": "2026-12-08T13:52:49.572Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
-          "sourceId": "868d3de4-bb6c-4837-a2a9-d94d80efc220",
+          "sourceId": "8bffa034-4b73-45cf-87f1-3e31888405cd",
           "fileId": 0,
           "name": "app.ts",
           "algorithm": "sha256",
           "digest": "ddf066ee341c060cca67ed6faa462602690b490d98c6fecdf607c447754e14bb",
           "bytesRead": 29,
           "sizeAtRead": 29,
-          "fileIdentity": "952551486:8725724278291686",
+          "fileIdentity": "475812182:6755399441257797",
           "changedDuringRead": false,
           "digestReliable": true,
           "warnings": [],
@@ -1268,16 +1311,16 @@
       "emptyFolders": {
         "contractVersion": 1,
         "capability": "files.emptyFolders",
-        "requestId": "e0c8bb9e-d38f-4b4d-a0a0-af44e343c304",
+        "requestId": "fe48762d-5f8e-4858-a8ba-b66541549f30",
         "status": "complete",
         "source": "KNOuX Files read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.801Z",
+        "observedAt": "2026-12-08T13:52:49.574Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
           "items": [],
           "summary": {
-            "root": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+            "root": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
             "foldersScanned": 3,
             "emptyFolders": 0,
             "skippedLinks": 0,
@@ -1294,10 +1337,10 @@
       "thumbs": {
         "contractVersion": 1,
         "capability": "files.thumbnails",
-        "requestId": "e1eaa102-25c2-4f7f-af95-6b3c349b8f5e",
+        "requestId": "d3871022-2b64-49ec-b949-438f95bfc610",
         "status": "complete",
         "source": "KNOuX Files read-only adapter",
-        "observedAt": "2026-10-25T18:02:02.809Z",
+        "observedAt": "2026-12-08T13:52:49.579Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
@@ -1325,10 +1368,10 @@
       "volumes": {
         "contractVersion": 1,
         "capability": "storage.volumes",
-        "requestId": "bcef9db8-76d7-4b94-8c67-3f1423c995e0",
+        "requestId": "6a2198a7-c067-4506-8be2-91b36c3b3d8a",
         "status": "complete",
         "source": "KNOuX Storage read-only adapter",
-        "observedAt": "2026-10-25T18:02:05.126Z",
+        "observedAt": "2026-12-08T13:52:51.708Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
@@ -1340,10 +1383,10 @@
               "label": "Mounted volume",
               "fileSystem": "NTFS",
               "totalBytes": 140302163968,
-              "freeBytes": 5324521472,
-              "usedBytes": 134977642496,
-              "usedPercent": 96.2,
-              "freePercent": 3.8,
+              "freeBytes": 1885753344,
+              "usedBytes": 138416410624,
+              "usedPercent": 98.7,
+              "freePercent": 1.3,
               "isLowSpace": true,
               "physicalDevice": null,
               "physicalDeviceAvailable": false,
@@ -1357,10 +1400,10 @@
               "label": "Day Night",
               "fileSystem": "NTFS",
               "totalBytes": 62913507328,
-              "freeBytes": 27995807744,
-              "usedBytes": 34917699584,
-              "usedPercent": 55.5,
-              "freePercent": 44.5,
+              "freeBytes": 12201287680,
+              "usedBytes": 50712219648,
+              "usedPercent": 80.6,
+              "freePercent": 19.4,
               "isLowSpace": false,
               "physicalDevice": null,
               "physicalDeviceAvailable": false,
@@ -1374,8 +1417,8 @@
               "label": "KNOuX PROJECTS",
               "fileSystem": "NTFS",
               "totalBytes": 51522826240,
-              "freeBytes": 10190680064,
-              "usedBytes": 41332146176,
+              "freeBytes": 10182422528,
+              "usedBytes": 41340403712,
               "usedPercent": 80.2,
               "freePercent": 19.8,
               "isLowSpace": false,
@@ -1387,28 +1430,28 @@
           ],
           "history": [
             {
-              "capturedAt": "2026-10-25T18:02:05.125Z",
+              "capturedAt": "2026-12-08T13:52:51.703Z",
               "source": "Win32_OperatingSystem + Win32_Processor + Win32_Battery + Win32_PerfFormattedData_PerfOS_Processor + Win32_LogicalDisk",
               "volumes": [
                 {
                   "deviceId": "C:",
                   "totalBytes": 140302163968,
-                  "freeBytes": 5324521472
+                  "freeBytes": 1885753344
                 },
                 {
                   "deviceId": "D:",
                   "totalBytes": 62913507328,
-                  "freeBytes": 27995807744
+                  "freeBytes": 12201287680
                 },
                 {
                   "deviceId": "K:",
                   "totalBytes": 51522826240,
-                  "freeBytes": 10190680064
+                  "freeBytes": 10182422528
                 }
               ]
             }
           ],
-          "observedAt": "2026-10-25T18:02:05.124Z",
+          "observedAt": "2026-12-08T13:52:51.703Z",
           "provider": "Win32_OperatingSystem + Win32_Processor + Win32_Battery + Win32_PerfFormattedData_PerfOS_Processor + Win32_LogicalDisk",
           "status": "complete",
           "coverage": "full",
@@ -1420,32 +1463,32 @@
       "history": {
         "contractVersion": 1,
         "capability": "storage.history",
-        "requestId": "3226af25-020d-4874-891f-0f1dbfcbb63a",
+        "requestId": "a3ab6707-c349-4a86-a172-abd4a223c85d",
         "status": "complete",
         "source": "KNOuX Storage read-only adapter",
-        "observedAt": "2026-10-25T18:02:05.137Z",
+        "observedAt": "2026-12-08T13:52:51.717Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
           "points": [
             {
-              "capturedAt": "2026-10-25T18:02:05.125Z",
+              "capturedAt": "2026-12-08T13:52:51.703Z",
               "source": "Win32_OperatingSystem + Win32_Processor + Win32_Battery + Win32_PerfFormattedData_PerfOS_Processor + Win32_LogicalDisk",
               "volumes": [
                 {
                   "deviceId": "C:",
                   "totalBytes": 140302163968,
-                  "freeBytes": 5324521472
+                  "freeBytes": 1885753344
                 },
                 {
                   "deviceId": "D:",
                   "totalBytes": 62913507328,
-                  "freeBytes": 27995807744
+                  "freeBytes": 12201287680
                 },
                 {
                   "deviceId": "K:",
                   "totalBytes": 51522826240,
-                  "freeBytes": 10190680064
+                  "freeBytes": 10182422528
                 }
               ]
             }
@@ -1457,19 +1500,19 @@
       "analysis": {
         "contractVersion": 1,
         "capability": "storage.analysis",
-        "requestId": "8fba53fa-668e-4d2d-8d1d-c780b00d046f",
+        "requestId": "c3be9e35-b510-4e0a-9c3e-d33303d6e7be",
         "status": "complete",
         "source": "KNOuX Storage read-only adapter",
-        "observedAt": "2026-10-25T18:02:05.139Z",
+        "observedAt": "2026-12-08T13:52:51.718Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
-          "sourceId": "868d3de4-bb6c-4837-a2a9-d94d80efc220",
+          "sourceId": "8bffa034-4b73-45cf-87f1-3e31888405cd",
           "source": {
-            "id": "868d3de4-bb6c-4837-a2a9-d94d80efc220",
-            "path": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
-            "addedAt": "2026-10-25T18:01:57.065Z",
-            "lastScanned": "2026-10-25T18:01:57.104Z"
+            "id": "8bffa034-4b73-45cf-87f1-3e31888405cd",
+            "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
+            "addedAt": "2026-12-08T13:52:41.965Z",
+            "lastScanned": "2026-12-08T13:52:41.984Z"
           },
           "totals": {
             "files": 7,
@@ -1483,8 +1526,8 @@
             "files": 7,
             "partial": false,
             "warnings": [],
-            "lastScanned": "2026-10-25T18:01:57.104Z",
-            "scope": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-19736-1792951316730\\studio-source",
+            "lastScanned": "2026-12-08T13:52:41.984Z",
+            "scope": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\node_modules\\.cache\\knoux-gemini-smoke-4188-1796737960959\\studio-source",
             "scopeKind": "authorized-folder",
             "coversWholeVolume": false
           },
@@ -1548,8 +1591,8 @@
               "category": "image",
               "size": 363198,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.499Z",
-              "modifiedMs": 1792912981499.974,
+              "modifiedAt": "2026-12-07T21:26:23.130Z",
+              "modifiedMs": 1796678783130.4175,
               "readonly": false,
               "hidden": false
             },
@@ -1561,8 +1604,8 @@
               "category": "image",
               "size": 348944,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.486Z",
-              "modifiedMs": 1792912981486.9822,
+              "modifiedAt": "2026-12-07T21:26:23.127Z",
+              "modifiedMs": 1796678783127.8953,
               "readonly": false,
               "hidden": false
             },
@@ -1574,8 +1617,8 @@
               "category": "image",
               "size": 88653,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.621Z",
-              "modifiedMs": 1792912981621.9038,
+              "modifiedAt": "2026-12-07T21:26:23.117Z",
+              "modifiedMs": 1796678783117.8718,
               "readonly": false,
               "hidden": false
             },
@@ -1587,8 +1630,8 @@
               "category": "document",
               "size": 31,
               "ext": "txt",
-              "modifiedAt": "2026-10-25T18:01:56.733Z",
-              "modifiedMs": 1792951316733.2605,
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
+              "modifiedMs": 1796737960963.4521,
               "readonly": false,
               "hidden": false
             },
@@ -1600,8 +1643,8 @@
               "category": "code",
               "size": 29,
               "ext": "ts",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
-              "modifiedMs": 1792951316734.2605,
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
+              "modifiedMs": 1796737960964.452,
               "readonly": false,
               "hidden": false
             },
@@ -1613,8 +1656,8 @@
               "category": "document",
               "size": 21,
               "ext": "md",
-              "modifiedAt": "2026-10-25T18:01:56.735Z",
-              "modifiedMs": 1792951316735.2588,
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
+              "modifiedMs": 1796737960964.452,
               "readonly": false,
               "hidden": false
             },
@@ -1626,27 +1669,14 @@
               "category": "spreadsheet",
               "size": 15,
               "ext": "csv",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
-              "modifiedMs": 1792951316734.2605,
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
+              "modifiedMs": 1796737960963.4521,
               "readonly": false,
               "hidden": false
             }
           ],
           "recent": [
             {
-              "id": 3,
-              "name": "readme.md",
-              "relative": "nested/readme.md",
-              "parentFolder": "nested",
-              "category": "document",
-              "size": 21,
-              "ext": "md",
-              "modifiedAt": "2026-10-25T18:01:56.735Z",
-              "modifiedMs": 1792951316735.2588,
-              "readonly": false,
-              "hidden": false
-            },
-            {
               "id": 0,
               "name": "app.ts",
               "relative": "app.ts",
@@ -1654,21 +1684,21 @@
               "category": "code",
               "size": 29,
               "ext": "ts",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
-              "modifiedMs": 1792951316734.2605,
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
+              "modifiedMs": 1796737960964.452,
               "readonly": false,
               "hidden": false
             },
             {
-              "id": 2,
-              "name": "table.csv",
-              "relative": "table.csv",
-              "parentFolder": "",
-              "category": "spreadsheet",
-              "size": 15,
-              "ext": "csv",
-              "modifiedAt": "2026-10-25T18:01:56.734Z",
-              "modifiedMs": 1792951316734.2605,
+              "id": 3,
+              "name": "readme.md",
+              "relative": "nested/readme.md",
+              "parentFolder": "nested",
+              "category": "document",
+              "size": 21,
+              "ext": "md",
+              "modifiedAt": "2026-12-08T13:52:40.964Z",
+              "modifiedMs": 1796737960964.452,
               "readonly": false,
               "hidden": false
             },
@@ -1680,21 +1710,21 @@
               "category": "document",
               "size": 31,
               "ext": "txt",
-              "modifiedAt": "2026-10-25T18:01:56.733Z",
-              "modifiedMs": 1792951316733.2605,
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
+              "modifiedMs": 1796737960963.4521,
               "readonly": false,
               "hidden": false
             },
             {
-              "id": 4,
-              "name": "image_091f4380.png",
-              "relative": "images/image_091f4380.png",
-              "parentFolder": "images",
-              "category": "image",
-              "size": 88653,
-              "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.621Z",
-              "modifiedMs": 1792912981621.9038,
+              "id": 2,
+              "name": "table.csv",
+              "relative": "table.csv",
+              "parentFolder": "",
+              "category": "spreadsheet",
+              "size": 15,
+              "ext": "csv",
+              "modifiedAt": "2026-12-08T13:52:40.963Z",
+              "modifiedMs": 1796737960963.4521,
               "readonly": false,
               "hidden": false
             },
@@ -1706,8 +1736,8 @@
               "category": "image",
               "size": 363198,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.499Z",
-              "modifiedMs": 1792912981499.974,
+              "modifiedAt": "2026-12-07T21:26:23.130Z",
+              "modifiedMs": 1796678783130.4175,
               "readonly": false,
               "hidden": false
             },
@@ -1719,8 +1749,21 @@
               "category": "image",
               "size": 348944,
               "ext": "png",
-              "modifiedAt": "2026-10-25T07:23:01.486Z",
-              "modifiedMs": 1792912981486.9822,
+              "modifiedAt": "2026-12-07T21:26:23.127Z",
+              "modifiedMs": 1796678783127.8953,
+              "readonly": false,
+              "hidden": false
+            },
+            {
+              "id": 4,
+              "name": "image_091f4380.png",
+              "relative": "images/image_091f4380.png",
+              "parentFolder": "images",
+              "category": "image",
+              "size": 88653,
+              "ext": "png",
+              "modifiedAt": "2026-12-07T21:26:23.117Z",
+              "modifiedMs": 1796678783117.8718,
               "readonly": false,
               "hidden": false
             }
@@ -1821,10 +1864,10 @@
       "duplicates": {
         "contractVersion": 1,
         "capability": "storage.duplicates.verify",
-        "requestId": "382287e8-52ce-4c9a-92f1-64b91986d5f9",
+        "requestId": "a56f6a62-11d0-415a-8c61-655c7d22d161",
         "status": "complete",
         "source": "KNOuX Storage read-only adapter",
-        "observedAt": "2026-10-25T18:02:05.139Z",
+        "observedAt": "2026-12-08T13:52:51.720Z",
         "permission": "read-only",
         "warnings": [],
         "data": {
@@ -1846,30 +1889,94 @@
         }
       }
     },
+    "ai": {
+      "bridgePresent": true,
+      "status": {
+        "contractVersion": 1,
+        "capability": "ai.status",
+        "requestId": "c00a3f2b-6cc7-4cc7-9015-ac3fa33229fa",
+        "status": "complete",
+        "source": "KNOuX AI bridge (NVIDIA NIM)",
+        "observedAt": "2026-12-08T13:52:51.725Z",
+        "permission": "read-only",
+        "warnings": [],
+        "data": {
+          "ok": true,
+          "provider": "nvidia-nim",
+          "endpointHost": "integrate.api.nvidia.com",
+          "available": true,
+          "keySource": "environment",
+          "persisted": false,
+          "storage": "windows-dpapi",
+          "canPersist": true,
+          "model": "nvidia/nemotron-3-ultra-550b-a55b",
+          "models": [
+            {
+              "id": "nvidia/nemotron-3-ultra-550b-a55b",
+              "label": "Nemotron Ultra 550B",
+              "labelAr": "Nemotron Ultra 550B",
+              "tier": "max",
+              "note": "أقصى عمق في التحليل والاستدلال",
+              "noteEn": "Deepest reasoning and analysis"
+            },
+            {
+              "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+              "label": "Nemotron Lightning 30B",
+              "labelAr": "Nemotron Lightning 30B",
+              "tier": "balanced",
+              "note": "توازن بين السرعة وجودة التحليل",
+              "noteEn": "Balanced speed and depth"
+            },
+            {
+              "id": "nvidia/nemotron-3.5-bolt-e4b",
+              "label": "Nemotron Bolt E4B",
+              "labelAr": "Nemotron Bolt E4B",
+              "tier": "fast",
+              "note": "ردود فورية للأسئلة السريعة",
+              "noteEn": "Instant answers for quick questions"
+            }
+          ],
+          "availableModels": [],
+          "verifiedAt": null,
+          "lastError": null,
+          "envFallbackPresent": true
+        }
+      }
+    },
     "cspMeta": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'self' blob:"
   },
-  "screenshot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev.png",
+  "screenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev.png",
   "ok": true,
-  "screenshotBytes": 272763,
-  "lightScreenshot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev-light.png",
-  "lightScreenshotBytes": 229573,
-  "arabicScreenshot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev-ar-light.png",
-  "arabicScreenshotBytes": 218391,
-  "studioScreenshot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\visual-evidence\\platform-00\\studio-measured-dev.png",
-  "studioScreenshotBytes": 353102,
+  "homeScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\home-measured-dev.png",
+  "homeScreenshotBytes": 370041,
+  "screenshotBytes": 245335,
+  "lightScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev-light.png",
+  "lightScreenshotBytes": 213692,
+  "arabicScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\native-bridge-dev-ar-light.png",
+  "arabicScreenshotBytes": 201201,
+  "homeArabScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\home-measured-ar-light-dev.png",
+  "homeArabScreenshotBytes": 387485,
+  "studioScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\studio-measured-dev.png",
+  "studioScreenshotBytes": 352825,
   "studioUiReady": true,
-  "studioPlanScreenshot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\visual-evidence\\platform-00\\studio-plan-dev.png",
-  "studioPlanScreenshotBytes": 291087,
+  "studioPlanScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\studio-plan-dev.png",
+  "studioPlanScreenshotBytes": 290781,
   "studioPlanUiReady": true,
-  "studioHistoryScreenshot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\visual-evidence\\platform-00\\studio-history-dev.png",
-  "studioHistoryScreenshotBytes": 277373,
+  "studioHistoryScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\studio-history-dev.png",
+  "studioHistoryScreenshotBytes": 277248,
   "studioHistoryUiReady": true,
-  "filesScreenshot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\visual-evidence\\platform-00\\files-measured-dev.png",
-  "filesScreenshotBytes": 311870,
+  "filesScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\files-measured-dev.png",
+  "filesScreenshotBytes": 312674,
   "filesUiReady": true,
-  "storageScreenshot": "D:\\KNOUX-Workspace\\KNOuX-Gemini-UI\\apps\\gemini-ui\\visual-evidence\\platform-00\\storage-measured-dev.png",
-  "storageScreenshotBytes": 339875,
+  "storageScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\storage-measured-dev.png",
+  "storageScreenshotBytes": 339948,
   "storageUiReady": true,
+  "aiScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\ai-assistant-welcome-dev.png",
+  "aiScreenshotBytes": 353964,
+  "aiPanelReady": true,
+  "aiAnswerScreenshot": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\ai-assistant-answer-dev.png",
+  "aiAnswerScreenshotBytes": 395909,
+  "aiUiReady": true,
   "checks": {
     "securityOk": true,
     "bridgeOk": true,
@@ -1877,8 +1984,10 @@
     "studioOk": true,
     "filesOk": true,
     "storageOk": true,
+    "aiOk": true,
+    "aiChatOk": true,
     "screenshotOk": true,
     "windowControlOk": true
   },
-  "finishedAt": "2026-10-25T18:02:26.595Z"
+  "finishedAt": "2026-12-08T13:53:36.689Z"
 }

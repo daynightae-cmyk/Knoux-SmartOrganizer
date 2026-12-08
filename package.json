@@ -9,6 +9,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "app:build": "npm --prefix apps/gemini-ui run build",
+    "app:start": "npm --prefix apps/gemini-ui run build && npm --prefix apps/gemini-ui run desktop:start",
+    "app:pack": "npm --prefix apps/gemini-ui run desktop:pack",
+    "app:smoke": "npm --prefix apps/gemini-ui run desktop:packaged-smoke",
     "check": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run",

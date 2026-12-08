@@ -1387,6 +1387,7 @@ async function captureVisualEvidence(outputDirectory) {
     // column. Both directions are captured so the logical placement of the rail
     // is evidence, not an assumption.
     { name: 'en-home-wide-day-1680x978', locale: 'en', page: 'home', theme: 'light', width: 1680, height: 978, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'en-home-wide-night-1680x978', locale: 'en', page: 'home', theme: 'dark', width: 1680, height: 978, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
     { name: 'ar-home-wide-day-1680x978', locale: 'ar', page: 'home', theme: 'light', width: 1680, height: 978, waits: [{ selector: '.home-health[data-health="ready"]', min: 1, ms: 45000 }] },
     { name: 'en-studio-aurora-1366x768', locale: 'en', page: 'studio', width: 1366, height: 768, waits: [{ selector: '.st-hero', min: 1, ms: 60000 }] },
     { name: 'en-repair-preview-1366x768', locale: 'en', page: 'repair', width: 1366, height: 768, waits: WORLD_WAITS, prepare: 'var c=document.querySelector("[data-service=repair-component-scan] .svc-card__primary"); if(c) c.click();', waitsAfterPrepare: PREVIEW_WAITS },

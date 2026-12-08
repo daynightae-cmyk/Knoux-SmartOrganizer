@@ -1,5 +1,7 @@
 # KNOuX SmartOrganizer
 
+> **Shipping UI (2026-12-08):** the product interface is `apps/gemini-ui` — the owner's month-long command-centre app. The root renderer described in this document is the legacy shell; its Electron native providers are reused by the Gemini app, but the legacy renderer is no longer the release surface. Launch the product with `npm run app:start`, or open `release/win-unpacked/KNOuX SmartOrganizer.exe`.
+
 KNOuX SmartOrganizer is a **local-first Windows desktop utility**. It uses a single Electron main process, a narrowly scoped preload bridge, and a React/Vite renderer. The renderer cannot run commands or access Node.js directly.
 
 ## Implemented in this build
