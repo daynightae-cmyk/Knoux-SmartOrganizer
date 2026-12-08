@@ -1046,3 +1046,367 @@ html[data-motion="reduced"] .world-control { transition: none !important; animat
   .world-head::after, .stage__head::after { width: 380px; height: 240px; bottom: -190px; opacity: .45; }
   .st-hero::after { width: 360px; height: 230px; bottom: -170px; opacity: .4; }
 }
+
+
+/* ==========================================================================
+   DAY / LAVENDER GLASS — shared shell and Home alignment
+   Scoped strictly to data-theme="light". NIGHT, Splash and Cinematic Entry
+   keep their existing identities and values.
+   ========================================================================== */
+html[data-theme="light"] {
+  --bg: #f5f2fb;
+  --surface: #ffffff;
+  --surface-raised: #fbf9ff;
+  --surface-hover: #f0ebf9;
+  --surface-glass: #ffffffed;
+  --text: #241f33;
+  --muted: #746d84;
+  --border: #e4ddef;
+  --border-soft: #35274a14;
+  --border-strong: #cfc4df;
+  --shadow: 0 22px 56px #44305d16;
+  --shadow-soft: 0 12px 30px #44305d10;
+  --status-success-surface: #e2f6ed;
+  --status-success-text: #176044;
+  --status-success-border: #b7e8d1;
+  --status-warning-surface: #fff4df;
+  --status-warning-text: #79510d;
+  --status-warning-border: #f0d7a8;
+  --status-danger-surface: #fff0f2;
+  --status-danger-text: #9c2846;
+  --status-danger-border: #f2c7d1;
+  --aurora-hairline: #6e55951b;
+  --aurora-line: color-mix(in srgb, var(--primary) 22%, #dfd5ed);
+  --aurora-elev: 0 18px 44px #4a347516, 0 1px 0 #ffffffed inset;
+  --aurora-elev-soft: 0 10px 26px #4a34750e, 0 1px 0 #ffffffed inset;
+  --aurora-glow: 0 0 0 1px color-mix(in srgb, var(--primary) 10%, transparent), 0 12px 30px #7656a316;
+}
+
+html[data-theme="light"] body {
+  background:
+    radial-gradient(1100px 620px at 82% -16%, #d9c9fa66, transparent 66%),
+    radial-gradient(860px 520px at 4% 18%, #cfe4ff4a, transparent 68%),
+    radial-gradient(700px 420px at 56% 110%, #eadffb55, transparent 70%),
+    var(--bg);
+  color: var(--text);
+}
+html[data-theme="light"] body::before {
+  opacity: .32;
+  background-image:
+    linear-gradient(#55416f07 1px, transparent 1px),
+    linear-gradient(90deg, #55416f07 1px, transparent 1px);
+  background-size: 76px 76px;
+}
+html[data-theme="light"] .app-shell { background: transparent; }
+html[data-theme="light"] .shell-atmosphere::before,
+html[data-theme="light"] .shell-atmosphere::after {
+  opacity: .16;
+  mix-blend-mode: multiply;
+}
+html[data-theme="light"] .shell-atmosphere span {
+  opacity: .22;
+  background: #8d6cce;
+  box-shadow: 0 0 10px 2px #a98bdb66;
+}
+
+/* Navigation rail: the DAY surface is light from top to bottom. */
+html[data-theme="light"] .sidebar {
+  --rail-text: #2b2440;
+  --rail-muted: #766d89;
+  --rail-hover: #f2edfa;
+  --rail-border: #e7dff1;
+  border-inline-end: 1px solid #e7dfef;
+  background:
+    radial-gradient(300px 300px at 12% -8%, #e7dcff65, transparent 72%),
+    linear-gradient(180deg, #fffefd 0%, #fbf9ff 56%, #f5f1fb 100%);
+  box-shadow: inset -1px 0 #ffffff, 16px 0 42px #46315f0b;
+}
+html[data-theme="light"] .sidebar::before {
+  opacity: .18;
+  background-image:
+    radial-gradient(circle at 18% 12%, #8e71c51e 0 1px, transparent 1.6px),
+    radial-gradient(circle at 72% 20%, #8e71c51c 0 1px, transparent 1.6px),
+    radial-gradient(circle at 42% 46%, #6b9fc51a 0 1px, transparent 1.6px),
+    radial-gradient(circle at 86% 64%, #8e71c51a 0 1px, transparent 1.6px),
+    radial-gradient(circle at 28% 82%, #8e71c51a 0 1px, transparent 1.6px);
+}
+html[data-theme="light"] .sidebar .brand {
+  border-bottom-color: #e9e2f1;
+}
+html[data-theme="light"] .sidebar .brand strong { color: #29223d; }
+html[data-theme="light"] .sidebar .brand-product { color: #827991; }
+html[data-theme="light"] .sidebar .collapse-button {
+  color: #65577d;
+  border-color: #e5dced;
+  background: #ffffffc9;
+  box-shadow: 0 3px 10px #47335b0b, inset 0 1px #fff;
+}
+html[data-theme="light"] .sidebar .collapse-button:hover {
+  color: #4f32a2;
+  border-color: #cdb9ed;
+  background: #f7f2ff;
+}
+html[data-theme="light"] .sidebar .nav-group-head { color: #8c829b; }
+html[data-theme="light"] .sidebar .nav-group-head:hover { color: #6741b1; }
+html[data-theme="light"] .sidebar .nav-group-head .caret { color: #aaa0b7; }
+html[data-theme="light"] .sidebar .nav-item {
+  color: #6f677e;
+  border-color: transparent;
+}
+html[data-theme="light"] .sidebar .nav-icon {
+  color: #827792;
+  background: #ffffffa8;
+  border-color: #e9e2f0;
+  box-shadow: inset 0 1px #fff;
+}
+html[data-theme="light"] .sidebar .nav-item:hover {
+  color: #403454;
+  background: #f4effb;
+  border-color: #e8def4;
+  transform: translateX(1px);
+}
+html[data-theme="light"] .sidebar .nav-item:hover .nav-icon {
+  color: #714ab9;
+  background: #fff;
+  border-color: #dfd0f1;
+}
+html[data-theme="light"] .sidebar .nav-item.active {
+  color: #4d2e91;
+  background: linear-gradient(105deg, #eee5ff, #f8f4ff 78%);
+  border-color: #d8c6f2;
+  box-shadow: inset 3px 0 0 #8b5cf6, 0 5px 15px #7151a514;
+  transform: none;
+}
+html[data-theme="light"] .sidebar .nav-item.active .nav-icon {
+  color: #7447c4;
+  background: linear-gradient(145deg, #f2eaff, #ffffff);
+  border-color: #d9c7f1;
+  box-shadow: 0 3px 9px #7956b51a;
+}
+html[data-theme="light"] .sidebar-foot {
+  border-top: 1px solid #e9e2f1;
+}
+html[data-theme="light"] .sidebar-foot .local-badge {
+  color: var(--status-success-text);
+  background: var(--status-success-surface);
+  border-color: var(--status-success-border);
+  box-shadow: none;
+}
+html[data-theme="light"] .sidebar-foot .version { color: #9389a1; }
+html[dir="rtl"][data-theme="light"] .sidebar .nav-item.active {
+  box-shadow: inset -3px 0 0 #8b5cf6, 0 5px 15px #7151a514;
+  transform: none;
+}
+
+/* Topbar controls sit on the same translucent light surface as the rail. */
+html[data-theme="light"] .topbar .search-trigger,
+html[data-theme="light"] .topbar .activity-button,
+html[data-theme="light"] .topbar .locale-button,
+html[data-theme="light"] .topbar .narrow-menu-button {
+  color: #5d526f;
+  border-color: #e4dced;
+  background: linear-gradient(180deg, #ffffff, #faf8fe);
+  box-shadow: 0 5px 16px #4a34750b, inset 0 1px #fff;
+}
+html[data-theme="light"] .topbar .search-trigger:hover,
+html[data-theme="light"] .topbar .activity-button:hover,
+html[data-theme="light"] .topbar .locale-button:hover,
+html[data-theme="light"] .topbar .narrow-menu-button:hover {
+  color: #5c36a4;
+  border-color: #d1c1e8;
+  background: #f7f2ff;
+}
+html[data-theme="light"] .topbar .search-trigger svg { color: #8058c4; }
+html[data-theme="light"] .topbar .search-trigger kbd {
+  color: #766b88;
+  border-color: #e2d9ed;
+  background: #f6f2fb;
+  box-shadow: none;
+}
+html[data-theme="light"] .topbar-context {
+  border-color: #e3d9ee;
+  background: linear-gradient(120deg, #fff, #f5f0fc);
+  box-shadow: 0 6px 18px #4a34750b, inset 0 1px #fff;
+}
+html[data-theme="light"] .topbar-context__copy small { color: #827891; }
+html[data-theme="light"] .topbar-context__copy strong { color: #302641; }
+
+/* Home hero: convert the old night-sky panel into a luminous DAY glass surface. */
+html[data-theme="light"] .hero.hero--aurora {
+  color: var(--text);
+  border-color: #ded1f0;
+  background:
+    radial-gradient(640px 300px at 92% -20%, #d8c4ff8a, transparent 68%),
+    radial-gradient(520px 270px at 5% 112%, #c9e3ff80, transparent 70%),
+    linear-gradient(132deg, #ffffff 0%, #f7f2ff 54%, #f1f5ff 100%);
+  box-shadow: 0 20px 48px #47306416, inset 0 1px #ffffff;
+}
+html[data-theme="light"] .hero__scene::before {
+  background:
+    linear-gradient(90deg, #ffffffd9 0%, #ffffff91 47%, #ffffff14 100%),
+    linear-gradient(0deg, #e5dafa66, transparent 54%);
+}
+html[data-theme="light"] .hero__stars {
+  opacity: .16;
+  filter: saturate(.65);
+}
+html[data-theme="light"] .hero__horizon {
+  border-top-color: #b9a2e8a6;
+  background: radial-gradient(ellipse at 50% 0%, #d9cafa 0%, #e9e2fa 36%, #f2effa 74%);
+  box-shadow: 0 -2px 28px #a88be533, 0 -18px 64px #9e83d51f, inset 0 2px 6px #ffffffc9;
+}
+html[data-theme="light"] .hero__horizon::before {
+  background: radial-gradient(closest-side, #ffffffd9, #c8b4f45c 48%, transparent 78%);
+  opacity: .72;
+}
+html[data-theme="light"] .hero__flare {
+  background: radial-gradient(circle, #b99be94a, transparent 68%);
+  filter: blur(7px);
+}
+html[data-theme="light"] .hero .local-badge {
+  color: #176044;
+  background: #e5f7ef;
+  border-color: #bde8d4;
+  box-shadow: inset 0 1px #ffffff;
+}
+html[data-theme="light"] .hero__chip {
+  color: #65527e;
+  border-color: #e0d5ef;
+  background: #ffffffb8;
+}
+html[data-theme="light"] .hero.hero--aurora h2 {
+  color: #29213c;
+  text-shadow: none;
+}
+html[data-theme="light"] .hero.hero--aurora .hero__lead { color: #6d647d; }
+html[data-theme="light"] .hero.hero--aurora .hero__last { color: #827991; }
+html[data-theme="light"] .hero__instrument {
+  border-color: #e2d9ef;
+  background:
+    radial-gradient(300px 190px at 100% 0%, #e5d9ff9e, transparent 70%),
+    linear-gradient(155deg, #ffffffed, #f8f5fded);
+  box-shadow: 0 14px 34px #4c376b12, inset 0 1px #fff;
+  backdrop-filter: blur(18px) saturate(120%);
+}
+html[data-theme="light"] .instrument-head span { color: #4f4266; }
+html[data-theme="light"] .instrument-head span svg { color: #7955bb; }
+html[data-theme="light"] .instrument-head small { color: #9187a0; }
+html[data-theme="light"] .instrument-ring {
+  background:
+    radial-gradient(circle at 50% 50%, #fff 0 57%, transparent 58%),
+    conic-gradient(from 222deg, #8960e8 0 var(--score), #69bfe2 calc(var(--score) + 3%) calc(var(--score) + 7%), #e9e2f2 calc(var(--score) + 7%) 100%);
+  box-shadow: 0 0 0 1px #d8cce8, 0 8px 24px #7958b51a;
+}
+html[data-theme="light"] .instrument-ring::before {
+  border-color: #eee7f5;
+  background: radial-gradient(circle at 38% 28%, #fff, #f0ebf8 74%);
+  box-shadow: inset 0 1px #fff;
+}
+html[data-theme="light"] .instrument-ring__inner strong { color: #2d2540; }
+html[data-theme="light"] .instrument-ring__inner small { color: #81768f; }
+html[data-theme="light"] .instrument-line {
+  border-bottom-color: #e9e2f0;
+}
+html[data-theme="light"] .instrument-line svg { color: #6d91c2; }
+html[data-theme="light"] .instrument-line span { color: #746b84; }
+html[data-theme="light"] .instrument-line b { color: #332a46; }
+html[data-theme="light"] .instrument-line small { color: #9389a0; }
+html[data-theme="light"] .instrument-foot,
+html[data-theme="light"] .instrument-disk {
+  color: #81778f;
+  border-top-color: #e9e2f0;
+}
+html[data-theme="light"] .instrument-foot svg,
+html[data-theme="light"] .instrument-disk svg { color: #8060be; }
+html[data-theme="light"] .instrument-foot b,
+html[data-theme="light"] .instrument-disk b { color: #463858; }
+html[data-theme="light"] .hero .knx-btn--secondary {
+  color: #584d6c;
+  border-color: #e0d7ec;
+  background: linear-gradient(180deg, #fff, #f8f5fc);
+  box-shadow: 0 4px 12px #4933610d, inset 0 1px #fff;
+}
+html[data-theme="light"] .hero .knx-btn--secondary:hover {
+  color: #57349b;
+  border-color: #cdbbe8;
+  background: #f5efff;
+}
+
+/* Home's remaining surfaces already use shared tokens; refine their glass
+   depth and borders so the full page reads as one intentional DAY system. */
+html[data-theme="light"] .studio-gateway {
+  border-color: #dfd3ee;
+  background:
+    radial-gradient(440px 190px at 10% -70%, #d9c8ff75, transparent 72%),
+    linear-gradient(118deg, #faf7ff 0%, #ffffff 54%, #f3f7ff 100%);
+  box-shadow: 0 12px 30px #4a34750e, inset 0 1px #fff;
+}
+html[data-theme="light"] .studio-gateway__copy .eyebrow { color: #8660bd; }
+html[data-theme="light"] .studio-gateway__copy h2 { color: #2b2440; }
+html[data-theme="light"] .studio-gateway__copy p { color: #746b84; }
+html[data-theme="light"] .studio-gateway__facts { color: #76628f; }
+html[data-theme="light"] .section-title h2 { color: #302741; }
+html[data-theme="light"] .section-title p { color: #80768e; }
+html[data-theme="light"] .portal-tile {
+  border-color: #e5ddef;
+  box-shadow: 0 7px 19px #4b37620b, inset 0 1px #fff;
+}
+html[data-theme="light"] .portal-tile:hover {
+  box-shadow: 0 13px 28px #4b376218, 0 0 0 1px color-mix(in srgb, var(--world-hue) 15%, transparent), inset 0 1px #fff;
+}
+html[data-theme="light"] .portal-tile__arrow {
+  color: #766a87;
+  border-color: #e6deef;
+  background: #ffffffa6;
+}
+html[data-theme="light"] .activity-rail,
+html[data-theme="light"] .quick-list {
+  border-color: #e3daed;
+  background: #e9e2f1;
+  box-shadow: 0 9px 24px #4a34750c;
+}
+html[data-theme="light"] .activity-item,
+html[data-theme="light"] .quick-row {
+  color: #332b45;
+  background: linear-gradient(110deg, #fff, #faf8fd);
+}
+html[data-theme="light"] .activity-item + .activity-item,
+html[data-theme="light"] .quick-row + .quick-row {
+  border-top-color: #eee8f4;
+}
+html[data-theme="light"] .activity-orb.is-success {
+  color: #16734e;
+  background: #e5f7ef;
+  border-color: #c2ead8;
+}
+html[data-theme="light"] .activity-orb.is-error {
+  color: #a52b4c;
+  background: #fff0f2;
+  border-color: #f0c8d2;
+}
+html[data-theme="light"] .home-empty {
+  border-color: #dcd1e9;
+  color: #756b85;
+  background: linear-gradient(145deg, #fbf9ff, #fff);
+}
+html[data-theme="light"] .quick-row__icon {
+  color: #7953b8;
+  background: #f2ebfc;
+  border-color: #e3d7f2;
+}
+html[data-theme="light"] .quick-row:hover {
+  background: linear-gradient(110deg, #f5effe, #fff);
+}
+html[data-theme="light"] .quick-row:focus-visible,
+html[data-theme="light"] .portal-tile:focus-visible {
+  outline-color: #8056c5;
+}
+html[data-theme="light"] .main { color: var(--text); }
+
+@media (max-width: 900px) {
+  html[data-theme="light"] .sidebar {
+    background: linear-gradient(180deg, #fff, #f7f2fc);
+    box-shadow: 18px 0 50px #34234220;
+  }
+  html[data-theme="light"] .shell-backdrop { background: #34244755; }
+}

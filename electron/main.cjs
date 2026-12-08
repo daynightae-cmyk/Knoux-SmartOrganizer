@@ -1225,6 +1225,19 @@ const PORTAL_WAITS = [
 async function captureVisualEvidence(outputDirectory) {
   const fsPromises = fsp;
   await fsPromises.mkdir(outputDirectory, { recursive: true });
+  // This harness runs in a disposable profile. Mark the first-run ritual as
+  // completed inside that profile so visual captures grade the requested page,
+  // not a first-launch overlay covering it.
+  await mainWindow.webContents.executeJavaScript("localStorage.setItem('knoux.entry.v1', JSON.stringify({ seen: true, muted: true }));");
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      mainWindow.webContents.removeListener('did-finish-load', onLoad);
+      reject(new Error('Timed out reloading the disposable profile after seeding the entry preference.'));
+    }, 15000);
+    const onLoad = () => { clearTimeout(timer); resolve(); };
+    mainWindow.webContents.once('did-finish-load', onLoad);
+    mainWindow.reload();
+  });
   const originalBounds = mainWindow.getBounds();
   const originalAlwaysOnTop = mainWindow.isAlwaysOnTop();
   const originalSettings = await getSettings();
@@ -1244,9 +1257,19 @@ async function captureVisualEvidence(outputDirectory) {
   const workArea = display.workArea;
   const PLACEMENT_INSET = 24;
   const placementOrigin = () => ({ x: workArea.x + PLACEMENT_INSET, y: workArea.y + PLACEMENT_INSET });
+  // Scenario dimensions describe the Chromium content viewport, not the
+  // outer BrowserWindow rectangle. Measure the native frame once, then add
+  // those measured insets so capturePage() produces the exact requested PNG
+  // dimensions instead of silently losing the Windows title bar/borders.
+  const initialWindowBounds = mainWindow.getBounds();
+  const initialContentBounds = mainWindow.getContentBounds();
+  const frameInsets = {
+    width: Math.max(0, initialWindowBounds.width - initialContentBounds.width),
+    height: Math.max(0, initialWindowBounds.height - initialContentBounds.height)
+  };
   const targetSize = scenario => ({
-    width: Math.min(scenario.width, workArea.width - PLACEMENT_INSET * 2),
-    height: Math.min(scenario.height, workArea.height - PLACEMENT_INSET * 2)
+    width: Math.min(scenario.width + frameInsets.width, workArea.width - PLACEMENT_INSET * 2),
+    height: Math.min(scenario.height + frameInsets.height, workArea.height - PLACEMENT_INSET * 2)
   });
   const scenarios = [
     { name: 'en-home-1366x768', locale: 'en', page: 'home', width: 1366, height: 768 },
@@ -1343,6 +1366,10 @@ async function captureVisualEvidence(outputDirectory) {
     // fixed delay, so the captured panel contains real readings.
     { name: 'en-home-aurora-1366x768', locale: 'en', page: 'home', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
     { name: 'ar-home-aurora-1366x768', locale: 'ar', page: 'home', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'en-home-day-1366x768', locale: 'en', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'en-home-night-1366x768', locale: 'en', page: 'home', theme: 'dark', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'ar-home-day-1366x768', locale: 'ar', page: 'home', theme: 'light', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
+    { name: 'ar-home-night-1366x768', locale: 'ar', page: 'home', theme: 'dark', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }] },
     { name: 'en-home-aurora-portal-1366x768', locale: 'en', page: 'home', width: 1366, height: 768, waits: [{ selector: '.hero__instrument[data-health="ready"]', min: 1, ms: 45000 }], scrollTo: '.world-portal' },
     { name: 'en-studio-aurora-1366x768', locale: 'en', page: 'studio', width: 1366, height: 768, waits: [{ selector: '.st-hero', min: 1, ms: 60000 }] },
     { name: 'en-repair-preview-1366x768', locale: 'en', page: 'repair', width: 1366, height: 768, waits: WORLD_WAITS, prepare: 'var c=document.querySelector("[data-service=repair-component-scan] .svc-card__primary"); if(c) c.click();', waitsAfterPrepare: PREVIEW_WAITS },
@@ -1753,7 +1780,7 @@ async function captureVisualEvidence(outputDirectory) {
         minimisesThisPass = 0;
         try {
           const target = targetSize(scenario);
-          const clamped = target.width !== scenario.width || target.height !== scenario.height;
+          const clamped = target.width - frameInsets.width !== scenario.width || target.height - frameInsets.height !== scenario.height;
           placeWindow(target);
           await progress(`bounds-set ${scenario.name} ${target.width}x${target.height}${clamped ? ` (requested ${scenario.width}x${scenario.height} exceeds the ${workArea.width}x${workArea.height} work area)` : ''}`);
           // The window resizes on the next layout pass, so the new size is only
@@ -1901,6 +1928,7 @@ async function captureVisualEvidence(outputDirectory) {
             dir: document.documentElement.dir,
             theme: document.documentElement.dataset.theme,
             page: document.documentElement.dataset.page,
+            entryOverlayPresent: !!document.querySelector('.entry-ritual'),
             clientWidth: document.documentElement.clientWidth,
             scrollWidth: document.documentElement.scrollWidth,
             horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
@@ -2173,7 +2201,7 @@ async function captureVisualEvidence(outputDirectory) {
           const sizeMatches = capture.boundsBeforeFrame.width === target.width
             && capture.boundsBeforeFrame.height === target.height && frameMatches;
           if (!sizeMatches) await progress(`size-drift ${scenario.name} target=${target.width}x${target.height} before=${capture.boundsBeforeFrame.width}x${capture.boundsBeforeFrame.height} content=${capture.contentBeforeFrame.width}x${capture.contentBeforeFrame.height} frame=${frame.width}x${frame.height} after=${capturedBounds.width}x${capturedBounds.height}`);
-          results.push({ ...scenario, ...metrics, expectedTheme: scenario.theme || null, page: scenario.page, documentPage: metrics.page || null, pageReached: metrics.page === scenario.page, requestedWidth: scenario.width, requestedHeight: scenario.height, targetWidth: target.width, targetHeight: target.height, clampedToWorkArea: clamped, workArea, displayScale: scale, capturedWidth: capture.boundsBeforeFrame.width, capturedHeight: capture.boundsBeforeFrame.height, viewportWidth: capture.contentBeforeFrame.width, viewportHeight: capture.contentBeforeFrame.height, boundsAfterCaptureWidth: capturedBounds.width, boundsAfterCaptureHeight: capturedBounds.height, frameWidth: frame.width, frameHeight: frame.height, frameMatches, boundsReasserts: capture.reasserts, surfaceNudges: capture.nudges, maximizeRecoveries: maximizeRecoveries - recoveriesBefore, minimizeRecoveries: minimizeRecoveries - minimisesBefore, scrolledTo: capture.scrolledAtFrame || scrolledTo, captureSizeMatches: sizeMatches, dialogKeyboard, file: path.basename(file), captured: true });
+          results.push({ ...scenario, ...metrics, expectedTheme: scenario.theme || null, page: scenario.page, documentPage: metrics.page || null, pageReached: metrics.page === scenario.page, requestedWidth: scenario.width, requestedHeight: scenario.height, targetWidth: target.width, targetHeight: target.height, frameInsets, targetContentWidth: target.width - frameInsets.width, targetContentHeight: target.height - frameInsets.height, clampedToWorkArea: clamped, workArea, displayScale: scale, capturedWidth: capture.boundsBeforeFrame.width, capturedHeight: capture.boundsBeforeFrame.height, viewportWidth: capture.contentBeforeFrame.width, viewportHeight: capture.contentBeforeFrame.height, boundsAfterCaptureWidth: capturedBounds.width, boundsAfterCaptureHeight: capturedBounds.height, frameWidth: frame.width, frameHeight: frame.height, frameMatches, boundsReasserts: capture.reasserts, surfaceNudges: capture.nudges, maximizeRecoveries: maximizeRecoveries - recoveriesBefore, minimizeRecoveries: minimizeRecoveries - minimisesBefore, scrolledTo: capture.scrolledAtFrame || scrolledTo, captureSizeMatches: sizeMatches, dialogKeyboard, file: path.basename(file), captured: true });
           completed = true;
         } catch (error) {
           lastError = error;

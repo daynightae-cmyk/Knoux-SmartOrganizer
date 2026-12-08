@@ -170,6 +170,7 @@ async function main() {
       // still filed: the wrong document is evidence of a real race, it is just
       // not evidence about the atlas.
       const wrongWorld = scenario.pageReached === false;
+      if (scenario.entryOverlayPresent === true) failures.push(String(scenario.name) + ': the Cinematic Entry overlay is still visible; the requested page is covered.');
       if (wrongWorld) {
         failures.push(`${scenario.name}: the capture shows the ${scenario.documentPage || 'unreported'} world, not the ${scenario.page} world the scenario asked for, so its layout was not graded.`);
       }
