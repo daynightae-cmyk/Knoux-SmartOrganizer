@@ -3,8 +3,9 @@
   "generatedAt": "2026-12-08",
   "sourceSet": "KNOuX_APPROVED_ANIMA_VISUAL_REFERENCES_2026-10-30/approved_references",
   "sourceManifest": "SHA256_MANIFEST.json (declares 12 approved screens; 03_CINEMATIC_SPLASH_APPROVED is absent from the source folder)",
-  "curatedFiles": 31,
-  "curatedBytes": 62677514.0,
+  "secondSource": "C:\\Users\\day night\\Downloads\\Downloads.rar (287 MB, 152 files, delivered 2026-12-08)",
+  "curatedFiles": 39,
+  "curatedBytes": 75901388.0,
   "files": [
     {
       "section": "home",
@@ -377,6 +378,102 @@
       "width": 1672,
       "height": 941,
       "note": "Closest available dark automation (Flow Studio). The registry night hash BD3BF69C is absent from disk; this is not a hash-verified pair."
+    },
+    {
+      "section": "storage",
+      "role": "registry-day",
+      "path": "registry-day-20261030/02_Storage_Atlas_DAY.png",
+      "source_index": null,
+      "source_name": "KNOuX Smart Storage Atlas Dashboard.png",
+      "sha256": "7B47C1BE7801C1A1E1335ABFD80D7B833A56A3166A3E3A3AAEC1627F5178A960",
+      "bytes": 1627894,
+      "width": 1672,
+      "height": 941,
+      "note": "DAY 02 Storage Atlas: exact SHA-256 match to 02_REFERENCE_REGISTRY.md DAY source; recovered from Downloads.rar on 2026-12-08."
+    },
+    {
+      "section": "startup",
+      "role": "registry-day",
+      "path": "registry-day-20261030/03_Startup_Control_DAY.png",
+      "source_index": null,
+      "source_name": "KNOuX SmartOrganizer Startup Dashboard.png",
+      "sha256": "0776C9D29DA146AAD0B310EF188667860A7555292C690A6C08A53F5230641A86",
+      "bytes": 1597347,
+      "width": 1672,
+      "height": 941,
+      "note": "DAY 03 Startup Control: exact SHA-256 match to 02_REFERENCE_REGISTRY.md DAY source; recovered from Downloads.rar on 2026-12-08."
+    },
+    {
+      "section": "system",
+      "role": "registry-day",
+      "path": "registry-day-20261030/04_System_Performance_DAY.png",
+      "source_index": null,
+      "source_name": "KNOuX System Performance Dashboard.png",
+      "sha256": "0B2E4BB676E31246417A28BBAB0C3F039830C3E24EF77120DAC57FC2D0DAE953",
+      "bytes": 1636634,
+      "width": 1671,
+      "height": 941,
+      "note": "DAY 04 System Performance: exact SHA-256 match to 02_REFERENCE_REGISTRY.md DAY source; recovered from Downloads.rar on 2026-12-08."
+    },
+    {
+      "section": "services",
+      "role": "registry-day",
+      "path": "registry-day-20261030/05_Service_Commander_DAY.png",
+      "source_index": null,
+      "source_name": "KNOuX Service Commander Dashboard.png",
+      "sha256": "AAAD11E434A972F4F99C31054C7C30035EFA7FE6FCE46B1EA103FC28AFFDC7AC",
+      "bytes": 1722540,
+      "width": 1670,
+      "height": 942,
+      "note": "DAY 05 Service Commander: exact SHA-256 match to 02_REFERENCE_REGISTRY.md DAY source; recovered from Downloads.rar on 2026-12-08."
+    },
+    {
+      "section": "repair",
+      "role": "registry-day",
+      "path": "registry-day-20261030/06_Recovery_Repair_DAY.png",
+      "source_index": null,
+      "source_name": "KNOuX Recovery & Repair Dashboard.png",
+      "sha256": "71991FEC39ADEDF32928C9D48FC299B8CA516ED154A2B4BE5838AAF8198FBC1D",
+      "bytes": 1684036,
+      "width": 1670,
+      "height": 941,
+      "note": "DAY 06 Recovery Repair: exact SHA-256 match to 02_REFERENCE_REGISTRY.md DAY source; recovered from Downloads.rar on 2026-12-08."
+    },
+    {
+      "section": "automation",
+      "role": "registry-day",
+      "path": "registry-day-20261030/07_Automation_Studio_DAY.png",
+      "source_index": null,
+      "source_name": "Pastel Purple Automation Studio Dashboard.png",
+      "sha256": "FA3FFDC437788AF092B518EC83C24303EF1EEAF890BCB6352E5A72F454814C0E",
+      "bytes": 1686546,
+      "width": 1670,
+      "height": 942,
+      "note": "DAY 07 Automation Studio: exact SHA-256 match to 02_REFERENCE_REGISTRY.md DAY source; recovered from Downloads.rar on 2026-12-08."
+    },
+    {
+      "section": "workspace",
+      "role": "registry-day",
+      "path": "registry-day-20261030/08_Google_Workspace_DAY.png",
+      "source_index": null,
+      "source_name": "KNOuX Google Workspace Dashboard.png",
+      "sha256": "9DCB4C40BACFA0305AEFBE5D65B1B1A65665D925100697EFABAC0E7CFD28F2C2",
+      "bytes": 1620091,
+      "width": 1670,
+      "height": 942,
+      "note": "DAY 08 Google Workspace: exact SHA-256 match to 02_REFERENCE_REGISTRY.md DAY source; recovered from Downloads.rar on 2026-12-08."
+    },
+    {
+      "section": "applications",
+      "role": "registry-day",
+      "path": "registry-day-20261030/12_Applications_Manager_DAY.png",
+      "source_index": null,
+      "source_name": "KNOuX Applications Management Dashboard.png",
+      "sha256": "38DC803F92B7CC2246790AB5B8350608E5C81FB8C2A9073F678C2BC278B12CEB",
+      "bytes": 1648786,
+      "width": 1672,
+      "height": 941,
+      "note": "DAY 12 Applications Manager: exact SHA-256 match to 02_REFERENCE_REGISTRY.md DAY source; recovered from Downloads.rar on 2026-12-08."
     }
   ]
 }

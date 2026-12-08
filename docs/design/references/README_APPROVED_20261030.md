@@ -6,15 +6,17 @@ frames are illustrative and must never be rendered as measured data.
 
 ## Provenance
 
-The source is:
+Two owner-supplied sources:
 
 ```
 D:\01_المشاريع\كنوكس_مساحة_العمل\
   KNOuX_ANIMA_V0_INTEGRATION_20261030_062624\incoming\
   KNOuX_APPROVED_ANIMA_VISUAL_REFERENCES_2026-10-30\approved_references
+
+C:\Users\day night\Downloads\Downloads.rar   (delivered 2026-12-08)
 ```
 
-It contained 100 PNGs plus `README.txt` and `SHA256_MANIFEST.json`. The
+The folder contained 100 PNGs plus `README.txt` and `SHA256_MANIFEST.json`. The
 manifest declares 12 approved screens. Eleven were present; the cinematic
 splash frame was already missing.
 
@@ -28,15 +30,30 @@ This library follows that rule.
 | Set | Files | What it is |
 | --- | --- | --- |
 | `approved-20261030/` | 11 | The approved frames that exist |
+| `registry-day-20261030/` | 9 | Exact DAY sources named by `02_REFERENCE_REGISTRY.md`, recovered from `Downloads.rar` |
 | `day-night-20261027/` | 20 | Day/night pairs recovered by SHA-256 from the same 100-image folder |
-| `MANIFEST_20261030.json` | 1 | SHA-256, bytes, dimensions, source index and notes for every curated file |
+| `MANIFEST_20261030.json` | 1 | SHA-256, bytes, dimensions and provenance for all 39 curated files |
 
-The 20 day/night files were chosen from the `VISUAL_REDESIGN_DAY_NIGHT_20261027`
-registry. 19 of the 20 registry hashes matched an exact file in the 100-image
-folder. The twentieth (night System) uses the closest available dark render and
-is marked as such in the manifest.
+39 files, 39 unique SHA-256 values, 72.39 MB. The full screen-by-screen mapping
+is in `SECTION_REFERENCE_MAP.md`.
 
-The three byte-identical duplicates in the source folder were removed:
+## The 2026-12-08 archive
+
+`Downloads.rar` is 287 MB and holds 152 files (125 unique by SHA-256). It is a
+broad pool of KNOuX renders — many belong to other KNOuX products (Library,
+Quran Studio, Kids world), and many are alternative SmartOrganizer variants,
+not approved screens. Only the files whose SHA-256 exactly matches the screen
+registry were copied into `registry-day-20261030/`. Nothing else from the
+archive is treated as approved.
+
+That recovered five hashes that were previously listed as missing (Storage,
+System, Automation, Workspace, Applications day) plus exact DAY frames for
+Startup, Services and Repair.
+
+## Duplicates removed from the 100-image source
+
+Only byte-identical duplicates were removed, each verified by SHA-256 before and
+after:
 
 | Removed | Survivor | SHA-256 |
 | --- | --- | --- |
@@ -45,14 +62,18 @@ The three byte-identical duplicates in the source folder were removed:
 | `knoux_smartorganizer_command_centre_c5fa1b1a.png` | `knoux_smartorganizer_command_centre.png` | `c5fa1b1a…` |
 
 That removed 6.42 MB and left 97 PNGs in the source folder. The receipt is
-`docs/ops/20261208/REFERENCE_DEDUPE_20261208.md`.
+`docs/ops/20261208/REFERENCE_DEDUPE_20261208.md`. The owner's `Downloads.rar`
+was not modified.
 
 ## What is not here
 
-- No invented daylight frame for Applications.
+- No invented daylight frame for Settings, Studio or Home where only an
+  approved frame exists.
 - No invented night frame for Settings or Google Workspace.
-- No replacement for the missing cinematic splash.
+- No replacement for the missing cinematic splash frames.
 - No replacement for the missing circular brand logo.
 - No new render, upscale, recolour or "close enough" image.
+- No rendering from other KNOuX products mixed into this set.
 
-The missing names and hashes are listed in `SECTION_REFERENCE_MAP.md`.
+The six names and hashes that remain missing are listed in
+`SECTION_REFERENCE_MAP.md`.

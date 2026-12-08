@@ -1,87 +1,98 @@
 # Section reference map — 2026-12-08
 
-This is the map the implementation work follows. It answers one question per
-section: which owner-approved frame is the target for day, which for night, and
-what is missing.
+One row per screen: the frame that is the target for day, the frame for night,
+and what is still missing. Reference identity is fixed; nothing here is invented
+or silently substituted.
 
-## What is in the folder
+## Folders
 
 | Folder | Meaning |
 | --- | --- |
-| `approved-20261030/` | The 11 owner-approved frames that were actually present in the source set. `03_CINEMATIC_SPLASH_APPROVED.png` is declared by the source manifest but the file was already absent. |
-| `day-night-20261027/` | The day/night pairs from `VISUAL_REDESIGN_DAY_NIGHT_20261027/references`, recovered by SHA-256 from the owner's 100-image approved folder. 19 of the 20 registry hashes are exact matches. |
-| `approved-20261024/` (root `REF-01..REF-10`) | The earlier ten Aurora frames. Kept as a separate generation; they are not duplicates of the 2026-10-30 set. |
-| `REFERENCE_MANIFEST.json` | The 2026-10-24 manifest for the ten legacy frames. |
-| `MANIFEST_20261030.json` | SHA-256, dimensions and source index for the 31 curated files in this pass. |
+| `approved-20261030/` | The 11 owner-approved frames that were physically present in the source set. `03_CINEMATIC_SPLASH_APPROVED.png` is declared by the manifest but the file is absent. |
+| `registry-day-20261030/` | The exact DAY sources named by `02_REFERENCE_REGISTRY.md`. Recovered from `Downloads.rar` on 2026-12-08; every file is an exact SHA-256 match. |
+| `day-night-20261027/` | The day/night pairs from `VISUAL_REDESIGN_DAY_NIGHT_20261027/references`, recovered by SHA-256 from the owner's 100-image folder. |
+| `approved-20261024/` | The earlier ten Aurora frames (root `REF-01..REF-10`). A separate generation, not duplicates of the 2026-10-30 set. |
+| `MANIFEST_20261030.json` | SHA-256, bytes, dimensions and provenance for every curated file. |
 
-All 31 curated files have unique SHA-256 values (31/31). The source folder's
-three byte-identical duplicates were removed and are recorded in
-`docs/ops/20261208/REFERENCE_DEDUPE_20261208.md`.
+39 curated files, 39 unique SHA-256 values, 72.39 MB.
 
 ## Screen map
 
-`A` = owner-approved frame, `D` = day, `N` = night, `—` = no owner-approved
-frame found. A `*` means the closest available dark frame is used but the
-registry hash for that exact file is absent from disk.
+`A` = owner-approved frame. `R` = exact registry DAY source. `P` = day/night
+pair frame. `*` = closest available dark frame, exact registry hash absent.
 
-| Current page / route | Day | Night | Approved | Status |
+| Page | Day | Night | Approved | Status |
 | --- | --- | --- | --- | --- |
-| Home `/home` | `approved-20261030/01_HOME_DAY_APPROVED.png` | `approved-20261030/02_HOME_NIGHT_APPROVED.png` | A | Complete pair |
-| Smart Scan `/scan` | `day-night-20261027/smart-scan-day.png` | `day-night-20261027/smart-scan-night.png` | — | Complete pair |
-| Organization Studio `/studio` | `day-night-20261027/studio-day.png` | `day-night-20261027/studio-night.png` | `04_ORGANIZATION_STUDIO_APPROVED.png` | Pair + approved |
-| Clipboard Vault `/clipboard` | — | — | — | **No approved frame**; page was added after the 15-screen contract |
-| Files `/files` | `day-night-20261027/files-day.png` | `day-night-20261027/files-night.png` | — | Complete pair |
-| Applications `/applications` | — | `day-night-20261027/applications-night.png` | — | **Day missing** |
-| Storage `/storage` | `day-night-20261027/storage-day.png` | `day-night-20261027/storage-night.png` | `05_STORAGE_ATLAS_APPROVED.png` | Pair + approved |
-| Cleanup `/cleanup` | `day-night-20261027/cleanup-day.png` | `day-night-20261027/cleanup-night.png` | — | Complete pair |
-| Startup `/startup` | `day-night-20261027/startup-day.png` | `day-night-20261027/startup-night.png` | `06_STARTUP_CONTROL_APPROVED.png` | Pair + approved |
-| System `/system` | `day-night-20261027/system-day.png` | `day-night-20261027/system-night.png`* | `07_SYSTEM_PERFORMANCE_APPROVED.png` | Day + dark; the exact registry night hash is absent |
-| Network `/network` | — | — | — | In the approved IA this is a workspace inside System Performance; no separate frame |
-| Hardware `/hardware` | — | — | — | Same: inside System Performance; no separate frame |
-| Repair `/repair` | `day-night-20261027/repair-day.png` | `day-night-20261027/repair-night.png` | `09_RECOVERY_REPAIR_APPROVED.png` | Pair + approved |
-| Services `/services` | `day-night-20261027/services-day.png` | `day-night-20261027/services-night.png` | `08_SERVICE_COMMANDER_APPROVED.png` | Pair + approved |
-| Automation `/automation` | `approved-20261030/10_AUTOMATION_STUDIO_APPROVED.png` | `day-night-20261027/automation-night.png`* | `10_AUTOMATION_STUDIO_APPROVED.png` | Approved day + closest dark |
-| History `/history` | — | — | — | **No approved frame**; utility page added later |
-| Settings `/settings` | `approved-20261030/12_SETTINGS_AI_APPROVED.png` | — | A | **Night missing** |
-| Google Workspace (no route) | `approved-20261030/11_GOOGLE_WORKSPACE_APPROVED.png` | — | A | Integration reference only; the app has no workspace route |
-| Boot Splash / Cinematic Entry | `03_CINEMATIC_SPLASH_APPROVED.png` **absent** | `splash-day` / `splash-night` **absent** | declared, file missing | **All splash frames missing from disk**; the existing Splash remains the baseline |
-| Shared circular brand | — | — | `00_knoux-circular-logo-day.png` **absent** | Existing logo asset remains the source of truth |
+| Home `/home` | `approved-20261030/01_HOME_DAY_APPROVED.png` (A) | `approved-20261030/02_HOME_NIGHT_APPROVED.png` (A) | A | Complete pair |
+| Smart Scan `/scan` | `day-night-20261027/smart-scan-day.png` (R + P) | `day-night-20261027/smart-scan-night.png` (P) | — | Complete pair |
+| Organization Studio `/studio` | `day-night-20261027/studio-day.png` (P) | `day-night-20261027/studio-night.png` (P) | `04_…STUDIO_APPROVED.png` | Pair + approved dark. Registry DAY 01 (`be739fbf…`) still absent |
+| Clipboard Vault `/clipboard` | — | — | — | **No approved frame** |
+| Files `/files` | `day-night-20261027/files-day.png` (R) | `day-night-20261027/files-night.png` (P) | — | Complete pair |
+| Applications `/applications` | `registry-day-20261030/12_Applications_Manager_DAY.png` (R) | `day-night-20261027/applications-night.png` (P) | — | **Complete pair — day recovered 2026-12-08** |
+| Storage `/storage` | `registry-day-20261030/02_Storage_Atlas_DAY.png` (R) | `day-night-20261027/storage-night.png` (P) | `05_…ATLAS_APPROVED.png` | Exact day + night + approved |
+| Cleanup `/cleanup` | `day-night-20261027/cleanup-day.png` (R) | `day-night-20261027/cleanup-night.png` (P) | — | Complete pair |
+| Startup `/startup` | `registry-day-20261030/03_Startup_Control_DAY.png` (R) | `day-night-20261027/startup-night.png` (P) | `06_…STARTUP_APPROVED.png` | Exact day + night + approved |
+| System `/system` | `registry-day-20261030/04_System_Performance_DAY.png` (R) | `day-night-20261027/system-night.png`* | `07_…SYSTEM_APPROVED.png` | Exact day + dark; registry night `2cd8f768…` absent |
+| Network `/network` | — | — | — | Workspace inside System Performance; no separate frame |
+| Hardware `/hardware` | — | — | — | Same as Network |
+| Repair `/repair` | `registry-day-20261030/06_Recovery_Repair_DAY.png` (R) | `day-night-20261027/repair-night.png` (P) | `09_…REPAIR_APPROVED.png` | Exact day + night + approved |
+| Services `/services` | `registry-day-20261030/05_Service_Commander_DAY.png` (R) | `day-night-20261027/services-night.png` (P) | `08_…COMMANDER_APPROVED.png` | Exact day + night + approved |
+| Automation `/automation` | `registry-day-20261030/07_Automation_Studio_DAY.png` (R) | `day-night-20261027/automation-night.png`* | `10_…AUTOMATION_APPROVED.png` | Exact day + closest dark; registry night `bd3bf69c…` absent |
+| Google Workspace (no route) | `registry-day-20261030/08_Google_Workspace_DAY.png` (R) | — | `11_…WORKSPACE_APPROVED.png` | Integration reference only; no night exists in the registry |
+| History `/history` | — | — | — | **No approved frame** |
+| Settings `/settings` | `approved-20261030/12_SETTINGS_AI_APPROVED.png` (A) | — | A | **Registry DAY 09 `55e51928…` and night both absent** |
+| Boot Splash / Cinematic Entry | — | — | declared, file missing | **All splash frames absent**: `2eb2384c…`, `def9e27b…`, `d7984136…` |
+| Shared circular brand | — | — | `00_knoux-circular-logo-day.png` absent | Existing logo asset remains the source of truth |
 
-## The 11 hashes that could not be found on disk
+## What `Downloads.rar` recovered — 2026-12-08
 
-The owner manifests name these files; none exist as bytes in the 2,184 images
-hashed across the ANIMA tree, the retired Gemini UI, `Base/apps/gemini-ui`,
-`Downloads`, or the reference folders. They were not deleted by this pass.
+The owner supplied `C:\Users\day night\Downloads\Downloads.rar` (287 MB, 152
+files). It contained the exact DAY sources of the screen registry. Eight were
+new to this library and one (Files) was already present by the same hash. Five
+hashes that were previously listed as missing are now resolved:
+
+| Previously missing | Now |
+| --- | --- |
+| `7b47c1be…` DAY 02 Storage | `registry-day-20261030/02_Storage_Atlas_DAY.png` |
+| `0b2e4bb6…` DAY 04 System | `registry-day-20261030/04_System_Performance_DAY.png` |
+| `fa3ffdc4…` DAY 07 Automation | `registry-day-20261030/07_Automation_Studio_DAY.png` |
+| `9dcb4c40…` DAY 08 Workspace | `registry-day-20261030/08_Google_Workspace_DAY.png` |
+| `38dc803f…` DAY 12 Applications | `registry-day-20261030/12_Applications_Manager_DAY.png` |
+
+The archive also adds exact DAY frames for Startup, Services and Repair, which
+the registry names and the library did not hold by hash.
+
+## Still missing — 6 hashes, none found on disk
+
+These names are declared by the owner manifests. No file with these bytes exists
+in the 100-image set, the ANIMA tree, the retired Gemini UI, `Downloads`, or the
+new 287 MB archive. They were not deleted by this pass.
 
 - `03_CINEMATIC_SPLASH_APPROVED.png` — `d7984136…`
 - `night 08_system.png` — `2cd8f768…`
-- `00_knoux-circular-logo-day.png` — `c02c3ba9…`
-- `day 05_storage.png` (registry variant) — `7b47c1be…`
-- `day 08_system.png` (registry variant) — `0b2e4bb6…`
-- `automation` day registry — `fa3ffdc4…`
 - `08_AUTOMATION_NIGHT_1672x941.png` — `bd3bf69c…`
-- `workspace` day registry — `9dcb4c40…`
-- `applications` day registry — `38dc803f…`
+- `00_knoux-circular-logo-day.png` — `c02c3ba9…`
 - `01-splash.png` — `2eb2384c…`
 - `splash-night-approved.png` — `def9e27b…`
 
+Also absent: DAY 01 Studio registry (`be739fbf…`), DAY 09 Settings registry
+(`55e51928…`), DAY 14 Home registry (`07186f4a…`). Approved frames for Studio,
+Settings and Home exist, so those screens are not unreferenced — they are just
+not the registry render.
+
 ## What this means for implementation
 
-1. **Home** has a complete day/night pair. It is the first section that can be
-   held against a real, owner-approved target without substitution.
-2. **Studio, Storage, Startup, System, Repair, Services** have a pair plus an
-   approved frame; use the approved frame for the hero composition and the pair
-   for the theme.
-3. **Files, Smart Scan, Cleanup** have a complete pair but no separately
-   approved frame. The pair itself is owner-supplied.
-4. **Applications** has only a night frame. Do not invent a daylight frame;
-   keep the shared light theme and mark the daylight approval as pending.
-5. **Settings** has only a daylight frame. The dark appearance is a shared-theme
-   derivative, not an owner-approved dark screenshot.
-6. **Clipboard, History, Network, Hardware** were added after the 15-screen
-   contract. Network and Hardware inherit the System reference; Clipboard and
-   History have no visual contract and must not be described as reference-exact.
-7. **Splash** frames are lost. The current Splash is the working baseline; the
-   entry ritual is a separate, already-shipped surface.
+1. **Nine screens now have their exact registry DAY frame**: Storage, Startup,
+   System, Services, Repair, Automation, Workspace, Files, Applications.
+2. **Home** has an approved day/night pair, not the registry day render.
+3. **The approved day language is fully light lavender glass**, while the app's
+   current light theme keeps a dark sidebar and a dark hero. That is the gap the
+   current build must close on every section.
+4. **Applications** now has a real day and night pair; it is no longer blocked.
+5. **Settings** has one approved daylight frame and no registry day or night.
+6. **Splash and the circular brand** remain the only surfaces with no reference
+   at all; the shipped Splash and logo stay the baseline.
+7. **Clipboard and History** were added after the 15-screen contract and have no
+   visual contract.
 
 The next section is chosen from this table, not from guesswork.
