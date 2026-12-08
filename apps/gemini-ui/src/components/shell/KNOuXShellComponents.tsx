@@ -198,7 +198,7 @@ export const CANONICAL_SECTIONS: KNOuXSidebarItem[] = [
   { id: 'home', labelEn: 'Home', labelAr: 'الرئيسية', icon: Home, target: 'home' },
   { id: 'smart_scan', labelEn: 'Smart Scan', labelAr: 'الفحص الذكي', icon: Target, target: 'smart_scan', badge: 'AI' },
   { id: 'studio', labelEn: 'Organization Studio', labelAr: 'استوديو التنظيم', icon: FolderOpen, target: 'studio' },
-  { id: 'workspace', labelEn: 'Google Workspace', labelAr: 'خدمات Google', icon: Globe, target: 'workspace', badge: '1P' },
+  { id: 'workspace', labelEn: 'Google Workspace', labelAr: 'خدمات Google', icon: Globe, target: 'workspace' },
   { id: 'applications', labelEn: 'Applications', labelAr: 'إدارة التطبيقات', icon: Box, target: 'applications' },
   { id: 'files', labelEn: 'Files', labelAr: 'الملفات الذكية', icon: FileText, target: 'files' },
   { id: 'storage', labelEn: 'Storage', labelAr: 'أطلس التخزين', icon: HardDrive, target: 'storage' },

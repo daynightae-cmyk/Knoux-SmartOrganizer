@@ -5,11 +5,18 @@
  * KNOuX SmartOrganizer — REF-00 Home Command Center Main Page
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import '../home-command-center.css';
 import { HomeCommandCenter, HomeCommandDeck } from '../components/home/HomeCommandCenter';
 import { HomeDashboardPanels } from '../components/home/HomeDashboardPanels';
 import { PageId } from '../lib/home-ui';
+import {
+  buildHomeKpis,
+  formatBytes,
+  formatClock,
+  formatPercent,
+  useHomeTelemetry,
+} from '../lib/home-telemetry';
 import { useNavigation } from '../context/NavigationContext';
 import { KNOuXTitleBar, KNOuXSidebar } from '../components/shell/KNOuXShellComponents';
 import {
@@ -18,8 +25,6 @@ import {
   X,
   Bell,
   Settings,
-  CheckCircle2,
-  Info,
 } from 'lucide-react';
 
 interface HomePageProps {
@@ -84,6 +89,28 @@ export const HomePage: React.FC<HomePageProps> = ({
   }, []);
 
   const isAr = locale === 'ar';
+  const telemetry = useHomeTelemetry(5000);
+  const homeKpis = useMemo(() => buildHomeKpis(telemetry, isAr), [telemetry, isAr]);
+
+  const liveCpu = telemetry.system?.cpuLoadPercent ?? null;
+  const liveMemory = telemetry.system?.memoryUsedPercent ?? null;
+  const liveFree = telemetry.system?.systemDriveFreeBytes ?? null;
+  const telemetryStateLabel =
+    telemetry.state === 'live'
+      ? isAr
+        ? 'قياس مباشر'
+        : 'Live telemetry'
+      : telemetry.state === 'degraded'
+        ? isAr
+          ? 'قياس جزئي'
+          : 'Partial telemetry'
+        : telemetry.state === 'measuring'
+          ? isAr
+            ? 'جارٍ القياس…'
+            : 'Measuring…'
+          : isAr
+            ? 'الجسر غير متصل'
+            : 'Bridge offline';
 
   const SEARCH_ITEMS = [
     { id: 'home', label: isAr ? 'الرئيسية' : 'Home', target: 'home' },
@@ -144,12 +171,14 @@ export const HomePage: React.FC<HomePageProps> = ({
             onNavigate={navigateTo}
             onOpenPalette={() => setIsPaletteOpen(true)}
             renderDeck={false}
+            kpis={homeKpis}
           />
 
           {/* REGIONS C + D, E, F, G, H, I: CANONICAL TWO-COLUMN DASHBOARD */}
           <HomeDashboardPanels
             locale={locale}
             onNavigate={navigateTo}
+            telemetry={telemetry}
             commandDeckNode={
               <HomeCommandDeck
                 locale={locale}
@@ -318,7 +347,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* NOTIFICATIONS POPOVER */}
       {isNotificationsOpen && (
         <div
-          className="fixed top-12 right-12 z-50 w-80 bg-[#081224] border border-[#1b3f70] rounded-xl shadow-2xl p-3 animate-in fade-in slide-in-from-top-2"
+          className="fixed top-12 end-12 z-50 w-80 bg-[#081224] border border-[#1b3f70] rounded-xl shadow-2xl p-3 animate-in fade-in slide-in-from-top-2"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
@@ -338,13 +367,70 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <div className="space-y-2 mt-2 max-h-60 overflow-y-auto">
             <div className="p-2 rounded-lg bg-[#0b1b36] border border-[#163666]">
-              <div className="flex items-center gap-1.5 text-emerald-400 text-[11px] font-semibold">
-                <CheckCircle2 className="w-3 h-3" />
-                <span>{isAr ? 'اكتمل الفحص الذكي' : 'Smart Scan Completed'}</span>
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    telemetry.state === 'live'
+                      ? 'bg-emerald-400'
+                      : telemetry.state === 'degraded'
+                        ? 'bg-amber-400'
+                        : 'bg-rose-400'
+                  }`}
+                />
+                <span
+                  className={
+                    telemetry.state === 'live'
+                      ? 'text-emerald-400'
+                      : telemetry.state === 'degraded'
+                        ? 'text-amber-400'
+                        : 'text-rose-400'
+                  }
+                >
+                  {telemetryStateLabel}
+                </span>
+                <span className="ms-auto font-mono text-[9px] text-slate-500">
+                  {formatClock(telemetry.capturedAt)}
+                </span>
               </div>
-              <div className="text-[10px] text-slate-300 mt-0.5">
-                {isAr ? 'تم اكتشاف 48.6 جيجابايت قابلة للاستعادة بأمان.' : '48.6 GB reclaimable safely detected.'}
-              </div>
+
+              {telemetry.system ? (
+                <div className="mt-1.5 space-y-1 text-[10px] text-slate-300">
+                  <div className="flex justify-between gap-3">
+                    <span className="text-slate-400">CPU</span>
+                    <span className="font-mono text-white">{formatPercent(liveCpu)}</span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-slate-400">{isAr ? 'الذاكرة' : 'Memory'}</span>
+                    <span className="font-mono text-white">{formatPercent(liveMemory)}</span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-slate-400">
+                      {isAr ? 'مساحة النظام الحرة' : 'System drive free'}
+                    </span>
+                    <span className="font-mono text-white">{formatBytes(liveFree)}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-[10px] text-slate-400 mt-1 leading-relaxed">
+                  {isAr
+                    ? 'شغّل تطبيق سطح المكتب لقراءة عدّادات النظام الحقيقية.'
+                    : 'Run the desktop app to read real system counters.'}
+                </div>
+              )}
+
+              {telemetry.note && (
+                <div className="text-[9px] text-amber-300/80 mt-1 leading-snug">{telemetry.note}</div>
+              )}
+
+              <button
+                onClick={() => {
+                  setIsNotificationsOpen(false);
+                  navigateTo('system');
+                }}
+                className="mt-1.5 w-full rounded border border-[#1b3f70] bg-[#08152e] px-2 py-1 text-[10px] text-cyan-300 hover:text-white hover:bg-[#0d2143] transition"
+              >
+                {isAr ? 'افتح نبض النظام' : 'Open System Pulse'}
+              </button>
             </div>
           </div>
         </div>

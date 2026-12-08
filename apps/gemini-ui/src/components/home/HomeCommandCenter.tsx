@@ -35,7 +35,6 @@ import {
   KpiMetric,
   PageId,
   INITIAL_DECK_TILES,
-  INITIAL_KPIS,
 } from '../../lib/home-ui';
 import { EarthHorizonScene } from './EarthHorizonScene';
 
@@ -356,16 +355,44 @@ export interface HomeCommandCenterProps {
   onNavigate: (page: PageId | string) => void;
   onOpenPalette?: () => void;
   renderDeck?: boolean;
+  kpis?: KpiMetric[];
 }
+
+/** Renders only measured samples; no decorative bars are drawn without data. */
+const KpiSparkline: React.FC<{ values: number[]; color: string }> = ({ values, color }) => {
+  const series = values
+    .filter((value) => Number.isFinite(value))
+    .slice(-7);
+
+  if (series.length < 2) {
+    return null;
+  }
+
+  return (
+    <div className="flex items-end gap-0.5 h-5 pr-1" aria-hidden="true">
+      {series.map((value, index) => (
+        <span
+          key={`${index}-${value}`}
+          className="w-1 rounded-sm"
+          style={{
+            height: `${20 + (Math.max(0, Math.min(100, value)) / 100) * 80}%`,
+            backgroundColor: color,
+            opacity: 0.35 + (index / Math.max(1, series.length - 1)) * 0.65,
+          }}
+        />
+      ))}
+    </div>
+  );
+};
 
 export const HomeCommandCenter: React.FC<HomeCommandCenterProps> = ({
   locale = 'en',
   onNavigate,
   onOpenPalette,
   renderDeck = true,
+  kpis = [],
 }) => {
   const isAr = locale === 'ar';
-  const [kpis] = useState<KpiMetric[]>(INITIAL_KPIS);
   const [searchDraft, setSearchDraft] = useState('');
 
   return (
@@ -450,41 +477,24 @@ export const HomeCommandCenter: React.FC<HomeCommandCenterProps> = ({
                       {isAr ? kpi.titleAr : kpi.title}
                     </div>
                     {kpi.badge && (
-                      <span className="text-[10px] font-medium text-emerald-400 flex items-center gap-1">
+                      <span
+                        className="text-[10px] font-medium flex items-center gap-1"
+                        style={{ color: kpi.badgeColor ?? '#f59e0b' }}
+                      >
                         {kpi.badge}
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Sparkline curve or 7 vertical microbars */}
-                {kpi.id === 'kpi-health' ? (
-                  <svg className="w-12 h-6" viewBox="0 0 50 20" fill="none">
-                    <path
-                      d="M 2 16 Q 14 18 24 10 T 40 8 T 48 3"
-                      stroke="#10b981"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                ) : (
-                  <div className="flex items-end gap-0.5 h-5 pr-1">
-                    <span className="w-1 rounded-sm bg-cyan-400/40" style={{ height: '35%', backgroundColor: kpi.color, opacity: 0.4 }} />
-                    <span className="w-1 rounded-sm bg-cyan-400/50" style={{ height: '55%', backgroundColor: kpi.color, opacity: 0.6 }} />
-                    <span className="w-1 rounded-sm bg-cyan-400/60" style={{ height: '45%', backgroundColor: kpi.color, opacity: 0.5 }} />
-                    <span className="w-1 rounded-sm bg-cyan-400/70" style={{ height: '70%', backgroundColor: kpi.color, opacity: 0.75 }} />
-                    <span className="w-1 rounded-sm bg-cyan-400/80" style={{ height: '60%', backgroundColor: kpi.color, opacity: 0.7 }} />
-                    <span className="w-1 rounded-sm bg-cyan-400/90" style={{ height: '85%', backgroundColor: kpi.color, opacity: 0.9 }} />
-                    <span className="w-1 rounded-sm bg-cyan-400" style={{ height: '100%', backgroundColor: kpi.color, opacity: 1 }} />
-                  </div>
-                )}
+                {/* Only measured samples are charted. */}
+                <KpiSparkline values={kpi.sparkline} color={kpi.color} />
               </div>
 
               {/* Metric Value & Subtext */}
               <div className="mt-1">
                 <div dir="ltr" className="text-base sm:text-lg font-black text-white tracking-tight flex items-baseline justify-end gap-1">
                   <span>{kpi.value}</span>
-                  {kpi.id === 'kpi-health' && <span className="text-xs font-normal text-slate-400">/ 100</span>}
                 </div>
                 <div className="text-[10px] text-slate-400 truncate">
                   {isAr ? kpi.subtextAr : kpi.subtext}
