@@ -6,6 +6,18 @@
  * rather than dressing it up.
  */
 export const stageCopy: Record<string, { ar: string; en: string }> = {
+  // The entry ritual: the deliberate first moment after boot has finished. The
+  // boot Splash stays what it is - a real wait - and this is what follows it.
+  'stage.entry.kicker': { ar: 'مساحة عمل محلية بالكامل', en: 'A workspace that never leaves this machine' },
+  'stage.entry.tagline': { ar: 'ملفّاتك، مفهومة محليًا، وتحت سيطرتك.', en: 'Your files, understood locally, under your control.' },
+  'stage.entry.enter': { ar: 'ادخل إلى مساحة العمل', en: 'Enter the workspace' },
+  'stage.entry.skip': { ar: 'تخطّي', en: 'Skip' },
+  'stage.entry.soundOn': { ar: 'تشغيل الصوت', en: 'Sound on' },
+  'stage.entry.soundOff': { ar: 'كتم الصوت', en: 'Sound off' },
+  'stage.entry.promise': { ar: 'محلي أولًا · بلا سحابة · ملكك', en: 'Local-first · No cloud · Yours' },
+  'entry.settings.replay': { ar: 'إعادة التشغيل', en: 'Replay' },
+  'entry.settings.replayHint': { ar: 'شاهد طقس الدخول مرة أخرى', en: 'See the entry ritual again' },
+  'entry.settings.sound': { ar: 'موسيقى الدخول', en: 'Entry music' },
   'stage.splash.kicker': { ar: 'ذكاء ويندوز المحلي', en: 'Local Windows intelligence' },
   'stage.splash.tagline': { ar: 'دقّة. ذكاء. تحكّم.', en: 'Precision. Intelligence. Control.' },
   'stage.splash.private': { ar: 'خصوصية', en: 'Private' },

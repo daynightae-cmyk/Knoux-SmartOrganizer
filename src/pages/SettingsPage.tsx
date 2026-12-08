@@ -3,6 +3,7 @@ import type { AppSettings } from '@shared/contracts';
 import type { Locale } from '../locales';
 import type { AppInfo } from '../state/types';
 import { useStore } from '../state/store';
+import { EntryRitualSettings } from '../features/cinematic-entry/CinematicEntry';
 
 export default function SettingsPage() {
   const { settings, appInfo, update, t, setNotice } = useStore();
@@ -40,6 +41,7 @@ export default function SettingsPage() {
         <Toggle label={t('settings.motion')} checked={settings.appearance.reduceMotion} onChange={value => change('appearance', { ...settings.appearance, reduceMotion: value })} />
         <Toggle label={t('settings.transparency')} checked={settings.appearance.transparency} onChange={value => change('appearance', { ...settings.appearance, transparency: value })} />
         <Toggle label={t('settings.animations')} checked={settings.appearance.animations} onChange={value => change('appearance', { ...settings.appearance, animations: value })} />
+        <EntryRitualSettings />
       </SettingsSection>
       <SettingsSection title={t('settings.section.workspace')} resetLabel={t('settings.resetSection')} onReset={() => resetSection('appearance')}>
         <Toggle label={t('settings.workspace.metrics')} checked={settings.appearance.workspace.showMetrics} onChange={value => change('appearance', { ...settings.appearance, workspace: { ...settings.appearance.workspace, showMetrics: value } })} />

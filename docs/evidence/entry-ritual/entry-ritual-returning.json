@@ -1,0 +1,15 @@
+{
+  "capturedAt": "2026-12-08T00:23:41.462Z",
+  "mode": "seen",
+  "source": "packaged application, profile that already completed the entry",
+  "screenshot": "docs/evidence/entry-ritual/entry-ritual-returning.png",
+  "artifactsAddedForCapture": false,
+  "state": {
+    "ritualPresent": false,
+    "phase": null,
+    "preference": "{\"seen\":true,\"muted\":false}",
+    "heading": "نظرة عامة على الجهاز",
+    "page": "home",
+    "scrollLocked": false
+  }
+}

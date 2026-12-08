@@ -1,0 +1,627 @@
+/* ------------------------------------------------------------------ entry ritual
+ *
+ * The moment after boot. It borrows the Splash's world - the same violet-blue
+ * sky, the same lit horizon, the same emblem - but it is a different beat: the
+ * boot screen is a wait with no promise attached, this is an arrival with a
+ * door on it. Every value here is local; nothing is loaded, so the first frame
+ * of a cold profile paints before any network or disk work has finished.
+ *
+ * Motion follows html[data-motion="reduced"] - the store already sets it from
+ * the appearance settings - and the media query for the operating system.
+ */
+
+.entry-ritual {
+  --entry-text: #f8f6ff;
+  --entry-muted: #a8a2c0;
+  --entry-violet: #a78bfa;
+  --entry-cyan: #8fd8ff;
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 48px);
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout paint style;
+  cursor: pointer;
+  color: var(--entry-text);
+  background: radial-gradient(120% 92% at 50% 118%, #12224a 0%, #080b18 42%, #04060d 72%);
+  animation: entry-fade 0.36s ease-out both;
+}
+
+.entry-ritual__field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* While the door is closed the workspace behind it is frozen in place, which
+ * is the only way the composition can be judged as a single frame. */
+html.entry-ritual-locked,
+html.entry-ritual-locked body {
+  overflow: hidden !important;
+}
+
+.entry-ritual__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.entry-ritual__scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 32% at 50% 96%, #6d43d42e, transparent 72%),
+    radial-gradient(64% 46% at 50% 104%, #3557c452, transparent 70%),
+    radial-gradient(52% 58% at 84% 4%, #6a3ecf26, transparent 74%),
+    radial-gradient(46% 54% at 12% 20%, #1c3f8a20, transparent 76%),
+    linear-gradient(180deg, #05070f 0%, #04060d 54%, #050812 100%);
+}
+
+.entry-ritual__stars {
+  position: absolute;
+  inset: -8%;
+  opacity: 0.72;
+  background-image:
+    radial-gradient(circle at 11% 17%, #ffffff 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 29% 63%, #cdd8ff 0 0.7px, transparent 1.4px),
+    radial-gradient(circle at 43% 25%, #ffffff 0 1px, transparent 1.7px),
+    radial-gradient(circle at 61% 72%, #bcd0ff 0 0.6px, transparent 1.3px),
+    radial-gradient(circle at 72% 36%, #ffffff 0 0.8px, transparent 1.5px),
+    radial-gradient(circle at 87% 61%, #e4d9ff 0 0.7px, transparent 1.4px),
+    radial-gradient(circle at 94% 19%, #ffffff 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 18% 86%, #a9d4ff 0 0.6px, transparent 1.3px);
+  background-size: 430px 360px, 520px 440px, 610px 500px, 470px 410px, 690px 560px, 550px 470px, 720px 600px, 480px 430px;
+  mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 94%);
+  animation: entry-drift 64s linear infinite alternate;
+}
+
+.entry-ritual__glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.entry-ritual__glow--violet {
+  width: 78vw;
+  height: 64vh;
+  top: -22%;
+  left: -20%;
+  background: radial-gradient(closest-side, #7a3cff3d 0%, #3d1c9214 54%, transparent 76%);
+  animation: entry-glow-a 30s ease-in-out infinite alternate;
+}
+
+.entry-ritual__glow--blue {
+  width: 62vw;
+  height: 56vh;
+  right: -22%;
+  top: 10%;
+  background: radial-gradient(closest-side, #1e72e430 0%, #15409b12 56%, transparent 78%);
+  animation: entry-glow-b 38s ease-in-out infinite alternate;
+}
+
+/* The planet limb, lit from behind the mark rather than from the sun: the
+ * ritual is a room with a window in it, not a landscape. */
+.entry-ritual__horizon {
+  position: absolute;
+  left: 50%;
+  bottom: -56vh;
+  width: 178vw;
+  height: 78vh;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border-top: 1px solid #dcf5ffd9;
+  background: radial-gradient(58% 100% at 50% 0%, #1b2d51d9 0%, #0a1123 46%, #05070f 80%);
+  box-shadow: 0 -8px 34px #8fc7ff3d, 0 -36px 120px #6a4bff24;
+}
+
+.entry-ritual__horizon::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 90px;
+  background: radial-gradient(46% 100% at 50% 0%, #cfeaff4d 0%, transparent 72%);
+}
+
+.entry-ritual__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(116% 88% at 50% 42%, transparent 42%, #04060d80 82%, #03040ac9 100%),
+    linear-gradient(180deg, #04060da8 0%, transparent 22%, transparent 62%, #03040ac4 100%);
+}
+
+.entry-ritual__stage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2.4vh, 24px);
+  text-align: center;
+  animation: entry-rise 0.52s cubic-bezier(0.22, 0.9, 0.24, 1) both;
+}
+
+/* ------------------------------------------------------------------ the emblem */
+
+.entry-ritual__emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 196px;
+  height: 164px;
+}
+
+.entry-ritual__halo {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 236px;
+  height: 236px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #8b5cff42 0%, #6a4bff17 42%, transparent 70%);
+  animation: entry-breathe 6.5s ease-in-out infinite;
+}
+
+.entry-ritual__mark {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #fff;
+  background: linear-gradient(148deg, #efe5ff 0%, #bba0ff 26%, #865cff 52%, #4d5cf0 100%);
+  box-shadow:
+    inset 0 0 0 1px #ffffff45,
+    inset 0 1px 0 #ffffffb3,
+    0 18px 44px #7c4dff4a,
+    0 0 56px #8c61ff33;
+  animation: entry-seat 0.92s cubic-bezier(0.2, 0.9, 0.24, 1) both;
+}
+
+.entry-ritual__mark::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #ffffff3d;
+  border-radius: 14px;
+}
+
+.entry-ritual__orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px solid #cbb8ff3d;
+  transform-origin: 50% 50%;
+}
+
+.entry-ritual__orbit i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e2d6ff;
+  box-shadow: 0 0 12px #c9b4ff, 0 0 22px #8c61ff66;
+}
+
+.entry-ritual__orbit--a {
+  width: 192px;
+  height: 84px;
+  margin: -42px 0 0 -96px;
+  transform: rotate(-16deg);
+  animation: entry-orbit-a 26s linear infinite;
+}
+
+.entry-ritual__orbit--a i {
+  top: 5px;
+  left: 22%;
+}
+
+.entry-ritual__orbit--b {
+  width: 132px;
+  height: 132px;
+  margin: -66px 0 0 -66px;
+  border-color: #8ad7ff33;
+  transform: rotate(28deg);
+  animation: entry-orbit-b 34s linear infinite;
+}
+
+.entry-ritual__orbit--b i {
+  top: 50%;
+  left: -2px;
+  width: 4px;
+  height: 4px;
+  background: #8fe0ff;
+  box-shadow: 0 0 10px #8fe0ff, 0 0 20px #57c7ff55;
+}
+
+.entry-ritual__orbit--c {
+  width: 232px;
+  height: 232px;
+  margin: -116px 0 0 -116px;
+  border-color: #ffffff12;
+  border-style: dashed;
+  animation: entry-orbit-c 96s linear infinite;
+}
+
+/* ------------------------------------------------------------------ identity */
+
+.entry-ritual__identity {
+  display: grid;
+  justify-items: center;
+}
+
+.entry-ritual__kicker {
+  display: block;
+  color: #b8a6f2;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  text-transform: uppercase;
+}
+
+.entry-ritual__word {
+  margin-top: 10px;
+  font-size: clamp(40px, 5vw, 62px);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  color: transparent;
+  background: linear-gradient(98deg, #ffffff 0%, #efe8ff 38%, #c6aaff 50%, #efe8ff 62%, #ffffff 100%);
+  background-size: 280% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: entry-sheen 9s linear 1.4s infinite;
+}
+
+.entry-ritual__identity small {
+  margin-top: 6px;
+  color: #a79ec4;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.44em;
+  text-indent: 0.44em;
+  text-transform: uppercase;
+}
+
+.entry-ritual__identity em {
+  margin-top: 12px;
+  color: #cdbbff;
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+/* ------------------------------------------------------------------ the door */
+
+.entry-ritual__panel {
+  display: grid;
+  gap: 11px;
+  width: min(520px, calc(100vw - 44px));
+  padding: 13px 16px 14px;
+  border: 1px solid #ffffff1a;
+  border-radius: 16px;
+  background: linear-gradient(168deg, #131935c4, #060912e8);
+  box-shadow: 0 24px 60px #0000005c, inset 0 1px #ffffff14;
+  backdrop-filter: blur(18px) saturate(118%);
+}
+
+.entry-ritual__panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #b9b2d0;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+
+.entry-ritual__panel-head span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.entry-ritual__pulse {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: #79e9ba;
+  box-shadow: 0 0 0 3px #79e9ba17, 0 0 12px #79e9ba;
+  animation: entry-pulse 2.1s ease-in-out infinite;
+}
+
+.entry-ritual__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.entry-ritual__enter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border: 1px solid #ffffff2e;
+  border-radius: 99px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  background: linear-gradient(100deg, #8a5cff 0%, #6a7bff 54%, #57c7ff 100%);
+  box-shadow: 0 14px 34px #6a4bff4a, inset 0 1px #ffffff5c;
+  transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.2s ease;
+}
+
+.entry-ritual__enter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, #ffffff5c 48%, transparent 72%);
+  transform: translateX(-130%);
+  transition: transform 0.62s cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+
+.entry-ritual__enter:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 18px 42px #6a4bff5c, inset 0 1px #ffffff70;
+}
+
+.entry-ritual__enter:hover::after {
+  transform: translateX(130%);
+}
+
+.entry-ritual__enter:active {
+  transform: translateY(0) scale(0.988);
+}
+
+.entry-ritual__enter svg {
+  position: relative;
+  z-index: 1;
+}
+
+.entry-ritual__enter span {
+  position: relative;
+  z-index: 1;
+}
+
+.entry-ritual__sound {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #ffffff17;
+  border-radius: 99px;
+  color: #cfc7e6;
+  background: #ffffff08;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.entry-ritual__sound:hover {
+  color: #fff;
+  border-color: #ffffff2b;
+  background: #ffffff12;
+}
+
+.entry-ritual__skip {
+  margin-inline-start: auto;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  color: #8d87a4;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.entry-ritual__skip:hover {
+  color: #cfc7e6;
+  background: #ffffff0a;
+}
+
+.entry-ritual__enter:focus-visible,
+.entry-ritual__sound:focus-visible,
+.entry-ritual__skip:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ motion */
+
+.entry-ritual--entering {
+  pointer-events: none;
+}
+
+.entry-ritual--entering .entry-ritual__stage {
+  animation: entry-leave 1.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.entry-ritual--entering .entry-ritual__horizon {
+  animation: entry-lift 1.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.entry-ritual--entering .entry-ritual__scene {
+  animation: entry-fade 1.2s ease-in both reverse;
+}
+
+@keyframes entry-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes entry-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes entry-seat {
+  0% { opacity: 0; transform: scale(0.72); filter: blur(6px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes entry-leave {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.045); }
+}
+
+@keyframes entry-lift {
+  from { transform: translateX(-50%) translateY(0); }
+  to { transform: translateX(-50%) translateY(6vh); }
+}
+
+@keyframes entry-orbit-a {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(-376deg); }
+}
+
+@keyframes entry-orbit-b {
+  from { transform: rotate(28deg); }
+  to { transform: rotate(-332deg); }
+}
+
+@keyframes entry-orbit-c {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes entry-breathe {
+  0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.98); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+@keyframes entry-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes entry-sheen {
+  0% { background-position: 0% 50%; }
+  55%, 100% { background-position: 100% 50%; }
+}
+
+@keyframes entry-drift {
+  from { transform: translate3d(-1.2%, 0.5%, 0); }
+  to { transform: translate3d(1.2%, -0.5%, 0); }
+}
+
+@keyframes entry-glow-a {
+  from { transform: translate3d(-1%, 0, 0) scale(1); opacity: 0.8; }
+  to { transform: translate3d(2%, 1.5%, 0) scale(1.06); opacity: 1; }
+}
+
+@keyframes entry-glow-b {
+  from { transform: translate3d(1%, 0, 0) scale(1.03); opacity: 0.6; }
+  to { transform: translate3d(-1.5%, -1%, 0) scale(0.97); opacity: 0.9; }
+}
+
+/* ------------------------------------------------------------------ still and small */
+
+.entry-ritual--still .entry-ritual__stage,
+.entry-ritual--still .entry-ritual__mark,
+.entry-ritual--still .entry-ritual__word,
+.entry-ritual--still .entry-ritual__stars,
+.entry-ritual--still .entry-ritual__glow,
+.entry-ritual--still .entry-ritual__halo,
+.entry-ritual--still .entry-ritual__orbit,
+.entry-ritual--still .entry-ritual__pulse {
+  animation: none;
+}
+
+html[data-motion="reduced"] .entry-ritual__stage,
+html[data-motion="reduced"] .entry-ritual__mark,
+html[data-motion="reduced"] .entry-ritual__word,
+html[data-motion="reduced"] .entry-ritual__stars,
+html[data-motion="reduced"] .entry-ritual__glow,
+html[data-motion="reduced"] .entry-ritual__halo,
+html[data-motion="reduced"] .entry-ritual__orbit,
+html[data-motion="reduced"] .entry-ritual__pulse {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-ritual__stage,
+  .entry-ritual__mark,
+  .entry-ritual__word,
+  .entry-ritual__stars,
+  .entry-ritual__glow,
+  .entry-ritual__halo,
+  .entry-ritual__orbit,
+  .entry-ritual__pulse {
+    animation: none;
+  }
+}
+
+@media (max-height: 720px) {
+  .entry-ritual__emblem { width: 160px; height: 132px; }
+  .entry-ritual__halo { width: 196px; height: 196px; }
+  .entry-ritual__mark { width: 56px; height: 56px; border-radius: 17px; font-size: 25px; }
+  .entry-ritual__orbit--a { width: 158px; height: 70px; margin: -35px 0 0 -79px; }
+  .entry-ritual__orbit--b { width: 110px; height: 110px; margin: -55px 0 0 -55px; }
+  .entry-ritual__orbit--c { width: 190px; height: 190px; margin: -95px 0 0 -95px; }
+  .entry-ritual__word { font-size: clamp(34px, 4vw, 46px); }
+  .entry-ritual__identity em { display: none; }
+}
+
+@media (max-width: 640px) {
+  .entry-ritual { padding: 16px; }
+  .entry-ritual__actions { justify-content: center; }
+  .entry-ritual__skip { margin-inline-start: 0; }
+}
+
+/* The arrow points where the workspace is, which flips with the document. */
+[dir="rtl"] .entry-ritual__enter svg,
+.entry-ritual:dir(rtl) .entry-ritual__enter svg {
+  transform: scaleX(-1);
+}
+
+/* ------------------------------------------------------------------ settings row */
+
+/* Two rows that line up with the surrounding settings grid: the switch is a
+ * real `.setting.toggle` so it inherits the product's own control, rather than
+ * a hand-rolled checkbox that only looks similar. */
+.entry-setting {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  min-width: 0;
+}
+
+.entry-setting .setting {
+  min-width: 0;
+}
+
+.entry-setting .knx-btn {
+  align-self: flex-start;
+}
+
+@media (max-width: 860px) {
+  .entry-setting { grid-template-columns: minmax(0, 1fr); }
+}

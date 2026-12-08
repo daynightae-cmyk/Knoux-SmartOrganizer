@@ -1,0 +1,41 @@
+{
+  "capturedAt": "2026-12-08T00:23:29.957Z",
+  "source": "packaged application, isolated first-run profile",
+  "screenshot": "docs/evidence/entry-ritual/entry-ritual-ready.png",
+  "captureTechnique": "CDP wait for the phase class the component sets, then a real window capture",
+  "firstPaintOfRitualMs": 1049,
+  "readyAtMs": 3379,
+  "handoverScreenshot": "docs/evidence/entry-ritual/entry-ritual-handover.png",
+  "replayScreenshot": "docs/evidence/entry-ritual/entry-ritual-replay.png",
+  "handover": {
+    "ritualPresent": false,
+    "phase": null,
+    "preference": "{\"seen\":true,\"muted\":false}",
+    "heading": "نظرة عامة على الجهاز",
+    "page": "home",
+    "scrollLocked": false
+  },
+  "replay": {
+    "phase": "entry-ritual--forming",
+    "preference": "{\"seen\":true,\"muted\":false}"
+  },
+  "replayLeftBySkip": true,
+  "artifactsAddedForCapture": false,
+  "observed": {
+    "present": true,
+    "classes": [
+      "entry-ritual",
+      "entry-ritual--ready"
+    ],
+    "wordmark": "KNOuX",
+    "mark": "K",
+    "orbits": 3,
+    "orbitAnimation": "entry-orbit-a",
+    "markBackground": "linear-gradient(148deg, rgb(239, 229, 255), rgb(187, 160, 25",
+    "panelBackdrop": "blur(18px) saturate(1.18)",
+    "enterLabel": "ادخل إلى مساحة العمل",
+    "skipLabel": "تخطّي",
+    "fieldPresent": true,
+    "reduced": "full"
+  }
+}

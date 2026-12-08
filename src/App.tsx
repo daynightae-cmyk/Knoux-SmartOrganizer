@@ -18,6 +18,7 @@ import NetworkPage from './pages/NetworkPage';
 import HardwarePage from './pages/HardwarePage';
 import StudioPage from './studio/StudioPage';
 import { StoreProvider, useStore } from './state/store';
+import CinematicEntry from './features/cinematic-entry/CinematicEntry';
 import Splash from './shell/Splash';
 import { isCatalogPage } from './lib/pages';
 import type { WorldId } from './lib/service-catalog';
@@ -62,9 +63,14 @@ function RoutedPage() {
 export default function App() {
   return (
     <StoreProvider>
-      <AppShell>
-        <RoutedPage />
-      </AppShell>
+      {/* The ritual sits outside the shell so the workspace it opens into is
+          already mounted and measured behind it - the door opens on a room,
+          not on a second wait. */}
+      <CinematicEntry>
+        <AppShell>
+          <RoutedPage />
+        </AppShell>
+      </CinematicEntry>
     </StoreProvider>
   );
 }
