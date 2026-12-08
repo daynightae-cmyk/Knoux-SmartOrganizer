@@ -45,6 +45,13 @@ const CHANNELS = Object.freeze({
   storageHistory: 'knoux:storage:v1:history',
   storageAnalysis: 'knoux:storage:v1:analysis',
   storageDuplicates: 'knoux:storage:v1:duplicates',
+  aiStatus: 'knoux:ai:v1:status',
+  aiVerify: 'knoux:ai:v1:verify',
+  aiConfigure: 'knoux:ai:v1:configure',
+  aiClear: 'knoux:ai:v1:clear',
+  aiChat: 'knoux:ai:v1:chat',
+  aiCancel: 'knoux:ai:v1:cancel',
+  aiEvent: 'knoux:ai:v1:event',
 });
 const WINDOW_ACTIONS = Object.freeze(['minimize', 'maximize', 'close']);
 
@@ -127,5 +134,45 @@ contextBridge.exposeInMainWorld(
     history: () => ipcRenderer.invoke(CHANNELS.storageHistory),
     analysis: (sourceId) => ipcRenderer.invoke(CHANNELS.storageAnalysis, { sourceId }),
     verifyDuplicates: (sourceId) => ipcRenderer.invoke(CHANNELS.storageDuplicates, { sourceId }),
+  })
+);
+
+/* AI v1 is the only namespace allowed to send a secret (write-only) toward the
+   main process. No channel returns the key. `onEvent` carries fixed streaming
+   deltas for a request id; there is still no generic invoke and no raw IPC. */
+contextBridge.exposeInMainWorld(
+  'knouxAI',
+  Object.freeze({
+    contractVersion: CONTRACT_VERSION,
+    provider: 'nvidia-nim',
+    getStatus: () => ipcRenderer.invoke(CHANNELS.aiStatus),
+    verify: (apiKey) => ipcRenderer.invoke(CHANNELS.aiVerify, { apiKey: typeof apiKey === 'string' ? apiKey : '' }),
+    configure: (request) => {
+      const payload = request && typeof request === 'object' ? request : {};
+      return ipcRenderer.invoke(CHANNELS.aiConfigure, {
+        apiKey: typeof payload.apiKey === 'string' ? payload.apiKey : '',
+        model: typeof payload.model === 'string' ? payload.model : '',
+      });
+    },
+    clear: () => ipcRenderer.invoke(CHANNELS.aiClear),
+    chat: (request) => {
+      const payload = request && typeof request === 'object' ? request : {};
+      return ipcRenderer.invoke(CHANNELS.aiChat, {
+        requestId: typeof payload.requestId === 'string' ? payload.requestId : '',
+        messages: Array.isArray(payload.messages) ? payload.messages : [],
+        context: payload.context && typeof payload.context === 'object' ? payload.context : null,
+        locale: payload.locale === 'ar' ? 'ar' : 'en',
+        section: typeof payload.section === 'string' ? payload.section : '',
+        model: typeof payload.model === 'string' ? payload.model : '',
+      });
+    },
+    cancel: (requestId) =>
+      ipcRenderer.invoke(CHANNELS.aiCancel, typeof requestId === 'string' ? requestId : ''),
+    onEvent: (callback) => {
+      if (typeof callback !== 'function') return () => {};
+      const listener = (_event, payload) => callback(payload);
+      ipcRenderer.on(CHANNELS.aiEvent, listener);
+      return () => ipcRenderer.removeListener(CHANNELS.aiEvent, listener);
+    },
   })
 );

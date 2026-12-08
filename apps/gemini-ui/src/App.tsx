@@ -24,7 +24,6 @@ import { GoogleWorkspaceHub } from './components/workspace/GoogleWorkspaceHub';
 import { KNOuXTitleBar, KNOuXSidebar } from './components/shell/KNOuXShellComponents';
 import { KNOuXAssistantChat } from './components/chat/KNOuXAssistantChat';
 import { ApiKeySetupModal } from './components/chat/ApiKeySetupModal';
-import { setAiSession } from './lib/ai-session';
 
 import './studio/styles/studio.css';
 import './studio/styles/command-center.css';
@@ -60,11 +59,7 @@ function AppContent() {
     }
   }, []);
 
-  const handleSaveApiKey = (key: string, provider: 'openrouter' | 'openai' | 'anthropic') => {
-    // Session memory only. Persistent credentials require the native
-    // safeStorage capability scheduled for Mission 14; localStorage is not a
-    // credential store.
-    setAiSession(key, provider);
+  const handleApiKeySaved = () => {
     setIsApiKeyModalOpen(false);
   };
 
@@ -89,6 +84,11 @@ function AppContent() {
   };
 
   const currentMeta = sectionTitles[currentSection] || { en: 'Workspace', ar: 'مساحة العمل' };
+
+  // Keep the real OS window title in sync with the active destination.
+  useEffect(() => {
+    document.title = `KNOuX SmartOrganizer — ${isAr ? currentMeta.ar : currentMeta.en}`;
+  }, [currentSection, isAr, currentMeta.ar, currentMeta.en]);
 
   // Active workspace injector into shared workspace container
   const renderActiveWorkspace = () => {
@@ -135,7 +135,7 @@ function AppContent() {
       <KNOuXAssistantChat currentSection={currentSection} locale={isAr ? 'ar' : 'en'} />
       <ApiKeySetupModal
         isOpen={isApiKeyModalOpen}
-        onSave={handleSaveApiKey}
+        onSaved={handleApiKeySaved}
         onSkip={() => setIsApiKeyModalOpen(false)}
         locale={isAr ? 'ar' : 'en'}
       />

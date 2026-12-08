@@ -6,8 +6,16 @@
  * Ultra-visually stunning, high-specialization control panel matching KNOuX identity
  */
 
-import React, { useState } from 'react';
-import { getAiSession, setAiSession } from '../lib/ai-session';
+import React, { useEffect, useState } from 'react';
+import {
+  clearAiKey,
+  configureAiKey,
+  describeAiError,
+  getAiStatus,
+  verifyAiKey,
+  type AiModelInfo,
+  type AiStatus,
+} from '../lib/ai-session';
 import {
   Settings,
   Sliders,
@@ -38,6 +46,10 @@ import {
   ChevronRight,
   Server,
   Info,
+  BrainCircuit,
+  Loader2,
+  Wifi,
+  ExternalLink,
 } from 'lucide-react';
 import { KNOuXTitleBar, KNOuXSidebar } from '../components/shell/KNOuXShellComponents';
 import { LiveProcessInspector } from '../components/common/LiveProcessInspector';
@@ -53,12 +65,41 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigateSection })
     'engine' | 'ai_keys' | 'workspace' | 'guard' | 'appearance' | 'language' | 'backup'
   >('engine');
 
-  // API Key & Model State — session memory only, never localStorage.
-  const [apiKey, setApiKey] = useState(() => getAiSession().apiKey);
+  // NVIDIA NIM assistant state. The renderer never stores the key; the main
+  // process verifies it and encrypts it with Windows DPAPI.
+  const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
+  const [apiKey, setApiKey] = useState('');
   const [showKey, setShowKey] = useState(false);
-  const [provider, setProvider] = useState<'openrouter' | 'openai' | 'anthropic'>(() => getAiSession().provider);
-  const [selectedModel, setSelectedModel] = useState('anthropic/claude-3.5-sonnet');
+  const [selectedModel, setSelectedModel] = useState('nvidia/nemotron-3-ultra-550b-a55b');
   const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'success' | 'failed'>('idle');
+  const [aiMessage, setAiMessage] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    void getAiStatus().then((next) => {
+      if (cancelled) return;
+      setAiStatus(next);
+      if (next.model) setSelectedModel(next.model);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const refreshAiStatus = async () => {
+    const next = await getAiStatus();
+    setAiStatus(next);
+    if (next.model) setSelectedModel(next.model);
+    return next;
+  };
+
+  const aiModels: AiModelInfo[] = aiStatus?.models?.length
+    ? aiStatus.models
+    : [
+        { id: 'nvidia/nemotron-3-ultra-550b-a55b', label: 'Nemotron Ultra 550B', labelAr: 'Nemotron Ultra 550B', tier: 'max', note: 'أقصى عمق في التحليل والاستدلال', noteEn: 'Deepest reasoning and analysis' },
+        { id: 'nvidia/nemotron-3.5-lightning-30b-a3b', label: 'Nemotron Lightning 30B', labelAr: 'Nemotron Lightning 30B', tier: 'balanced', note: 'توازن بين السرعة وجودة التحليل', noteEn: 'Balanced speed and depth' },
+        { id: 'nvidia/nemotron-3.5-bolt-e4b', label: 'Nemotron Bolt E4B', labelAr: 'Nemotron Bolt E4B', tier: 'fast', note: 'ردود فورية للأسئلة السريعة', noteEn: 'Instant answers for quick questions' },
+      ];
 
   // Engine Performance State
   const [engineMode, setEngineMode] = useState<'turbo' | 'balanced' | 'silent'>('turbo');
@@ -85,51 +126,79 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigateSection })
     setTimeout(() => setToast(null), 3000);
   };
 
-  const handleSaveApiKey = () => {
-    setAiSession(apiKey, provider);
+  const handleSaveApiKey = async () => {
+    if (!apiKey.trim()) {
+      setTestStatus('failed');
+      setAiMessage(isArabic ? 'أدخل مفتاح NVIDIA الأول.' : 'Enter an NVIDIA key first.');
+      return;
+    }
+    setTestStatus('testing');
+    setAiMessage('');
+    const saved = await configureAiKey(apiKey.trim(), selectedModel);
+    if (!saved.ok) {
+      setTestStatus('failed');
+      setAiMessage(describeAiError(saved.code, isArabic));
+      return;
+    }
+    setApiKey('');
+    setShowKey(false);
+    await refreshAiStatus();
+    setTestStatus('success');
+    setAiMessage(
+      saved.warning
+        ? saved.warning
+        : isArabic
+          ? 'تم التحقق من المفتاح وحفظه بتشفير Windows DPAPI.'
+          : 'Key verified and stored with Windows DPAPI.'
+    );
     showToastMsg(
       isArabic
-        ? 'تم الاحتفاظ بالمفتاح في ذاكرة الجلسة فقط. التخزين الآمن الأصلي غير موصول بعد.'
-        : 'Key held in session memory only. Native secure storage is not connected yet.'
+        ? 'تم تفعيل NVIDIA NIM وحفظ المفتاح بأمان.'
+        : 'NVIDIA NIM is active and the key is stored securely.'
     );
   };
 
   const handleTestConnection = async () => {
-    if (!apiKey.trim()) {
-      showToastMsg(isArabic ? 'يرجى إدخال مفتاح API أولاً' : 'Please input an API key first.');
-      return;
-    }
     setTestStatus('testing');
-    const start = performance.now();
-    let isOk = false;
-    let latencyMs = 0;
-    try {
-      if (provider === 'openrouter') {
-        const res = await fetch('https://openrouter.ai/api/v1/auth/key', {
-          headers: { Authorization: `Bearer ${apiKey.trim()}` },
-        });
-        latencyMs = Math.round(performance.now() - start);
-        isOk = res.ok;
-      }
-    } catch {
-      // Network blocked or offline
-    }
-
-    if (isOk) {
+    setAiMessage('');
+    const verification = await verifyAiKey(apiKey.trim());
+    if (verification.ok) {
       setTestStatus('success');
+      setAiMessage(
+        isArabic
+          ? `NVIDIA استجابت في ${verification.latencyMs}ms — المفتاح سليم.`
+          : `NVIDIA responded in ${verification.latencyMs}ms — the key is valid.`
+      );
       showToastMsg(
         isArabic
-          ? `نجح الاتصال بالمزود المباشر! زمن الاستجابة ${latencyMs}ms`
-          : `Live connection verified! Response latency ${latencyMs}ms`
+          ? `نجح الاتصال بـ NVIDIA! زمن الاستجابة ${verification.latencyMs}ms`
+          : `NVIDIA connection verified! Latency ${verification.latencyMs}ms`
       );
     } else {
       setTestStatus('failed');
+      setAiMessage(describeAiError(verification.code, isArabic));
       showToastMsg(
         isArabic
-          ? 'تعذر التحقق عبر الإنترنت حالياً. المفتاح في ذاكرة الجلسة فقط، ولا يوجد تخزين دائم.'
-          : 'Online probe inconclusive. The key remains in session memory only; nothing is persisted.'
+          ? 'تعذر التحقق من المفتاح عبر NVIDIA.'
+          : 'NVIDIA could not verify this key.'
       );
     }
+  };
+
+  const handleClearApiKey = async () => {
+    const cleared = await clearAiKey();
+    await refreshAiStatus();
+    setTestStatus('idle');
+    setAiMessage('');
+    showToastMsg(
+      cleared.ok
+        ? isArabic
+          ? 'تم حذف المفتاح المحفوظ. مفتاح البيئة إن وُجد يظل مفعّلًا.'
+          : 'Stored key removed. An environment key, if present, stays active.'
+        : isArabic
+          ? 'تعذر حذف المفتاح.'
+          : 'Could not remove the key.'
+    );
   };
 
   const handleNavigate = (sec: string) => {
@@ -339,89 +408,192 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigateSection })
               </div>
             )}
 
-            {/* TAB 2: AI Copilot & API Keys */}
+            {/* TAB 2: NVIDIA NIM assistant */}
             {activeTab === 'ai_keys' && (
               <div className="space-y-5 animate-fadeIn">
                 <div className="border-b border-[#0f274a] pb-3">
                   <h3 className="text-base font-extrabold text-white flex items-center gap-2">
                     <Key className="w-5 h-5 text-cyan-400" />
-                    {isArabic ? 'إعدادات مساعد KNOuX الذكي ومفاتيح API' : 'KNOuX Assistant AI Copilot & OpenRouter / OpenAI Key Config'}
+                    {isArabic ? 'مساعد NVIDIA NIM الذكي' : 'NVIDIA NIM AI Copilot'}
                   </h3>
                   <p className="text-xs text-slate-300 mt-0.5">
                     {isArabic
-                      ? 'إدخال وحفظ مفتاح API الخاص بك لتشغيل المساعد الذكي وخدمات التحليل المتقدمة.'
-                      : 'Provide your OpenRouter, OpenAI, or Anthropic key to enable live KNOuX Copilot and smart diagnostics.'}
+                      ? 'نموذج NVIDIA حقيقي جوه التطبيق. المفتاح بيتحقق منه ويتشفر بـ Windows DPAPI، والواجهة عمرها ما بتستلمه تاني.'
+                      : 'A real NVIDIA model inside the app. The key is verified and encrypted with Windows DPAPI; the renderer never receives it back.'}
                   </p>
                 </div>
 
-                <div className="space-y-4 max-w-2xl">
-                  {/* Provider Switcher */}
-                  <div>
-                    <label className="text-xs font-bold text-slate-200 block mb-2">
-                      {isArabic ? 'مزود خدمة الذكاء الاصطناعي:' : 'Select AI Provider:'}
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { id: 'openrouter', label: 'OpenRouter (Recommended)' },
-                        { id: 'openai', label: 'OpenAI Direct' },
-                        { id: 'anthropic', label: 'Anthropic Claude' },
-                      ].map((prov) => (
-                        <button
-                          key={prov.id}
-                          onClick={() => setProvider(prov.id as any)}
-                          className={`p-2.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
-                            provider === prov.id
-                              ? 'bg-blue-600 text-white border-cyan-400 shadow-[0_0_12px_rgba(37,99,235,0.5)]'
-                              : 'bg-[#091a38] text-slate-300 border-[#143058]'
-                          }`}
-                        >
-                          {prov.label}
-                        </button>
-                      ))}
+                <div className="space-y-4 max-w-3xl">
+                  {/* Live status */}
+                  <div className="rounded-xl border border-[#143058] bg-[#081a36] p-4 flex items-start gap-3">
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      aiStatus?.available
+                        ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-300'
+                        : 'bg-amber-500/10 border border-amber-400/40 text-amber-300'
+                    }`}>
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-extrabold text-white">NVIDIA NIM</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase border ${
+                          aiStatus?.available
+                            ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40'
+                            : 'bg-amber-950/60 text-amber-300 border-amber-500/40'
+                        }`}>
+                          {aiStatus?.available
+                            ? isArabic ? 'متصل' : 'Connected'
+                            : isArabic ? 'يحتاج مفتاح' : 'Key required'}
+                        </span>
+                        {aiStatus?.available && (
+                          <span className="text-[10px] text-slate-400 font-mono">
+                            {aiStatus.keySource === 'environment'
+                              ? 'NVIDIA_API_KEY'
+                              : aiStatus.keySource === 'secure-store'
+                                ? 'Windows DPAPI'
+                                : isArabic ? 'جلسة مؤقتة' : 'session'}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                        {aiStatus?.available
+                          ? isArabic
+                            ? `الموديل النشط: ${aiStatus.model}. ${aiStatus.persisted ? 'المفتاح مخزّن مشفّرًا على القرص.' : 'المفتاح في الذاكرة فقط لهذه الجلسة.'}`
+                            : `Active model: ${aiStatus.model}. ${aiStatus.persisted ? 'The key is encrypted at rest.' : 'The key lives in session memory only.'}`
+                          : isArabic
+                            ? 'المساعد هيشتغل في وضع محلي بدون نموذج لحد ما تضيف مفتاح NVIDIA. مفيش أي ادعاء بذكاء اصطناعي من غير مفتاح.'
+                            : 'The assistant runs in explicit local mode until an NVIDIA key is added. No AI claims are made without a key.'}
+                      </div>
                     </div>
                   </div>
 
-                  {/* API Key Input */}
+                  {/* Model selection */}
+                  <div>
+                    <label className="text-xs font-bold text-slate-200 block mb-2">
+                      {isArabic ? 'موديل NVIDIA' : 'NVIDIA model'}
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {aiModels.map((model) => {
+                        const active = selectedModel === model.id;
+                        const unavailable = Boolean(aiStatus?.availableModels?.length) && !aiStatus?.availableModels?.includes(model.id);
+                        return (
+                          <button
+                            key={model.id}
+                            type="button"
+                            onClick={() => setSelectedModel(model.id)}
+                            className={`p-3 rounded-xl text-start transition border cursor-pointer ${
+                              active
+                                ? 'border-cyan-400/70 bg-cyan-950/40 text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.12)]'
+                                : 'border-[#143058] bg-[#091a38] text-slate-300 hover:border-cyan-500/40'
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 mb-1">
+                              {model.tier === 'max' ? <BrainCircuit className="w-3.5 h-3.5 text-violet-300" /> : model.tier === 'balanced' ? <Zap className="w-3.5 h-3.5 text-cyan-300" /> : <Cpu className="w-3.5 h-3.5 text-emerald-300" />}
+                              <span className="text-[11px] font-extrabold">{isArabic ? model.labelAr : model.label}</span>
+                            </div>
+                            <div className="text-[9.5px] text-slate-400 leading-tight">
+                              {isArabic ? model.note : model.noteEn}
+                            </div>
+                            {unavailable && (
+                              <div className="text-[9px] text-amber-300 mt-1 font-mono">
+                                {isArabic ? 'غير متاح لمفتاحك الحالي' : 'not available for this key'}
+                              </div>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Key input */}
                   <div>
                     <label className="text-xs font-bold text-slate-200 block mb-1.5">
-                      {isArabic ? 'مفتاح API الخاص بك (Secret Key):' : 'API Key Input:'}
+                      {aiStatus?.available
+                        ? isArabic ? 'استبدال مفتاح NVIDIA (اختياري)' : 'Replace NVIDIA key (optional)'
+                        : isArabic ? 'مفتاح NVIDIA (nvapi-…)' : 'NVIDIA API key (nvapi-…)'}
                     </label>
                     <div className="relative flex items-center">
                       <input
                         type={showKey ? 'text' : 'password'}
                         value={apiKey}
-                        onChange={(e) => setApiKey(e.target.value)}
-                        placeholder="sk-or-v1-..."
-                        className="w-full bg-[#050e1f] border border-[#183968] focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono focus:outline-none"
+                        onChange={(e) => {
+                          setApiKey(e.target.value);
+                          setTestStatus('idle');
+                          setAiMessage('');
+                        }}
+                        placeholder="nvapi-..."
+                        autoComplete="off"
+                        spellCheck={false}
+                        className="w-full bg-[#050e1f] border border-[#183968] focus:border-cyan-400 rounded-xl px-3.5 py-2.5 pe-12 text-xs text-white font-mono focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowKey(!showKey)}
-                        className="absolute right-3 text-slate-400 hover:text-white"
+                        className="absolute end-3 text-[9px] font-bold text-cyan-400 hover:text-cyan-200"
                       >
                         {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
                   </div>
 
+                  {testStatus !== 'idle' && aiMessage && (
+                    <div className={`flex items-start gap-2 px-3 py-2 rounded-xl border text-[11px] font-semibold ${
+                      testStatus === 'success'
+                        ? 'bg-emerald-950/70 border-emerald-500/45 text-emerald-300'
+                        : testStatus === 'failed'
+                          ? 'bg-rose-950/70 border-rose-500/45 text-rose-300'
+                          : 'bg-cyan-950/60 border-cyan-500/35 text-cyan-200'
+                    }`}>
+                      {testStatus === 'testing' ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : testStatus === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
+                      <span>{aiMessage}</span>
+                    </div>
+                  )}
+
                   {/* Actions */}
-                  <div className="flex items-center gap-3 pt-2">
+                  <div className="flex flex-wrap items-center gap-2 pt-2">
                     <button
                       onClick={handleSaveApiKey}
-                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md cursor-pointer flex items-center gap-1.5"
+                      disabled={!apiKey.trim() || testStatus === 'testing'}
+                      className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-bold text-xs shadow-md cursor-pointer flex items-center gap-1.5"
                     >
-                      <Check className="w-4 h-4" />
-                      <span>{isArabic ? 'حفظ المفتاح' : 'Save Key'}</span>
+                      {testStatus === 'testing' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                      <span>{isArabic ? 'تحقق واحفظ بأمان' : 'Verify & save securely'}</span>
                     </button>
                     <button
                       onClick={handleTestConnection}
                       disabled={testStatus === 'testing'}
                       className="px-4 py-2 rounded-xl bg-[#0b1c38] hover:bg-[#122b52] border border-[#173a6e] text-cyan-300 font-bold text-xs transition cursor-pointer flex items-center gap-1.5"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${testStatus === 'testing' ? 'animate-spin text-cyan-400' : ''}`} />
-                      <span>{isArabic ? 'اختبار الاتصال (Ping)' : 'Test Connection'}</span>
+                      <Wifi className={`w-3.5 h-3.5 ${testStatus === 'testing' ? 'animate-pulse text-cyan-400' : ''}`} />
+                      <span>{isArabic ? 'اختبار الاتصال' : 'Test connection'}</span>
                     </button>
+                    {aiStatus?.persisted && (
+                      <button
+                        onClick={handleClearApiKey}
+                        className="px-3 py-2 rounded-xl text-rose-300 hover:text-rose-200 hover:bg-rose-950/40 border border-rose-500/25 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>{isArabic ? 'حذف المفتاح المحفوظ' : 'Remove stored key'}</span>
+                      </button>
+                    )}
                   </div>
+
+                  <div className="text-[10px] text-slate-400 leading-relaxed bg-[#061021] p-3 rounded-xl border border-[#0d213d]">
+                    <span className="text-cyan-400 font-bold">{isArabic ? 'الأمان: ' : 'Security: '}</span>
+                    {isArabic
+                      ? 'المفتاح بيتحقق منه مباشرة عبر NVIDIA، ويتشفر بـ Windows DPAPI تحت حسابك. مفيش مفاتيح في الكود أو الـ logs أو الـ screenshots، والواجهة مابتستلمش المفتاح تاني. المساعد ما بيدّعيش تنفيذ فحص أو حذف؛ ده بيتم من واجهات الأقسام نفسها.'
+                      : 'The key is verified directly with NVIDIA and encrypted with Windows DPAPI under your account. No keys in source, logs or screenshots, and the renderer never receives the key back. The assistant never claims to run scans or deletions; those happen in their own section UIs.'}
+                  </div>
+
+                  <a
+                    href="https://build.nvidia.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[10.5px] text-cyan-400 hover:text-cyan-300"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    {isArabic ? 'مفتاح NVIDIA من build.nvidia.com' : 'Get an NVIDIA key at build.nvidia.com'}
+                  </a>
                 </div>
               </div>
             )}

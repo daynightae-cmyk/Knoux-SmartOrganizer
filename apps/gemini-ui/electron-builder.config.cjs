@@ -6,14 +6,16 @@
  * Electron application and its builder configuration are untouched.
  */
 module.exports = {
-  appId: 'com.knoux.smartorganizer.gemini',
-  productName: 'KNOuX Gemini Preview',
+  appId: 'com.knoux.smartorganizer',
+  productName: 'KNOuX SmartOrganizer',
   copyright: 'Copyright © 2026 Knoux Technologies',
   asar: true,
-  electronVersion: '43.4.1',
+  electronVersion: '43.8.3',
   npmRebuild: false,
   directories: {
-    output: 'release-gemini',
+    // The product release lives at the repository root so the familiar
+    // `release/win-unpacked/KNOuX SmartOrganizer.exe` is the Gemini UI.
+    output: '../../release',
   },
   files: [
     'dist/**/*',

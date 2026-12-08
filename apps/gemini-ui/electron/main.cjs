@@ -25,6 +25,7 @@ const {
 const { StudioBridge } = require('./native/studio-bridge.cjs');
 const { FilesBridge } = require('./native/files-bridge.cjs');
 const { StorageBridge } = require('./native/storage-bridge.cjs');
+const { AiBridge } = require('./native/ai-bridge.cjs');
 const {
   ok,
   fail,
@@ -82,6 +83,7 @@ let ipcRegistered = false;
 let studioBridge = null;
 let filesBridge = null;
 let storageBridge = null;
+let aiBridge = null;
 
 if (!isSmoke && !app.requestSingleInstanceLock()) {
   app.quit();
@@ -95,6 +97,13 @@ if (!isSmoke && !app.requestSingleInstanceLock()) {
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function redactAiMessage(value) {
+  return String(value == null ? '' : value)
+    .replace(/(nvapi-|Bearer\s+)[A-Za-z0-9._-]{8,}/gi, '$1[redacted]')
+    .replace(/\s+/g, ' ')
+    .slice(0, 300);
+}
 
 function bridgeStatusData() {
   const packagedFixtureBlocked = app.isPackaged && process.env.KNOUX_NATIVE_FIXTURES === '1';
@@ -457,6 +466,91 @@ function registerIpc() {
     storageGuard(event, 'storage.duplicates.verify', 'read-only', () => storageBridge.verifyDuplicates(storageArg(args).sourceId))
   );
 
+  const aiGuard = async (event, capability, permission, work) => {
+    try {
+      assertTrustedSender(event, { mainWindow, isDev, distRoot, devOrigin });
+      if (!aiBridge) {
+        throw Object.assign(new Error('The NVIDIA NIM assistant is not initialized.'), { code: 'AI_UNAVAILABLE' });
+      }
+      const result = await work();
+      if (result && result.ok === false) {
+        return fail({
+          capability,
+          status: result.code === 'AI_KEY_MISSING' ? 'unavailable' : 'failed',
+          source: 'KNOuX AI bridge (NVIDIA NIM)',
+          permission,
+          error: {
+            code: typeof result.code === 'string' ? result.code : 'AI_REQUEST_FAILED',
+            message: redactAiMessage(result.message),
+            retryable: Boolean(result.retryable),
+          },
+        });
+      }
+      return ok({
+        capability,
+        status: 'complete',
+        source: 'KNOuX AI bridge (NVIDIA NIM)',
+        permission,
+        data: result,
+      });
+    } catch (error) {
+      const untrusted = error?.code === 'UNTRUSTED_SENDER';
+      return fail({
+        capability,
+        status: untrusted ? 'permission_denied' : 'failed',
+        source: 'KNOuX AI bridge (NVIDIA NIM)',
+        permission: untrusted ? 'not-granted' : permission,
+        error: {
+          code: typeof error?.code === 'string' ? error.code : 'AI_REQUEST_FAILED',
+          message: redactAiMessage(error?.message || 'The assistant request failed.'),
+          retryable: false,
+        },
+      });
+    }
+  };
+  const aiArg = (args) => {
+    if (args.length !== 1 || !args[0] || typeof args[0] !== 'object' || Array.isArray(args[0])) {
+      throw Object.assign(new Error('A single structured AI request is required.'), { code: 'AI_INPUT_INVALID' });
+    }
+    return args[0];
+  };
+
+  ipcMain.handle(contract.channels.aiStatus, (event, ...args) =>
+    aiGuard(event, 'ai.status', 'read-only', () => {
+      assertNoArguments(args, contract.channels.aiStatus);
+      return aiBridge.status();
+    })
+  );
+  ipcMain.handle(contract.channels.aiVerify, (event, ...args) =>
+    aiGuard(event, 'ai.verify', 'network', () => {
+      const request = aiArg(args);
+      return aiBridge.verify({ apiKey: request.apiKey });
+    })
+  );
+  ipcMain.handle(contract.channels.aiConfigure, (event, ...args) =>
+    aiGuard(event, 'ai.configure', 'user-initiated', () => {
+      const request = aiArg(args);
+      return aiBridge.configure({ apiKey: request.apiKey, model: request.model });
+    })
+  );
+  ipcMain.handle(contract.channels.aiClear, (event, ...args) =>
+    aiGuard(event, 'ai.clear', 'user-initiated', () => {
+      assertNoArguments(args, contract.channels.aiClear);
+      return aiBridge.clear();
+    })
+  );
+  ipcMain.handle(contract.channels.aiChat, (event, ...args) =>
+    aiGuard(event, 'ai.chat', 'network', () => aiBridge.chat(aiArg(args)))
+  );
+  ipcMain.handle(contract.channels.aiCancel, (event, ...args) =>
+    aiGuard(event, 'ai.cancel', 'user-initiated', () => {
+      if (args.length !== 1 || typeof args[0] !== 'string') {
+        throw Object.assign(new Error('A request id is required.'), { code: 'AI_INPUT_INVALID' });
+      }
+      return aiBridge.cancel(args[0]);
+    })
+  );
+
   ipcMain.handle(contract.channels.windowControl, (event, ...args) =>
     guard(event, 'window.control', args, async (callArgs) => {
       if (callArgs.length !== 1) {
@@ -512,6 +606,22 @@ function createWindow() {
   });
 
   hardenWebContents(mainWindow.webContents, { isDev, devOrigin });
+
+  if (isSmoke) {
+    // Smoke-only renderer health telemetry so a stalled window is diagnosable
+    // from the receipt trace instead of an opaque timeout. Only warnings and
+    // errors are recorded, and each line is truncated.
+    mainWindow.webContents.on('console-message', (event) => {
+      const level = Number(event?.level);
+      const message = String(event?.message ?? '');
+      if (level >= 2) trace(`renderer console[${level}] ${message.slice(0, 400)}`);
+    });
+    mainWindow.webContents.on('render-process-gone', (_event, details) => {
+      trace(`render-process-gone ${details?.reason || 'unknown'} exit=${details?.exitCode ?? 'n/a'}`);
+    });
+    mainWindow.webContents.on('unresponsive', () => trace('renderer unresponsive'));
+    mainWindow.webContents.on('responsive', () => trace('renderer responsive'));
+  }
 
   mainWindow.once('ready-to-show', () => {
     trace('ready-to-show');
@@ -629,6 +739,12 @@ async function runSmoke(win) {
           const duplicates = sourceId ? await storageApi.verifyDuplicates(sourceId) : null;
           storage = { bridgePresent: true, volumes, history, analysis, duplicates };
         }
+        const aiApi = window.knouxAI;
+        let ai = null;
+        if (aiApi) {
+          const status = await aiApi.getStatus();
+          ai = { bridgePresent: true, status };
+        }
         return {
           href: location.href,
           readyState: document.readyState,
@@ -637,6 +753,7 @@ async function runSmoke(win) {
           studioBridgePresent: Boolean(studioApi),
           filesBridgePresent: Boolean(filesApi),
           storageBridgePresent: Boolean(storageApi),
+          aiBridgePresent: Boolean(aiApi),
           contractVersion: api?.contractVersion ?? null,
           nodeRequireType: typeof window.require,
           nodeProcessType: typeof window.process,
@@ -646,6 +763,7 @@ async function runSmoke(win) {
           studio,
           files,
           storage,
+          ai,
           cspMeta: document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || null
         };
       })()`,
@@ -659,7 +777,64 @@ async function runSmoke(win) {
     receipt.renderer = renderer;
     receipt.security.preloadExposedBridge = renderer.bridgePresent === true;
 
+    if (process.env.KNOUX_AI_SMOKE === '1') {
+      trace('AI smoke requested');
+      if (renderer?.ai?.status?.data?.available) {
+        const startedAi = Date.now();
+        try {
+          const aiPayload = JSON.stringify({
+            requestId: `smoke_${Date.now()}`,
+            messages: [{ role: 'user', content: 'Reply with the single word OK and nothing else.' }],
+            locale: 'en',
+            section: 'smoke',
+          });
+          const chatResult = await win.webContents.executeJavaScript(`window.knouxAI.chat(${aiPayload})`, true);
+          receipt.aiChat = {
+            requested: true,
+            ok: chatResult?.data?.ok === true,
+            chars: typeof chatResult?.data?.text === 'string' ? chatResult.data.text.trim().length : 0,
+            model: chatResult?.data?.model || null,
+            latencyMs: Date.now() - startedAi,
+            firstTokenMs: chatResult?.data?.firstTokenMs ?? null,
+            code: chatResult?.error?.code || null,
+          };
+        } catch (error) {
+          receipt.aiChat = { requested: true, ok: false, error: redactError(error) };
+        }
+      } else {
+        receipt.aiChat = { requested: true, ok: false, code: 'AI_KEY_MISSING' };
+      }
+      trace(`AI smoke result ok=${receipt.aiChat?.ok} chars=${receipt.aiChat?.chars}`);
+    }
+
     if (smokeShotPath) {
+      // Clean Home evidence with live telemetry before any panel is opened.
+      try {
+        const homeShotPath = smokeShotPath.replace(/native-bridge/i, 'home-measured');
+        win.showInactive();
+        // Wait for the measured Quick Access query to settle so the evidence
+        // shows either real indexed files or an explicit empty state, never a
+        // transient loading skeleton.
+        const homeReadyDeadline = Date.now() + 10000;
+        while (Date.now() < homeReadyDeadline) {
+          await sleep(300);
+          const settled = await win.webContents.executeJavaScript(
+            `(() => Boolean(document.querySelector('[data-testid="home-quick-access-source"]') || document.querySelector('[data-testid="home-quick-access-empty"]')))()`,
+            true
+          );
+          if (settled) break;
+        }
+        await sleep(600);
+        const homeImage = await win.webContents.capturePage();
+        await fsp.mkdir(path.dirname(homeShotPath), { recursive: true });
+        await fsp.writeFile(homeShotPath, homeImage.toPNG());
+        receipt.homeScreenshot = homeShotPath;
+        receipt.homeScreenshotBytes = (await fsp.stat(homeShotPath)).size;
+        trace(`home screenshot ${receipt.homeScreenshotBytes} bytes`);
+      } catch (error) {
+        receipt.homeScreenshotError = redactError(error);
+      }
+
       try {
         await win.webContents.executeJavaScript(
           `(() => {
@@ -732,6 +907,23 @@ async function runSmoke(win) {
         await fsp.writeFile(arShotPath, arImage.toPNG());
         receipt.arabicScreenshot = arShotPath;
         receipt.arabicScreenshotBytes = (await fsp.stat(arShotPath)).size;
+
+        // Clean Arabic + light Home evidence. Escape is the panel's own close
+        // path; language and theme stay as the user set them.
+        try {
+          await win.webContents.executeJavaScript(
+            `(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true; })()`,
+            true
+          );
+          await sleep(800);
+          const homeArShotPath = smokeShotPath.replace(/native-bridge/i, 'home-measured-ar-light');
+          const homeArImage = await win.webContents.capturePage();
+          await fsp.writeFile(homeArShotPath, homeArImage.toPNG());
+          receipt.homeArabScreenshot = homeArShotPath;
+          receipt.homeArabScreenshotBytes = (await fsp.stat(homeArShotPath)).size;
+        } catch (error) {
+          receipt.homeArabScreenshotError = redactError(error);
+        }
 
         // Real measured Studio evidence: the controlled smoke source was
         // indexed before this window loaded. Navigate to the Studio route,
@@ -885,6 +1077,78 @@ async function runSmoke(win) {
         receipt.storageScreenshot = storageShotPath;
         receipt.storageScreenshotBytes = (await fsp.stat(storageShotPath)).size;
         receipt.storageUiReady = storageUiReady;
+
+        // AI assistant: open the real panel, capture its connected state, then
+        // send a real message through the rendered UI (React + preload + IPC +
+        // NVIDIA) and capture the finished answer. No DOM injection of text.
+        await win.webContents.executeJavaScript(
+          `(() => {
+             location.hash = 'home';
+             window.dispatchEvent(new CustomEvent('knoux:toggle-assistant'));
+             return true;
+           })()`,
+          true
+        );
+        const aiPanelDeadline = Date.now() + 15000;
+        let aiPanelReady = false;
+        while (Date.now() < aiPanelDeadline) {
+          await sleep(400);
+          aiPanelReady = await win.webContents.executeJavaScript(
+            `(() => {
+               const panel = document.querySelector('[data-testid="knoux-ai-panel"]');
+               if (!panel) return false;
+               const text = panel.innerText || '';
+               return text.includes('KNOuX AI Copilot') && (text.includes('Nemotron') || text.includes('وضع محلي'));
+             })()`,
+            true
+          );
+          if (aiPanelReady) break;
+        }
+        await sleep(900);
+        const aiWelcomeShotPath = smokeShotPath.replace(/native-bridge/i, 'ai-assistant-welcome');
+        const aiWelcomeImage = await win.webContents.capturePage();
+        await fsp.writeFile(aiWelcomeShotPath, aiWelcomeImage.toPNG());
+        receipt.aiScreenshot = aiWelcomeShotPath;
+        receipt.aiScreenshotBytes = (await fsp.stat(aiWelcomeShotPath)).size;
+        receipt.aiPanelReady = aiPanelReady;
+
+        const typed = await win.webContents.executeJavaScript(
+          `(() => {
+             const panel = document.querySelector('[data-testid="knoux-ai-panel"]');
+             const input = panel ? panel.querySelector('input[type="text"]') : null;
+             if (!input) return false;
+             const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+             setter.call(input, 'إزاي أنظف ملفات Temp بأمان في ويندوز؟');
+             input.dispatchEvent(new Event('input', { bubbles: true }));
+             const form = input.closest('form');
+             if (form) form.requestSubmit();
+             return true;
+           })()`,
+          true
+        );
+        let aiUiReady = false;
+        const aiAnswerDeadline = Date.now() + 70000;
+        while (typed && Date.now() < aiAnswerDeadline) {
+          await sleep(600);
+          aiUiReady = await win.webContents.executeJavaScript(
+            `(() => {
+               const panel = document.querySelector('[data-testid="knoux-ai-panel"]');
+               if (!panel) return false;
+               const answers = panel.querySelectorAll('[data-testid="ai-message"]').length;
+               const busy = Boolean(panel.querySelector('[data-testid="ai-generating"]'));
+               return answers >= 2 && !busy;
+             })()`,
+            true
+          );
+          if (aiUiReady) break;
+        }
+        await sleep(700);
+        const aiAnswerShotPath = smokeShotPath.replace(/native-bridge/i, 'ai-assistant-answer');
+        const aiAnswerImage = await win.webContents.capturePage();
+        await fsp.writeFile(aiAnswerShotPath, aiAnswerImage.toPNG());
+        receipt.aiAnswerScreenshot = aiAnswerShotPath;
+        receipt.aiAnswerScreenshotBytes = (await fsp.stat(aiAnswerShotPath)).size;
+        receipt.aiUiReady = aiUiReady;
       } catch (error) {
         receipt.screenshotError = redactError(error);
       }
@@ -965,6 +1229,15 @@ async function runSmoke(win) {
       storageData.duplicates.data?.mutation === 'none' &&
       storageData.duplicates.data?.permission === 'read-only'
     );
+    const aiOk = Boolean(
+      renderer.aiBridgePresent === true &&
+      renderer.ai?.status?.status === 'complete' &&
+      renderer.ai.status.data?.ok === true &&
+      renderer.ai.status.data?.provider === 'nvidia-nim' &&
+      typeof renderer.ai.status.data?.available === 'boolean'
+    );
+    const aiSmokeRequested = process.env.KNOUX_AI_SMOKE === '1';
+    const aiChatOk = !aiSmokeRequested || receipt.aiChat?.ok === true;
     const screenshotOk = !smokeShotPath || (
       receipt.screenshotBytes > 20000 &&
       receipt.lightScreenshotBytes > 20000 &&
@@ -978,10 +1251,14 @@ async function runSmoke(win) {
       receipt.filesScreenshotBytes > 20000 &&
       receipt.filesUiReady === true &&
       receipt.storageScreenshotBytes > 20000 &&
-      receipt.storageUiReady === true
+      receipt.storageUiReady === true &&
+      receipt.aiScreenshotBytes > 20000 &&
+      receipt.aiPanelReady === true &&
+      receipt.aiAnswerScreenshotBytes > 20000 &&
+      receipt.aiUiReady === true
     );
-    receipt.checks = { securityOk, bridgeOk, providerOk, studioOk, filesOk, storageOk, screenshotOk, windowControlOk };
-    receipt.ok = Boolean(securityOk && bridgeOk && providerOk && studioOk && filesOk && storageOk && screenshotOk && windowControlOk);
+    receipt.checks = { securityOk, bridgeOk, providerOk, studioOk, filesOk, storageOk, aiOk, aiChatOk, screenshotOk, windowControlOk };
+    receipt.ok = Boolean(securityOk && bridgeOk && providerOk && studioOk && filesOk && storageOk && aiOk && aiChatOk && screenshotOk && windowControlOk);
     receipt.finishedAt = new Date().toISOString();
     trace(`smoke complete ok=${receipt.ok} checks=${JSON.stringify(receipt.checks)}`);
     await fsp.mkdir(path.dirname(smokeReceiptPath), { recursive: true });
@@ -1051,6 +1328,25 @@ app.whenReady().then(async () => {
     trace(`studio bridge init failed: ${error?.message || error}`);
     console.error('[gemini-shell] Studio bridge unavailable:', error?.message || error);
   }
+
+  trace('initializing AI bridge');
+  aiBridge = new AiBridge({
+    userDataPath: app.getPath('userData'),
+    env: process.env,
+    emit: (payload) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(contract.channels.aiEvent, payload);
+      }
+    },
+  });
+  try {
+    const aiStatus = await aiBridge.init();
+    trace(`AI bridge initialized available=${aiStatus?.available} keySource=${aiStatus?.keySource} model=${aiStatus?.model}`);
+  } catch (error) {
+    trace(`AI bridge init failed: ${error?.message || error}`);
+    console.error('[gemini-shell] AI bridge unavailable:', error?.message || error);
+  }
+
   trace('registering ipc');
   registerIpc();
   trace('creating window');
@@ -1068,6 +1364,7 @@ app.whenReady().then(async () => {
 });
 
 app.on('before-quit', () => {
+  aiBridge?.dispose();
   void filesBridge?.dispose();
   void studioBridge?.dispose();
 });

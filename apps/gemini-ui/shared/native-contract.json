@@ -33,7 +33,14 @@
     "storageVolumes": "knoux:storage:v1:volumes",
     "storageHistory": "knoux:storage:v1:history",
     "storageAnalysis": "knoux:storage:v1:analysis",
-    "storageDuplicates": "knoux:storage:v1:duplicates"
+    "storageDuplicates": "knoux:storage:v1:duplicates",
+    "aiStatus": "knoux:ai:v1:status",
+    "aiVerify": "knoux:ai:v1:verify",
+    "aiConfigure": "knoux:ai:v1:configure",
+    "aiClear": "knoux:ai:v1:clear",
+    "aiChat": "knoux:ai:v1:chat",
+    "aiCancel": "knoux:ai:v1:cancel",
+    "aiEvent": "knoux:ai:v1:event"
   },
   "capabilities": {
     "bridge.status": {
@@ -215,6 +222,42 @@
       "title": "Bounded byte-exact duplicate verification",
       "mode": "read-only",
       "channel": "knoux:storage:v1:duplicates"
+    },
+    "ai.status": {
+      "id": "ai.status",
+      "title": "NVIDIA NIM assistant status",
+      "mode": "read-only",
+      "channel": "knoux:ai:v1:status"
+    },
+    "ai.verify": {
+      "id": "ai.verify",
+      "title": "Verify an NVIDIA NIM key",
+      "mode": "network",
+      "channel": "knoux:ai:v1:verify"
+    },
+    "ai.configure": {
+      "id": "ai.configure",
+      "title": "Store an NVIDIA NIM key with Windows DPAPI",
+      "mode": "user-initiated",
+      "channel": "knoux:ai:v1:configure"
+    },
+    "ai.clear": {
+      "id": "ai.clear",
+      "title": "Remove the stored NVIDIA NIM key",
+      "mode": "user-initiated",
+      "channel": "knoux:ai:v1:clear"
+    },
+    "ai.chat": {
+      "id": "ai.chat",
+      "title": "Streaming NVIDIA NIM chat completion",
+      "mode": "network",
+      "channel": "knoux:ai:v1:chat"
+    },
+    "ai.cancel": {
+      "id": "ai.cancel",
+      "title": "Cancel an in-flight assistant answer",
+      "mode": "user-initiated",
+      "channel": "knoux:ai:v1:cancel"
     }
   },
   "windowActions": [

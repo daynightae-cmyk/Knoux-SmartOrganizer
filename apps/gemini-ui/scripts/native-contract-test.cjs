@@ -32,11 +32,19 @@ assert(preload.includes("exposeInMainWorld(\n  'knouxShell'") || preload.include
 assert(!preload.includes('exposeInMainWorld(\'knouxNode\''), 'no second raw bridge');
 assert(!preload.includes('ipcRenderer.send('), 'preload must not expose send');
 assert(contract.channels.studioEvent === 'knoux:studio:v1:event', 'studio event channel is fixed');
+assert(contract.channels.aiEvent === 'knoux:ai:v1:event', 'AI event channel is fixed');
 const eventSubscriptions = preload.match(/ipcRenderer\.on\(/g) || [];
-assert(eventSubscriptions.length === 1 && preload.includes('ipcRenderer.on(CHANNELS.studioEvent'), 'only the fixed Studio event channel is subscribed');
+assert(
+  eventSubscriptions.length === 2 &&
+    preload.includes('ipcRenderer.on(CHANNELS.studioEvent') &&
+    preload.includes('ipcRenderer.on(CHANNELS.aiEvent'),
+  'only the fixed Studio and AI event channels are subscribed'
+);
 const shellBlock = preload.slice(preload.indexOf("'knouxShell'"), preload.indexOf("'knouxStudioV1'"));
 assert(!shellBlock.includes('onEvent') && !shellBlock.includes('ipcRenderer.on'), 'platform v1 exposes no event stream');
 assert(!preload.includes('ipcRenderer.invoke(CHANNELS.studioEvent'), 'studio events are receive-only');
+assert(!preload.includes('ipcRenderer.invoke(CHANNELS.aiEvent'), 'AI events are receive-only');
+assert(!preload.includes('ipcRenderer.send('), 'preload exposes no unsolicited IPC send');
 assert(!/require\(['"](?:node:)?(fs|child_process|path|os)['"]\)/.test(preload), 'preload has no Node filesystem/process module');
 assert(main.includes('contextIsolation: true'), 'main enables contextIsolation');
 assert(main.includes('sandbox: true'), 'main enables sandbox');
