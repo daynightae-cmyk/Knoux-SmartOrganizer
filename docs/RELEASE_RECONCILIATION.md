@@ -1,8 +1,15 @@
 # Release Reconciliation — branch dispositions
 
-Date: 2026-12-07
+Dates: 2026-12-07 (first pass) · 2026-12-09 (closure pass)
 Executor: KNOUX MAX
-Scope: every local branch that carried work not already present in `origin/main` at `2a94288`.
+Scope: every branch — local or on `origin` — that carried work not already present in `origin/main`.
+
+**Closure state (2026-12-09): every branch listed below is dispositioned inside
+`main`'s history.** The four branches that still had unique commits after the
+first pass were recorded with `-s ours` merge commits (`862a5c4`, `869c0d7`,
+`b9ad8cf`, `d8f7b73`), so their provenance is in `main` while their content
+stays published and retrievable on `origin`. No branch, stash, worktree or
+evidence file was deleted, reset, force-pushed or rewritten.
 
 ## Method
 
@@ -17,6 +24,27 @@ Scope: every local branch that carried work not already present in `origin/main`
    them.
 
 ## Dispositions
+
+### Final table (verified against `main` at `6ee8386`, 2026-12-09)
+
+| Branch | Tip | Unique commits vs `main` | Disposition |
+|---|---|---:|---|
+| `feat/gemini-ui-foundation-20261025` | `98a9ec5` | 0 (merged as `b90ce9d`) | **Merged** into the release line with `-X ours`. See below. |
+| `feat/visual-finalization-20261025` | `13ff226` | 0 | Already fully merged upstream (PR #8). No action. |
+| `fix/lint-scope-apps` | `6f2ef5c` | 0 | Merged upstream (PR #10). No action. |
+| `feat/studio-organization-workspace-20261023` | `1289529` | 0 (recorded as `bf7b213`) | **Recorded** with `-s ours`; content superseded by main's native Studio. |
+| `feat/studio-qoder-recovery-20261023` | `6074d0e` | 0 (merged as `f786b5e`) | **Merged**; the one diagnostics hunk it carried is in main, and the `clickEvidence` scoping it introduced was repaired in `9a61942`. |
+| `feat/studio-real-folder-library-20261023` | `4f1bc53` | 0 | Already merged. No action. |
+| `traycer/knoux-smartorganizer-radiant-hawk` | `adbc8eb` | 0 | Superseded. No action. |
+| `traycer/knoux-smartorganizer-ripe-lemur` | `de1f204` | 0 | Superseded. No action. |
+| `traycer/knoux-smartorganizer-witty-wombat` | `7ded982` | 0 | Superseded. No action. |
+| `release/visual-to-production-20261207` | `79ad423` | 0 | The release line that carried the visual work into main. No action. |
+| `archive/studio-visual-evidence-20261023` | `eb02c1d` | 1 | **Recorded** with `-s ours` (`862a5c4`); unverified 2026-10-23 evidence, superseded by the measured sweep. |
+| `feat/final-windows-production-distribution` | `ff8a496` | 1 | **Recorded** with `-s ours` (`869c0d7`); all 47 files present in main and newer there. |
+| `feat/local-utility-suite` | `85adea3` | 7 | **Recorded** with `-s ours` (`b9ad8cf`); its service is in main with two later corrections. |
+| `feat/smartorganizer-tailadmin-unified-shell-20260925` | `5d0fdea` | 4 | **Recorded** with `-s ours` (`d8f7b73`); all 37 files present in main and newer there. |
+
+### First-pass table (2026-12-07, against `origin/main` at `2a94288`)
 
 | Branch | Tip | Unique vs `origin/main` | Disposition |
 |---|---|---|---|
@@ -127,3 +155,72 @@ Added to the release tree by the gemini merge. It currently excludes
 renderer has its own toolchain. Phase 1 extends this file with the root test
 timeout, hook timeout and pool settings needed to remove the two local
 timeout failures.
+
+---
+
+# Closure pass — 2026-12-09
+
+`git fetch --all --prune` found no new remote commits: `origin/main` and the
+local `main` both pointed at `6ee8386`. Every branch was then re-measured
+against `main` with `git rev-list --count main..<branch>` and
+`git diff --name-status main...<branch>`.
+
+## Branches that still had unique commits
+
+| Branch | `rev-list --count main..<branch>` | What the branch actually adds |
+|---|---:|---|
+| `archive/studio-visual-evidence-20261023` | 1 | Seven PNG captures and the `visual-acceptance.json` of 2026-10-23 — explicitly unverified evidence that was published as an archive. |
+| `feat/final-windows-production-distribution` | 1 | The first Windows distribution pass: installer/reinstall/visual smokes, the artifact manifest generator, the Authenticode verifier and the user documentation set. |
+| `feat/local-utility-suite` | 7 | `electron/advanced-local-services.cjs`, its contract test, the packaged-smoke coverage and the CI job for it. |
+| `feat/smartorganizer-tailadmin-unified-shell-20260925` | 4 | The first unified workspace shell: `src/shell/*`, `src/state/*`, `src/lib/pages.ts`, the shell pages and `tests/shell-workspace.test.ts`. |
+
+## Why every one of them is recorded and not content-merged
+
+1. **`archive/studio-visual-evidence-20261023`** — its `visual-acceptance.json`
+   is a strict subset of the current one and its PNGs are the 2026-10-23
+   captures of scenarios that main has since re-measured. A content merge would
+   replace newer measured evidence with older unverified bytes. Recorded with
+   `-s ours` as `862a5c4`; the archive stays published on
+   `origin/archive/studio-visual-evidence-20261023`.
+2. **`feat/final-windows-production-distribution`** — every one of its 47 files
+   is present in main and newer there (`docs/evidence/{FINAL_ARTIFACT_MANIFEST,
+   code-signing, defender-scan, dependency-audit, reinstall-smoke,
+   visual-acceptance}.json`, the 13 user documents, the four release scripts,
+   `electron/main.cjs`, `electron/preload.cjs`, `electron/settings.cjs`,
+   `package.json`, `shared/settings-defaults.json`, `src/App.tsx`,
+   `src/index.css`, `src/locales.ts`, `src/vite-env.d.ts`,
+   `tests/settings.test.ts`). Recorded with `-s ours` as `869c0d7`.
+3. **`feat/local-utility-suite`** — the only file with a real delta is
+   `electron/advanced-local-services.cjs`, and main's copy is the corrected
+   one: it keeps a measured `reclaimableBytes` of zero for hard-link groups
+   instead of replacing it with a naive estimate, and `diskPressure` accepts
+   both the normalized provider shape and the raw CIM shape. The packaged
+   smoke on main exercises this service. Recorded with `-s ours` as `b9ad8cf`.
+4. **`feat/smartorganizer-tailadmin-unified-shell-20260925`** — all 37 files it
+   adds are present in main (`docs/SMARTORGANIZER-SHELL-{ARCHITECTURE,BASELINE,
+   CLOSURE}.md`, `docs/THIRD_PARTY_UI_SOURCES.md`, the whole `src/shell/*`
+   tree, `src/state/*`, `src/lib/{pages,icons,search,smartscan,format,guards}.ts`,
+   `src/components/common.tsx`, `src/components/tools/*`, the six `src/pages/*`
+   it introduced and `tests/shell-workspace.test.ts`), and main's Aurora glass
+   shell, cinematic entry ritual and measured native bridges replaced that
+   first implementation. Recorded with `-s ours` as `d8f7b73`.
+
+## The one real defect this pass found
+
+`feat/studio-qoder-recovery-20261023` was merged as `f786b5e`, and the hunk it
+carried into `scripts/studio-workspace-smoke.cjs` left the native picker
+click-evidence read inside a `try` while the trusted-click assertion that
+consumes it stayed outside — `clickEvidence` was a `const` in the wrong scope.
+`eslint --max-warnings=0` rejected the file (`'clickEvidence' is not defined`),
+which is a red gate on `main`. Repaired in `9a61942`: the evidence is read into
+a variable declared before the `try`, and the assertion runs after it, so a
+failed read is still reported as `native-click-evidence-unavailable` and still
+fails the smoke with the same `Blocked` message the upstream branch used.
+
+## Gates measured in this pass
+
+| Gate | Command | Result |
+|---|---|---|
+| TypeScript | `npm run check` | PASS |
+| Lint | `npm run lint` | PASS (after `9a61942`) |
+| Tests | `npm test` | PASS — 426 tests across 33 files |
