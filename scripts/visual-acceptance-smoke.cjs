@@ -250,6 +250,22 @@ async function main() {
           }
         }
       }
+      // Service Commander is a measured register. An empty table with a correct
+      // layout proves nothing, and the page's one safety claim — that a
+      // protected service offers no control — is a claim a screenshot cannot
+      // verify on its own. Both are graded here.
+      if (!wrongWorld && scenario.page === 'services') {
+        if (!(scenario.serviceRows >= 5)) failures.push(`${scenario.name}: the service register rendered ${scenario.serviceRows ?? 0} rows; a populated capture needs at least 5.`);
+        if (scenario.requiresInspector && !scenario.serviceInspectorOpen) failures.push(`${scenario.name}: the service inspector did not open (${scenario.serviceRows ?? 0} rows were rendered).`);
+        if (!(scenario.serviceFilterPills >= 5)) failures.push(`${scenario.name}: the register shows ${scenario.serviceFilterPills ?? 0} filter pills; the measured facets are five.`);
+        // The page's one safety promise: a protected service is readable but
+        // refuses every change. A capture that shows the refusal sentence and a
+        // live action button together would mean the guard lives only in prose.
+        if (scenario.requiresProtectedRefusal) {
+          if (!scenario.serviceProtectedRefusal) failures.push(`${scenario.name}: no protected service was selected, so the refusal path was not exercised.`);
+          if (scenario.serviceActionButtons > 0) failures.push(`${scenario.name}: the protected service still offered ${scenario.serviceActionButtons} action button(s).`);
+        }
+      }
       // Flow Studio is a four-panel editor. A capture that only proves the
       // twelve cards still drew is the old Automation page, so each panel and
       // the draft canvas are required, and an opened preview must be a native

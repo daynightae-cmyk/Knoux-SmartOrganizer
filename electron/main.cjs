@@ -1198,6 +1198,16 @@ const LIVE_STAGE_WAITS = [
   { selector: '.svc-card', min: 12, ms: 45000 }
 ];
 
+/**
+ * Service Commander waits for the measured register itself, not just the stage
+ * shell: the page is only ready when the engine has returned rows, so a capture
+ * cannot record an empty table and call it a layout.
+ */
+const SERVICES_WAITS = [
+  { selector: '.stage[data-world="services"][data-stage-state="ready"]', min: 1, ms: 120000 },
+  { selector: '.svcreg__row', min: 1, ms: 60000 }
+];
+
 /** The preview panel, after a card has been opened by the prepare script. */
 const PREVIEW_WAITS = [
   { selector: '.svc-preview__panel', min: 1, ms: 20000 },
@@ -1339,7 +1349,11 @@ async function captureVisualEvidence(outputDirectory) {
     { name: 'en-startup-1366x768', locale: 'en', page: 'startup', width: 1366, height: 768, waits: LIVE_STAGE_WAITS },
     { name: 'en-system-1366x768', locale: 'en', page: 'system', width: 1366, height: 768, waits: LIVE_STAGE_WAITS },
     { name: 'en-repair-1366x768', locale: 'en', page: 'repair', width: 1366, height: 768, waits: WORLD_WAITS },
-    { name: 'en-services-1366x768', locale: 'en', page: 'services', width: 1366, height: 768, waits: LIVE_STAGE_WAITS },
+    { name: 'en-services-1366x768', locale: 'en', page: 'services', width: 1366, height: 768, waits: SERVICES_WAITS },
+    { name: 'ar-services-1366x768', locale: 'ar', page: 'services', width: 1366, height: 768, waits: SERVICES_WAITS },
+    { name: 'en-services-light-1366x768', locale: 'en', page: 'services', theme: 'light', width: 1366, height: 768, waits: SERVICES_WAITS },
+    { name: 'en-services-inspector-1366x768', locale: 'en', page: 'services', width: 1366, height: 768, waits: SERVICES_WAITS, requiresInspector: true, scrollTo: '.svcinsp' },
+    { name: 'en-services-protected-1366x768', locale: 'en', page: 'services', width: 1366, height: 768, waits: SERVICES_WAITS, requiresInspector: true, requiresProtectedRefusal: true, prepare: 'var p=Array.from(document.querySelectorAll(".svcreg__bar .world-control-group button")).find(function(b){ return b.getAttribute("aria-pressed")!=="true" && /Protected|محمية/.test(b.textContent||""); }); if(p) p.click();', interact: 'var r=document.querySelector(".svcreg__row"); if(r) r.click();', scrollTo: '.svcinsp' },
     { name: 'en-network-1366x768', locale: 'en', page: 'network', width: 1366, height: 768, waits: LIVE_STAGE_WAITS },
     { name: 'en-hardware-1366x768', locale: 'en', page: 'hardware', width: 1366, height: 768, waits: LIVE_STAGE_WAITS },
     { name: 'ar-startup-1366x768', locale: 'ar', page: 'startup', width: 1366, height: 768, waits: LIVE_STAGE_WAITS },
@@ -1955,6 +1969,17 @@ async function captureVisualEvidence(outputDirectory) {
             // screenshot of the Applications world with no rows is not a populated
             // capture, and the report has to say so.
             rows: document.querySelectorAll('.appx__row').length,
+            // Service Commander evidence: the register is the measurement, so how
+            // many measured rows it drew, whether the inspector is open on a real
+            // service, and whether a protected service still offers a control are
+            // all recorded. A screenshot of an empty register is not a capture of
+            // the register; buttons on a protected service are the defect the
+            // product refuses.
+            serviceRows: document.querySelectorAll('.svcreg__row').length,
+            serviceInspectorOpen: !!document.querySelector('.svcinsp:not(.svcinsp--empty)'),
+            serviceActionButtons: document.querySelectorAll('.svcinsp__buttons button, .svcinsp__confirmrow button').length,
+            serviceProtectedRefusal: !!document.querySelector('.svcinsp__hint--warn'),
+            serviceFilterPills: document.querySelectorAll('.svcreg__bar .world-control-group button').length,
             nativeIcons: document.querySelectorAll('.appx-icon--img').length,
             dossierOpen: !!document.querySelector('.appx__dossier:not(.appx__dossier--empty)'),
             deckPresent: !!document.querySelector('.appx__deck'),
