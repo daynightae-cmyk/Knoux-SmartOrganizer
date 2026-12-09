@@ -385,14 +385,15 @@ async function nativeClick(ctx, selector, text, directory, kind) {
     ctx.report.actions.push({ action: 'native-click-instrumentation-unavailable', kind, message: error.message });
   }
   await click(ctx, selector, text);
+  let clickEvidence = null;
   try {
-    const clickEvidence = await ctx.page.eval('window.__knouxNativeClickEvidence || []');
+    clickEvidence = await ctx.page.eval('window.__knouxNativeClickEvidence || []');
     ctx.report.actions.push({ action: 'native-trigger-dom-evidence', kind, clickEvidence });
   } catch (error) {
     ctx.report.actions.push({ action: 'native-click-evidence-unavailable', kind, message: error.message });
-  if (!clickEvidence.length || !clickEvidence[0].trusted) {
-    throw new Blocked('The CDP mouse interaction did not deliver a trusted DOM click to the Studio button.');
   }
+  if (!Array.isArray(clickEvidence) || !clickEvidence.length || !clickEvidence[0].trusted) {
+    throw new Blocked('The CDP mouse interaction did not deliver a trusted DOM click to the Studio button.');
   }
   await helper(ctx, directory, kind);
   await wait(ctx, `Real ${kind} authorization for exact fixture root`, async () => {
