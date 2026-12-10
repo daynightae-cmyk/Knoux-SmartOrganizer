@@ -3,6 +3,14 @@
 Curated evidence for the secure, read-only Gemini native platform. Nothing here
 claims a section engine is connected.
 
+**Refreshed 2026-12-10**: the live smoke and the 14-route sweep were re-run
+after the Service Commander was rewired to the measured `Win32_Service`
+inventory. `sweep-services.png` now shows the measured ribbon of this machine
+(`Measured on this device · Win32_Service · read-only`) instead of the seeded
+constants that the 2026-10-25 closure captures documented. The historical
+October dossier lives in `../closure-20261025/` and is marked superseded by its
+`PROVENANCE.md`.
+
 | File | Proof |
 |---|---|
 | `native-smoke-dev.json` | Real Electron 43.4.1 renderer -> sandboxed preload -> fixed IPC -> reused `windows-providers.cjs`; complete measured system summary and 271-service summary; CSP meta; no Node globals; window-control toggle. |

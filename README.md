@@ -1,6 +1,21 @@
 # KNOuX SmartOrganizer
 
-> **Shipping UI (2026-12-08):** the product interface is `apps/gemini-ui` — the owner's month-long command-centre app. The root renderer described in this document is the legacy shell; its Electron native providers are reused by the Gemini app, but the legacy renderer is no longer the release surface. Launch the product with `npm run app:start`, or open `release/win-unpacked/KNOuX SmartOrganizer.exe`.
+> **Shipping UI (2026-12-08):** the product interface is `apps/gemini-ui` — the owner's month-long command-centre app. The root renderer described in this document is the legacy shell; its Electron native providers are reused by the Gemini app, but the legacy renderer is no longer the release surface. Launch the product with `npm run app:start`.
+>
+> **Two renderers, two artifact paths (2026-12-10).** This repository carries
+> both surfaces and each one packages into its own folder, so a build can
+> never overwrite the other:
+>
+> | Surface | Build | Packaged executable |
+> |---|---|---|
+> | Gemini renderer (`apps/gemini-ui`) — the shipping interface | `npm run app:build` | `npm run app:pack` → `release/gemini/win-unpacked/KNOuX SmartOrganizer.exe` |
+> | Root SmartOrganizer renderer — the legacy shell, the one the CI release workflow verifies | `npm run build` | `npm run desktop:pack` → `release/win-unpacked/KNOuX SmartOrganizer.exe` |
+>
+> Current visual evidence: `docs/evidence/visual-acceptance/` for the root
+> renderer, `apps/gemini-ui/visual-evidence/platform-00/` for the Gemini
+> renderer. The 2026-10-25 Gemini closure captures under
+> `apps/gemini-ui/visual-evidence/closure-20261025/` are historical and
+> superseded — see their `PROVENANCE.md`.
 
 KNOuX SmartOrganizer is a **local-first Windows desktop utility**. It uses a single Electron main process, a narrowly scoped preload bridge, and a React/Vite renderer. The renderer cannot run commands or access Node.js directly.
 
@@ -67,8 +82,9 @@ npm run desktop:dev
 ## Windows artifacts
 
 ```powershell
-npm run desktop:pack  # creates release/win-unpacked
-npm run desktop:dist  # creates release/KNOuX-SmartOrganizer-Setup-x64.exe
+npm run desktop:pack  # root renderer → release/win-unpacked
+npm run desktop:dist  # root renderer → release/KNOuX-SmartOrganizer-Setup-x64.exe
+npm run app:pack      # Gemini renderer → release/gemini/win-unpacked
 npm run verify:release
 ```
 

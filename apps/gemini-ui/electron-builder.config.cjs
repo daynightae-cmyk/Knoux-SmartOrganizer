@@ -13,9 +13,10 @@ module.exports = {
   electronVersion: '43.8.3',
   npmRebuild: false,
   directories: {
-    // The product release lives at the repository root so the familiar
-    // `release/win-unpacked/KNOuX SmartOrganizer.exe` is the Gemini UI.
-    output: '../../release',
+    // The Gemini renderer packages into its own folder so it can never
+    // overwrite the root SmartOrganizer build that the CI release workflow
+    // verifies at `release/win-unpacked`.
+    output: '../../release/gemini',
   },
   files: [
     'dist/**/*',

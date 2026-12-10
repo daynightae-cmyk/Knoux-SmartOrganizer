@@ -12,10 +12,13 @@
 
 const path = require('node:path');
 const fs = require('node:fs');
+const { isProtectedService } = require('./protected-services.cjs');
 
 const PROVIDER_RELATIVE = path.resolve(__dirname, '..', '..', '..', '..', 'electron', 'windows-providers.cjs');
 const MAX_SERVICE_SUMMARY_TIMEOUT_MS = 30000;
 const MAX_SYSTEM_SUMMARY_TIMEOUT_MS = 30000;
+const MAX_SERVICE_ROWS = 400;
+const MAX_SERVICE_RELATIONS = 12;
 
 let cachedProvider = null;
 let cachedProviderPath = null;
@@ -87,6 +90,7 @@ function fixtureServicesSummary() {
     manual: 0,
     disabled: 0,
     protectedCount: null,
+    services: [],
     provider: 'DEVELOPMENT FIXTURE — no Windows service query',
   };
 }
@@ -222,15 +226,36 @@ async function readServicesSummary({ isPackaged, env }) {
       automatic: 0,
       manual: 0,
       disabled: 0,
-      protectedCount: null,
+      protectedCount: 0,
       provider: 'Win32_Service',
     };
+    const rows = [];
     for (const service of services) {
       if (service.running) counts.running += 1;
       if (service.state === 'Stopped') counts.stopped += 1;
       if (service.startupType === 'automatic') counts.automatic += 1;
       if (service.startupType === 'manual') counts.manual += 1;
       if (service.startupType === 'disabled') counts.disabled += 1;
+      const protectedService = isProtectedService(service.name);
+      if (protectedService) counts.protectedCount += 1;
+      if (rows.length < MAX_SERVICE_ROWS) {
+        rows.push({
+          name: service.name || '',
+          displayName: service.displayName || service.name || '',
+          description: service.description || '',
+          state: service.state || 'Unknown',
+          running: Boolean(service.running),
+          startupType: service.startupType || 'unknown',
+          delayedAuto: Boolean(service.delayedAuto),
+          account: service.account || '',
+          executablePath: service.binaryPath || '',
+          processId: typeof service.processId === 'number' ? service.processId : null,
+          dependencies: Array.isArray(service.dependencies)
+            ? service.dependencies.filter(Boolean).slice(0, MAX_SERVICE_RELATIONS)
+            : [],
+          protected: protectedService,
+        });
+      }
     }
     return {
       status: 'complete',
@@ -242,10 +267,10 @@ async function readServicesSummary({ isPackaged, env }) {
         provider: 'Win32_Service',
         mode: 'measured',
         observedAt: nowIso(),
-        coverage: 'full',
+        coverage: rows.length < services.length ? 'partial' : 'full',
         permissions: ['read-only'],
       },
-      data: counts,
+      data: { ...counts, services: rows },
     };
   } catch (error) {
     return {

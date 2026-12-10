@@ -6,7 +6,7 @@
  * bridge panel and asserts the security envelope.
  *
  *   npm run desktop:smoke             # project Electron + built dist
- *   npm run desktop:packaged-smoke    # release/win-unpacked executable
+ *   npm run desktop:packaged-smoke    # release/gemini/win-unpacked executable
  */
 
 const path = require('node:path');
@@ -53,11 +53,12 @@ function fail(message) {
 function resolvePackagedExe() {
   const candidates = [
     ...(packagedDir ? [path.resolve(packagedDir)] : []),
+    path.join(appRoot, '..', '..', 'release', 'gemini', 'win-unpacked'),
     path.join(appRoot, 'release-gemini', 'win-unpacked'),
     path.join(appRoot, 'release', 'win-unpacked'),
   ];
   const dir = candidates.find((candidate) => fs.existsSync(candidate));
-  if (!dir) fail('release-gemini/win-unpacked is missing; run npm run desktop:pack first.');
+  if (!dir) fail('release/gemini/win-unpacked is missing; run npm run desktop:pack first.');
   const exe = fs.readdirSync(dir).find((entry) => entry.toLowerCase().endsWith('.exe') && !/uninstall/i.test(entry));
   if (!exe) fail('No packaged executable found in the packaged output directory.');
   return path.join(dir, exe);

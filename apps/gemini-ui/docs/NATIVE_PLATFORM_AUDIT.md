@@ -170,15 +170,19 @@ Screenshots: `native-bridge-packaged.png`, `native-bridge-packaged-light.png`, `
 rename while a local file watcher held newly extracted Electron files. The same
 config built and ran successfully from `%TEMP%\knoux-gemini-release`. Use
 `npm run desktop:pack:temp` in this environment; `npm run desktop:pack` writes to
-`release-gemini/` on a machine without that watcher lock. No app code is affected.
+`release/gemini/win-unpacked/` (its own folder, so it can never overwrite the
+root SmartOrganizer build that the CI release workflow verifies). No app code
+is affected.
 
 ### 5.4 Visual regression
 
 The platform additions do not alter route layouts. The browser preview still shows
 the honest "Visual preview — engine not connected" footer; only the Electron
 client can show "Native bridge v1 · read-only". The native panel is read-only and
-bounded. The full 14-route visual evidence remains under
-`visual-evidence/closure-20261025/`.
+bounded. The current 14-route visual evidence lives under
+`visual-evidence/platform-00/` (refreshed 2026-12-10); the October closure
+dossier under `visual-evidence/closure-20261025/` is the historical record of
+the pre-bridge preview and is marked superseded by its `PROVENANCE.md`.
 
 **Interactive folder picker:** the capability is implemented with a native folder
 dialog, but an OS-level picker cannot be truthfully automated in the smoke without

@@ -160,6 +160,21 @@ export interface SystemSummaryData {
   degradationReason?: string;
 }
 
+export interface ServiceRowData {
+  name: string;
+  displayName: string;
+  description: string;
+  state: string;
+  running: boolean;
+  startupType: string;
+  delayedAuto: boolean;
+  account: string;
+  executablePath: string;
+  processId: number | null;
+  dependencies: string[];
+  protected: boolean;
+}
+
 export interface ServicesSummaryData {
   total: number;
   running: number;
@@ -167,7 +182,8 @@ export interface ServicesSummaryData {
   automatic: number;
   manual: number;
   disabled: number;
-  protectedCount: number;
+  protectedCount: number | null;
+  services?: ServiceRowData[];
   provider: string;
 }
 

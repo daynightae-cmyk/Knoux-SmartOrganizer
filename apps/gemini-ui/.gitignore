@@ -7,7 +7,9 @@ coverage/
 .env*
 !.env.example
 
-# Local visual-capture debug artifacts — curated evidence lives in visual-evidence/closure-20261025/final
+# Local visual-capture debug artifacts — current curated evidence lives in
+# visual-evidence/platform-00/; visual-evidence/closure-20261025/ is the
+# historical October dossier (superseded, see its PROVENANCE.md)
 visual-evidence/closure-20261025/audit/
 screenshot_*.png
 test_screenshot.png

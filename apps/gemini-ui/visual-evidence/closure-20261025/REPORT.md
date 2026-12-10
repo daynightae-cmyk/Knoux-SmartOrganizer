@@ -1,5 +1,13 @@
 # KNOuX Gemini UI — Visual Closure Dossier
 
+> **Historical record — superseded evidence (audited 2026-12-10).**
+> These captures document the Gemini renderer as it stood on 2026-10-25, when
+> the native engine was not connected and the visible numbers were seeded
+> constants rather than measurements. They do not represent the current
+> visuals or the current data. Read
+> [`PROVENANCE.md`](./PROVENANCE.md) for the per-capture verdict and for the
+> current evidence locations.
+
 **Date:** 2026-10-25  
 **Branch:** `feat/gemini-ui-foundation-20261025`  
 **Scope:** the standalone Gemini renderer (`apps/gemini-ui`) — 14 routes, desktop-first  

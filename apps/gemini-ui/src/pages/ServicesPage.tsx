@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Cog,
   Search,
@@ -47,17 +47,15 @@ import {
 } from 'lucide-react';
 
 import {
-  SERVICE_COMMANDER_METRICS,
+  SERVICE_COMMANDER_METRIC_CARDS,
   SERVICE_NAVIGATION_CARDS,
-  INITIAL_SERVICES_REGISTER,
-  INITIAL_ACTIVITY_LOGS,
-  INITIAL_DEPENDENCY_GRAPH_NODES,
   WindowsServiceItem,
   RecentServiceActivityRecord,
   StartupType,
   ServiceStatus,
   DependencyGraphNode
 } from '../lib/services-inventory';
+import { useServicesNative } from '../services/useServicesNative';
 import { ServicesWorkspaces } from '../components/services/ServicesWorkspaces';
 import { DesignPreviewModal } from '../components/common/DesignPreviewModal';
 import { KNOuXTitleBar, KNOuXSidebar } from '../components/shell/KNOuXShellComponents';
@@ -68,9 +66,33 @@ interface ServicesPageProps {
   onNavigateSection?: (section: string) => void;
 }
 
+/**
+ * Shown when the read-only provider did not answer. It carries no service
+ * data at all — every field states that nothing was measured.
+ */
+const NO_MEASURED_SERVICE: WindowsServiceItem = {
+  name: '—',
+  displayName: 'No measured service selected',
+  status: 'Stopped',
+  startupType: 'Unknown',
+  account: 'Not available',
+  dependencies: [],
+  dependents: [],
+  executablePath: 'Not available',
+  isProtected: false,
+  managementRights: 'Read-only — service control is not exposed by this surface',
+  description: 'The read-only service provider did not return a measured inventory for this machine.'
+};
+
 export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
   const { navigateTo, isActive, isArabic, toggleLocale } = useNavigation();
-  // Selected service (defaulting to WinDefend as shown in reference screenshot)
+
+  // Measured inventory: every service row and every count comes from the
+  // read-only native provider. There is no seeded fallback.
+  const servicesNative = useServicesNative();
+
+  // Selected service (WinDefend when the machine reports it, else the first
+  // measured row).
   const [selectedServiceName, setSelectedServiceName] = useState<string>('WinDefend');
 
   // Filter state
@@ -82,10 +104,16 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Live state of services register
-  const [servicesList, setServicesList] = useState<WindowsServiceItem[]>(INITIAL_SERVICES_REGISTER);
+  const [servicesList, setServicesList] = useState<WindowsServiceItem[]>([]);
 
-  // Recent activity logs
-  const [activityLogs, setActivityLogs] = useState<RecentServiceActivityRecord[]>(INITIAL_ACTIVITY_LOGS);
+  // Recent activity: only this session's preview changes are recorded here.
+  const [activityLogs, setActivityLogs] = useState<RecentServiceActivityRecord[]>([]);
+
+  // Keep the register in step with a fresh measurement without discarding the
+  // session preview overlay before the next read.
+  useEffect(() => {
+    setServicesList(servicesNative.rows);
+  }, [servicesNative.rows]);
 
   // Active modal
   const [activeModal, setActiveModal] = useState<
@@ -114,9 +142,32 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
     return (
       servicesList.find(s => s.name === selectedServiceName) ||
       servicesList.find(s => s.name === 'WinDefend') ||
-      servicesList[0]
+      servicesList[0] ||
+      NO_MEASURED_SERVICE
     );
   }, [servicesList, selectedServiceName]);
+
+  // Status ribbon values: measured counts, or an explicit unavailable state.
+  const metricCards = useMemo(() => {
+    const counts = servicesNative.counts;
+    return SERVICE_COMMANDER_METRIC_CARDS.map(card => ({
+      ...card,
+      count: counts ? (counts[card.id as keyof typeof counts] as number | undefined) ?? null : null
+    }));
+  }, [servicesNative.counts]);
+
+  const measuredCounts = servicesNative.counts;
+
+  // Measured pill counts. A missing measurement renders as an em dash.
+  const pillCounts = {
+    all: measuredCounts?.total ?? null,
+    running: measuredCounts?.running ?? null,
+    stopped: measuredCounts?.stopped ?? null,
+    automatic: measuredCounts?.automatic ?? null,
+    manual: measuredCounts?.manual ?? null,
+    disabled: measuredCounts?.disabled ?? null,
+    protected: measuredCounts?.protectedCount ?? null
+  };
 
   // Filtered services
   const filteredServices = useMemo(() => {
@@ -141,23 +192,22 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
     });
   }, [servicesList, activeFilterKey, searchQuery]);
 
-  // Dependency graph nodes for the selected service
+  // Dependency graph nodes for the selected service — derived from the
+  // measured dependency relations of this machine.
   const dependencyNodes = useMemo(() => {
-    if (INITIAL_DEPENDENCY_GRAPH_NODES[currentService.name]) {
-      return INITIAL_DEPENDENCY_GRAPH_NODES[currentService.name];
-    }
-    // Dynamic fallback for any service
+    const statusByName = new Map(servicesList.map(item => [item.name, item.status]));
+    const statusOf = (name: string): ServiceStatus => statusByName.get(name) || 'Stopped';
     const nodes: DependencyGraphNode[] = [
       { id: currentService.name, name: currentService.name, role: 'selected', status: currentService.status }
     ];
     currentService.dependencies.forEach(dep => {
-      nodes.push({ id: dep, name: dep, role: 'dependency', status: 'Running' });
+      nodes.push({ id: dep, name: dep, role: 'dependency', status: statusOf(dep) });
     });
     currentService.dependents.forEach(dep => {
-      nodes.push({ id: dep, name: dep, role: 'dependent', status: 'Running' });
+      nodes.push({ id: dep, name: dep, role: 'dependent', status: statusOf(dep) });
     });
     return nodes;
-  }, [currentService]);
+  }, [currentService, servicesList]);
 
   const handleApplyChange = (
     updated: Partial<WindowsServiceItem>,
@@ -269,7 +319,7 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
              TOP STATUS RIBBON (6 METRICS CARDS)
              ========================================================================= */}
           <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-            {SERVICE_COMMANDER_METRICS.map(card => {
+            {metricCards.map(card => {
               const isSelected = activeFilterKey === card.filterKey;
               return (
                 <button
@@ -292,7 +342,7 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                   <div>
                     <span className="text-[10.5px] text-slate-400 block truncate">{card.title}</span>
                     <span className="text-[17px] font-bold text-slate-100 font-mono leading-none mt-0.5 block">
-                      {card.count}
+                      {card.count === null ? '—' : card.count}
                     </span>
                   </div>
                 </button>
@@ -300,10 +350,37 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
             })}
           </section>
 
+          {/* Measurement provenance — states where the ribbon numbers come from */}
+          <div className="flex items-center gap-2 text-[10.5px] text-slate-400 shrink-0">
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                servicesNative.mode === 'measured'
+                  ? 'bg-emerald-400'
+                  : servicesNative.mode === 'loading'
+                  ? 'bg-amber-400 animate-pulse'
+                  : 'bg-rose-400'
+              }`}
+            />
+            {servicesNative.mode === 'measured' ? (
+              <span>
+                {isArabic
+                  ? `مقاس على هذا الجهاز · ${servicesNative.provider ?? 'Win32_Service'} · قراءة فقط · ${servicesNative.observedAt ?? ''}`
+                  : `Measured on this device · ${servicesNative.provider ?? 'Win32_Service'} · read-only · ${servicesNative.observedAt ?? ''}`}
+              </span>
+            ) : servicesNative.mode === 'loading' ? (
+              <span>{isArabic ? 'جارٍ قياس خدمات ويندوز…' : 'Measuring Windows services…'}</span>
+            ) : (
+              <span className="text-rose-300">
+                {isArabic
+                  ? `غير متاح — ${servicesNative.reason ?? 'المزود للقراءة فقط لم يجب.'}`
+                  : `Unavailable — ${servicesNative.reason ?? 'The read-only provider did not answer.'}`}
+              </span>
+            )}
+          </div>
+
           {/* =========================================================================
              MAIN MIDDLE REGION: SERVICE REGISTER & MATRIX (LEFT) + INSPECTOR (RIGHT)
-             ========================================================================= */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 grid-rows-1 gap-2.5 flex-1 min-h-0">
+             ========================================================================= */}          <section className="grid grid-cols-1 lg:grid-cols-12 grid-rows-1 gap-2.5 flex-1 min-h-0">
 
             {/* -----------------------------------------------------------------------
                LEFT: SEGMENTED FILTERS, REGISTER TABLE, 12 CARDS & HISTORY (7.5 cols)
@@ -321,7 +398,7 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span>All (271)</span>
+                  <span>All ({pillCounts.all === null ? '—' : pillCounts.all})</span>
                 </button>
 
                 <button
@@ -333,7 +410,7 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                   }`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span>Running (189)</span>
+                  <span>Running ({pillCounts.running === null ? '—' : pillCounts.running})</span>
                 </button>
 
                 <button
@@ -345,7 +422,7 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                   }`}
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                  <span>Stopped (82)</span>
+                  <span>Stopped ({pillCounts.stopped === null ? '—' : pillCounts.stopped})</span>
                 </button>
 
                 <button
@@ -357,7 +434,7 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                   }`}
                 >
                   <Cog className="w-3 h-3" />
-                  <span>Automatic (122)</span>
+                  <span>Automatic ({pillCounts.automatic === null ? '—' : pillCounts.automatic})</span>
                 </button>
 
                 <button
@@ -369,7 +446,7 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                   }`}
                 >
                   <FileText className="w-3 h-3" />
-                  <span>Manual (98)</span>
+                  <span>Manual ({pillCounts.manual === null ? '—' : pillCounts.manual})</span>
                 </button>
 
                 <button
@@ -381,7 +458,7 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                   }`}
                 >
                   <Slash className="w-3 h-3" />
-                  <span>Disabled (51)</span>
+                  <span>Disabled ({pillCounts.disabled === null ? '—' : pillCounts.disabled})</span>
                 </button>
 
                 <button
@@ -393,7 +470,7 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                   }`}
                 >
                   <Shield className="w-3 h-3 text-amber-400" />
-                  <span>Protected (28)</span>
+                  <span>Protected ({pillCounts.protected === null ? '—' : pillCounts.protected})</span>
                 </button>
               </div>
 
@@ -529,6 +606,19 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                           </tr>
                         );
                       })}
+                      {filteredServices.length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="py-6 px-3 text-center text-[11.5px] text-slate-400">
+                            {servicesNative.mode === 'loading'
+                              ? isArabic
+                                ? 'جارٍ قياس خدمات ويندوز…'
+                                : 'Measuring Windows services…'
+                              : isArabic
+                              ? `لا توجد صفوف مقاسة — ${servicesNative.reason ?? 'المزود للقراءة فقط لم يجب.'}`
+                              : `No measured service rows — ${servicesNative.reason ?? 'The read-only provider did not answer.'}`}
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -626,6 +716,15 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
                           <td className="py-1 px-2 text-slate-400 truncate max-w-[150px]">{log.details}</td>
                         </tr>
                       ))}
+                      {activityLogs.length === 0 && (
+                        <tr>
+                          <td colSpan={6} className="py-3 px-2 text-center text-[11px] text-slate-400">
+                            {isArabic
+                              ? 'لا يوجد نشاط في هذه الجلسة — الجسر للقراءة فقط ولا يغيّر حالة خدمة.'
+                              : 'No activity in this session — the read-only bridge never changes a service.'}
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -931,8 +1030,10 @@ export function ServicesPage({ onNavigateSection }: ServicesPageProps) {
 
                   <button
                     onClick={() => {
-                      setSelectedServiceName('WinDefend');
-                      setToastMessage('Reset selection to default');
+                      setSelectedServiceName(servicesList[0]?.name ?? 'WinDefend');
+                      setToastMessage(
+                        isArabic ? 'تم إعادة التحديد إلى أول خدمة مقاسة' : 'Selection reset to the first measured service'
+                      );
                       setTimeout(() => setToastMessage(null), 1800);
                     }}
                     className="px-4 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-slate-300 text-xs font-medium transition-colors"

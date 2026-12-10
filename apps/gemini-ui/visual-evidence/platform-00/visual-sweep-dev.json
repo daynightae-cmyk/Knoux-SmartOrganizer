@@ -1,109 +1,109 @@
 {
   "schema": "knoux.gemini.visual-sweep.v1",
-  "startedAt": "2026-12-08T23:32:21.268Z",
-  "finishedAt": "2026-12-08T23:34:03.434Z",
+  "startedAt": "2026-12-10T00:23:25.306Z",
+  "finishedAt": "2026-12-10T00:24:55.363Z",
   "mode": "development",
   "destinations": [
     {
       "destination": "home",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-home.png",
-      "bytes": 618216,
+      "bytes": 621058,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Home"
     },
     {
       "destination": "smart_scan",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-smart_scan.png",
-      "bytes": 569144,
+      "bytes": 573598,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Smart Scan"
     },
     {
       "destination": "studio",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-studio.png",
-      "bytes": 262348,
+      "bytes": 263048,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Organization Studio"
     },
     {
       "destination": "applications",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-applications.png",
-      "bytes": 408692,
+      "bytes": 408903,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Applications"
     },
     {
       "destination": "files",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-files.png",
-      "bytes": 311553,
+      "bytes": 311381,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Files"
     },
     {
       "destination": "storage",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-storage.png",
-      "bytes": 448339,
+      "bytes": 448316,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Storage"
     },
     {
       "destination": "cleanup",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-cleanup.png",
-      "bytes": 510369,
+      "bytes": 510470,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Cleanup"
     },
     {
       "destination": "startup",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-startup.png",
-      "bytes": 443519,
+      "bytes": 443327,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Startup"
     },
     {
       "destination": "system",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-system.png",
-      "bytes": 387763,
+      "bytes": 387759,
       "routed": true,
       "title": "KNOuX SmartOrganizer — System"
     },
     {
       "destination": "repair",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-repair.png",
-      "bytes": 634315,
+      "bytes": 635990,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Repair"
     },
     {
       "destination": "services",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-services.png",
-      "bytes": 619591,
+      "bytes": 591854,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Services"
     },
     {
       "destination": "automation",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-automation.png",
-      "bytes": 508794,
+      "bytes": 501366,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Automation"
     },
     {
       "destination": "workspace",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-workspace.png",
-      "bytes": 227326,
+      "bytes": 228589,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Google Workspace"
     },
     {
       "destination": "settings",
       "path": "K:\\Knoux Projects\\KNOuX SmartOrganizer\\Base\\apps\\gemini-ui\\visual-evidence\\platform-00\\sweep-settings.png",
-      "bytes": 294524,
+      "bytes": 294824,
       "routed": true,
       "title": "KNOuX SmartOrganizer — Settings"
     }
   ],
-  "durationMs": 19965,
+  "durationMs": 21226,
   "consoleIssueCount": 0,
   "consoleIssues": [],
   "ok": true

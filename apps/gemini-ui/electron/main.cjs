@@ -1497,6 +1497,24 @@ async function runSmoke(win) {
             }
             return false;
           })();
+          if (destination === 'services') {
+            // The Service Commander measures this machine through the native
+            // bridge. The capture must show the measured ribbon (or the
+            // explicit unavailable state), never the loading state.
+            const servicesDeadline = Date.now() + 20000;
+            while (Date.now() < servicesDeadline) {
+              await sleep(400);
+              const ready = await win.webContents.executeJavaScript(
+                `(() => {
+                   const page = document.body.innerText || '';
+                   if (/Measuring Windows services|جارٍ قياس خدمات ويندوز/.test(page)) return false;
+                   return /Measured on this device|مقاس على هذا الجهاز|Unavailable|غير متاح/.test(page);
+                 })()`,
+                true
+              );
+              if (ready) break;
+            }
+          }
           await sleep(800);
           const shotPath = path.join(
             path.dirname(visualSweepPath),
